@@ -1241,6 +1241,68 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
     err6 = (rc.stderr or b"").decode("utf-8", "replace")
     check("R6 check_urls 在 GBK 输出环境可运行（无 UnicodeEncodeError）", "Traceback" not in err6 and b"E1" in (rc.stdout or b""), err6[-160:])
 
+    # R25：check_urls --recheck 显式降级链（默认关闭，关闭时判定与输出结构和旧版一致）
+    import ssl as _ssl
+    def _run_cu(urls, extra):
+        with tempfile.TemporaryDirectory() as td:
+            t = copy.deepcopy(base_data)
+            items = []
+            for i, u in enumerate(urls):
+                it = copy.deepcopy(t["sources"]["items"][0])
+                it["id"] = f"E{i+1}"; it["url"] = u; it.pop("url2", None)
+                items.append(it)
+            t["sources"]["items"] = items
+            jp = pathlib.Path(td) / "r.json"; jp.write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
+            env = utf8_child_env(); env["NO_PROXY"] = env["no_proxy"] = "127.0.0.1"
+            p = subprocess.run([sys.executable, str(ROOT / "check_urls.py"), str(jp), "--timeout", "3", "--json"] + extra,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+        try:
+            return json.loads(p.stdout)["results"], p.returncode, ""
+        except Exception:
+            return None, p.returncode, (p.stderr or "")[-160:]
+    class _BrowserH(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            ok = "Chrome/131.0.0.0" in (self.headers.get("User-Agent") or "")
+            self.send_response(200 if ok else 403); self.end_headers()
+        def log_message(self, *a): pass
+    class _200H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200); self.end_headers()
+        def log_message(self, *a): pass
+    class _404H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(404); self.end_headers()
+        def log_message(self, *a): pass
+    bsrv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _BrowserH); threading.Thread(target=bsrv.serve_forever, daemon=True).start()
+    url_b = f"http://127.0.0.1:{bsrv.server_address[1]}/anti"
+    res0, _, e0 = _run_cu([url_b], [])
+    res1, _, e1 = _run_cu([url_b], ["--recheck"])
+    bsrv.shutdown()
+    check("R25a 未开 --recheck：403 仍判 WARN 且无 recheck 字段（旧版行为不变）",
+          bool(res0) and res0[0]["verdict"] == "WARN" and "recheck" not in res0[0], e0 or str(res0)[:120])
+    check("R25b --recheck：浏览器 UA 级通过判 OK-DEGRADED 并记录 access_path",
+          bool(res1) and res1[0]["verdict"] == "OK-DEGRADED" and res1[0].get("access_path") == "browser-ua"
+          and res1[0]["recheck"]["path"] == "browser-ua", e1 or str(res1)[:160])
+    tsrv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _200H)
+    _sctx = _ssl.SSLContext(_ssl.PROTOCOL_TLS_SERVER)
+    _sctx.load_cert_chain(str(ROOT / "testdata" / "r25_selfsigned.pem"))
+    tsrv.socket = _sctx.wrap_socket(tsrv.socket, server_side=True)
+    threading.Thread(target=tsrv.serve_forever, daemon=True).start()
+    url_t = f"https://127.0.0.1:{tsrv.server_address[1]}/cert"
+    res2, _, e2 = _run_cu([url_t], [])
+    res3, _, e3 = _run_cu([url_t], ["--recheck"])
+    tsrv.shutdown()
+    check("R25c 自签证书：默认严格校验判 FAIL/SSL-CERT（不静默降级）",
+          bool(res2) and res2[0]["verdict"] == "FAIL" and "SSL-CERT" in res2[0]["reason"], e2 or str(res2)[:120])
+    check("R25d --recheck：忽略证书级通过判 OK-DEGRADED（insecure-ua，路径显式记录）",
+          bool(res3) and res3[0]["verdict"] == "OK-DEGRADED" and res3[0].get("access_path") == "insecure-ua", e3 or str(res3)[:160])
+    n4srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _404H); threading.Thread(target=n4srv.serve_forever, daemon=True).start()
+    url_4 = f"http://127.0.0.1:{n4srv.server_address[1]}/dead"
+    res4, rc4, e4 = _run_cu([url_4], ["--recheck"])
+    n4srv.shutdown()
+    check("R25e 真 404：--recheck 不误捞，仍 FAIL 且退出码 1（需人工换链接）",
+          bool(res4) and res4[0]["verdict"] == "FAIL" and rc4 == 1, e4 or f"{str(res4)[:100]} rc={rc4}")
+
     print("\n== 结构自检（完整渲染） ==")
     r, html, raw = run_render(base_data, return_raw=True)
     check("完整渲染成功", r.returncode == 0, (r.stderr or "")[-120:])

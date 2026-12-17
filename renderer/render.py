@@ -432,7 +432,7 @@ def validate(d, strict=False):
             errs.append(f"引用未声明来源 {e!r} @ {loc}")
     for e in declared:
         if e not in {x for _, x in refs if isinstance(x, str)}:
-            errs.append(f"来源 {e} 从未被引用")
+            errs.append(f"来源 {e} 从未被引用（修复：删除该来源行，或在正文相应节点的 sources 数组中补挂；写完 report.json 立即 --check-only，不要攒到交付段）")
     navs = [s["id"] for s in d["signals"]["key"]] + [m["id"] for m in d["mechanisms"]["items"]]
     bh = d["overview"]["business"].get("heading")
     if bh and bh.get("id"):

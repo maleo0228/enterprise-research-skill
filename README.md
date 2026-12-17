@@ -5,7 +5,7 @@
 
 Research a company from public sources under a frozen discipline spec, structure the findings as one JSON file, and this skill turns it into a **validated, navigable, fully source-traceable report** — a single HTML file that opens in any browser, works offline, and can be shared as-is. The skill covers both stages: research ([`research-discipline-spec.md`](research-discipline-spec.md)) and rendering. v2.0 is a complete rewrite of the archived [v1.x line](https://github.com/maleo0228/enterprise-research-skill/releases).
 
-> **New in v2.3.9** — spec v0.7 closes a reading-order ambiguity: platform-coverage discipline (§1.2/§1.3 — query every platform on the list, log hits *and* misses) is an action floor, not a source-count quota; the source list takes confirmed hits only (§1.3 item 3 now states where every trace goes), and evidence strength stays composition-based per §3.6 — reposted-media counts don't count. No source-count minimums introduced, no new artifact types. Renderer unchanged (v0.12); 159-item regression suite, zero-defect seeded fuzz.
+> **New in v2.3.9** — spec v0.7 closes a reading-order ambiguity: platform-coverage discipline (§1.2/§1.3 — query every platform on the list, log hits *and* misses) is an action floor, not a source-count quota; the source list takes confirmed hits only (§1.3 item 3 now states where every trace goes), and evidence strength stays composition-based per §3.6 — reposted-media counts don't count. No source-count minimums introduced, no new artifact types. Renderer unchanged (v0.12); 164-item regression suite, zero-defect seeded fuzz.
 >
 > **New in v2.3.8** — contract pitfalls & pre-check: SKILL.md documents the four pitfalls that cause nearly all first-pass rework (basic_info core order, no annual/interim mixing, no hand-written citation marks, standard URL-reachability handling) with a seconds-fast pre-check — `python renderer/render.py <report.json> --check-only` reuses the delivery-time validator. Explicit gap gate: delivery renders carry `--gap-list gap-list.json` (replaces directory auto-detection); a self-explaining `GAP-GATE-SKIPPED` notice marks non-delivery re-renders. Starting templates in `templates/` (all-placeholder skeleton + gap-list skeleton). spec v0.6 adds §8.1 run-log (four-segment timing, wall-clock + action counts); `benchmarks/` holds release baselines. Zero-result gap entries gain optional structured `zero_result_evidence`. 158-item regression suite, zero-defect seeded fuzz.
 >
@@ -112,7 +112,7 @@ After installing, restart or refresh the agent so it re-discovers skills.
 
 ## For maintainers
 
-Renderer or skeleton changes only: `python renderer/test_renderer.py` runs the 159-item attack-surface & regression suite, and a mandatory seeded fuzz run (`python renderer/fuzz_renderer.py`, 4 seeds × 2000 cases, zero defects required) — all green before any release; `python renderer/compare.py <rendered.html> <baseline.html>` checks equivalence against a frozen baseline sample.
+Renderer or skeleton changes only: `python renderer/test_renderer.py` runs the 164-item attack-surface & regression suite, and a mandatory seeded fuzz run (`python renderer/fuzz_renderer.py`, 4 seeds × 2000 cases, zero defects required) — all green before any release; `python renderer/compare.py <rendered.html> <baseline.html>` checks equivalence against a frozen baseline sample.
 
 ## Roadmap
 

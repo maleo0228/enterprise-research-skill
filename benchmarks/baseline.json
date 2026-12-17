@@ -28,5 +28,38 @@
     "source_count": null,
     "closure": "100%",
     "note": "批四验收 run2；同上"
+  },
+  {
+    "date": "2026-12-17",
+    "label": "v2.3.9",
+    "env": "Windows 本机",
+    "subject": "锦浪科技（出厂示例，渲染校验段机械跑批）",
+    "result": "ok",
+    "render_wall_s": 0.4,
+    "source_count": 30,
+    "closure": "100%",
+    "note": "render 段基线；研究/写作段需完整分析运行，不在本脚本范围"
+  },
+  {
+    "date": "2026-12-17",
+    "label": "v2.3.9",
+    "env": "Windows 本机",
+    "subject": "鸣石投资（出厂示例，渲染校验段机械跑批）",
+    "result": "ok",
+    "render_wall_s": 0.3,
+    "source_count": 26,
+    "closure": "100%",
+    "note": "同上"
+  },
+  {
+    "date": "2026-12-17",
+    "label": "v2.3.9",
+    "env": "Windows 本机",
+    "subject": "占位-夹具（管线冒烟样本）",
+    "result": "ok",
+    "render_wall_s": 0.4,
+    "source_count": 2,
+    "closure": "100%",
+    "note": "R4 夹具二用之一：跑批管线冒烟"
   }
 ]

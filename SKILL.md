@@ -29,14 +29,15 @@ If the user's research output does not yet conform to the contract, reshape it f
 
 Starting from scratch? [`templates/report-skeleton.json`](templates/report-skeleton.json) is an all-placeholder skeleton covering every field (fill in values; keep the first 8 `basic_info` labels untouched). [`templates/gap-list-skeleton.json`](templates/gap-list-skeleton.json) shows the gap-list format for the delivery gate. `templates/report-filled-fixture.json` (same shape, fully filled with obviously fictional 占位- placeholders) exists only for regression testing — do not copy its values into a real report.
 
-## Contract pitfalls (the four that cause rework)
+## Contract pitfalls (the five that cause rework)
 
-Field experience: nearly all first-pass rework falls into one of these four. Run the pre-check below while writing — it reuses the renderer's own `validate()`, so what it reports is exactly what delivery-time validation will enforce.
+Field experience: nearly all first-pass rework falls into one of these five. Run the pre-check below while writing — it reuses the renderer's own `validate()`, so what it reports is exactly what delivery-time validation will enforce.
 
 1. **basic_info core order.** The first 8 items of `overview.basic_info` are a closed core list and must appear in exact order: 公司全称 / 官网 / 成立时间 / 注册地／经营地 / 所有制／资本状态 / 高管背景 / 员工规模 / 组织结构. Extensions (registered capital, credit code, …) may only be appended after item 8.
 2. **No mixing annual and interim figures in one table or chart.** Annual tables/charts carry complete fiscal years only; interim/cumulative periods (2026H1, Q3, TTM, …) go in a separate "latest reporting period (cumulative)" table. See spec §5.2.1.
 3. **Never hand-write citation marks.** Do not type `[E1]` or `(E2)` in any text or note field — citations are generated from `sources` arrays. Hand-written marks are rejected tree-wide (`scan_sup`).
 4. **URL reachability has a standard handling path.** A source whose URL fails reachability at delivery time is handled per the delivery checklist (research-stage re-verification first; environment limits are never written into identity fields and never reported as "undisclosed"). Do not improvise a different handling.
+5. **`gap-list.json` carriers must use the spec §7.3 syntax.** The delivery gate accepts exactly `financial.blocks[N]` / `basic_info:<label>` / `mechanisms:<子串>` / `directions:<子串>` / `text:<子串>` — nothing else. JSON paths such as `overview.basic_info[6]` are rejected at the gate (`carrier syntax not recognized`), and the failure surfaces only at delivery time because the gate is where carriers are parsed. Copy the form from the §7.3 table when writing the gap list, not from the report's node structure.
 
 Pre-check while writing (seconds, no rendering, no gap gate):
 

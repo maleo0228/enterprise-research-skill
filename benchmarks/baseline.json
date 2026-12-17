@@ -61,5 +61,20 @@
     "source_count": 2,
     "closure": "100%",
     "note": "R4 夹具二用之一：跑批管线冒烟"
+  },
+  {
+    "date": "2026-12-17",
+    "label": "v2.3.9",
+    "env": "Windows 本机（Kimi）",
+    "subject": "成都考拉悠然科技有限公司",
+    "result": "ok",
+    "segment": "研究+写作段（agent 侧）",
+    "actions": 15,
+    "wall_s": 3120,
+    "rework_rounds": 1,
+    "gap_carrier_rate": "5/5",
+    "source_count": 22,
+    "closure": "100%",
+    "note": "v2.3.9 首次完整 agent 侧两阶段运行（研究→写作→渲染校验全链）；动作数含 4 次采集类调用；墙钟为分段估计值"
   }
 ]

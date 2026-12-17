@@ -29,9 +29,9 @@ If the user's research output does not yet conform to the contract, reshape it f
 
 Starting from scratch? [`templates/report-skeleton.json`](templates/report-skeleton.json) is an all-placeholder skeleton covering every field (fill in values; keep the first 8 `basic_info` labels untouched). [`templates/gap-list-skeleton.json`](templates/gap-list-skeleton.json) shows the gap-list format for the delivery gate. `templates/report-filled-fixture.json` (same shape, fully filled with obviously fictional 占位- placeholders) exists only for regression testing — do not copy its values into a real report.
 
-## Contract pitfalls (the five that cause rework)
+## Contract pitfalls (the six that cause rework)
 
-Field experience: nearly all first-pass rework falls into one of these five. Run the pre-check below while writing — it reuses the renderer's own `validate()`, so what it reports is exactly what delivery-time validation will enforce.
+Field experience: nearly all first-pass rework falls into one of these six. Run the pre-check below while writing — it reuses the renderer's own `validate()`, so what it reports is exactly what delivery-time validation will enforce.
 
 1. **basic_info core order.** The first 8 items of `overview.basic_info` are a closed core list and must appear in exact order: 公司全称 / 官网 / 成立时间 / 注册地／经营地 / 所有制／资本状态 / 高管背景 / 员工规模 / 组织结构. Extensions (registered capital, credit code, …) may only be appended after item 8.
 2. **No mixing annual and interim figures in one table or chart.** Annual tables/charts carry complete fiscal years only; interim/cumulative periods (2026H1, Q3, TTM, …) go in a separate "latest reporting period (cumulative)" table. See spec §5.2.1.

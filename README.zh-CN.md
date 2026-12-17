@@ -1,10 +1,12 @@
 # Enterprise Research Skill｜企业深度研究 Skill
 
 **基于公开证据的企业研究 → 单文件离线 HTML 报告。**
-**当前版本：v2.3.8** ·[更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [English README](README.md)
+**当前版本：v2.3.9** ·[更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [English README](README.md)
 
 对指定企业做公开信息研究（按冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)），把结论整理成一个 JSON 文件，本 skill 将其变成一份**经校验、可导航、全链路可溯源的报告**——单个 HTML 文件，任何浏览器直接打开、离线可用、可原样转发。本 skill 覆盖两个阶段：研究与渲染。v2.0 是对 [v1.x（已归档）](https://github.com/maleo0228/enterprise-research-skill/releases) 的完全重写。
 
+> **v2.3.9 新特性**——规范 v0.7 消除阅读顺序歧义：平台覆盖纪律（§1.2/§1.3——清单逐项直查、命中与未命中均留痕）是动作下限而非来源数量配额；来源清单只收命中项（§1.3 第 3 条现明示各类痕迹去向）；证据强度仍按 §3.6 以独立信源构成表述——转载媒体数不计入。未引入任何来源数量下限，未新增交付物类型。渲染器无改动（v0.12）；159 项回归套件、种子化模糊零缺陷。
+>
 > **v2.3.8 新特性**——契约坑位与写作前预检：SKILL.md 文档化四类高频返工坑位（basic_info 前八项顺序、年度与中期数据不混排、禁手写 [E#] 引用标记、URL 可达性失败标准处置），配套秒级预检 `python renderer/render.py <report.json> --check-only`（复用交付期同一校验器）。显式缺口门禁：交付渲染须带 `--gap-list gap-list.json`（取代目录自动探测）；非交付重渲打印自解释提示 `GAP-GATE-SKIPPED`。`templates/` 新增全占位骨架模板与 gap-list 骨架。规范 v0.6 新增 §8.1 run-log 全程计时（四段操作定义＋墙钟/动作数双单位）；`benchmarks/` 目录承载版本发布基准。零结果缺口可附结构化 `zero_result_evidence` 举证。158 项回归套件、种子化模糊零缺陷。
 >
 > **v2.3.7 新特性**——规范 v0.4：研究纪律规范新增 §10 采集维度表（把契约全部必填节点映射到来源分档与证据等级，由新回归 R24 机械防漂移）与 §11 中立默认决策树（零用户参数也可端到端执行至第一版，反问 ≤2 且均阻塞，不写死任何部署方专属场景默认）；§7.3 缺口清单新增机器可读 `gap-list.json` 格式与承载位置语法；新增 `renderer/gap_fidelity_check.py`，把缺口↔承载对应变成渲染前机械门禁（R23）。137 项回归套件、种子化模糊零缺陷。

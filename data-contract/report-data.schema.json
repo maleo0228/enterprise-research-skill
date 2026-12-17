@@ -216,7 +216,10 @@
               "url2": { "type": "string", "format": "uri", "description": "第二链接（可选，同源双入口时用，如 E1 天眼查＋同花顺）" },
               "url2_display": { "type": "string" },
               "fetched": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-              "identity": { "type": "string", "description": "身份标注，取规范 §7.1 词表（已核实事实/来源说法/推断/观点/存疑）；示例中的旧称见 §7.1 映射" }
+              "identity": { "type": "string", "description": "身份标注，取规范 §7.1 词表（已核实事实/来源说法/推断/观点/存疑）；示例中的旧称见 §7.1 映射" },
+              "tier": { "type": "string", "enum": ["first", "second"], "description": "来源层级（可选，随 v2.3.10 引入）：first=第一层，second=第二层，分层定义见规范 §2.1；填写后 validate 校验「已核实事实＋second」组合并给警告" },
+              "access_path": { "type": "string", "enum": ["direct", "browser-ua", "insecure-ua", "github-api", "mirror", "aggregator", "manual"], "description": "实际访问路径（可选，随 v2.3.10 引入）：与 check_urls --recheck 输出的 access_path 对齐；交付期复核以降级方式通过的必须填写" },
+              "origin_group": { "type": "string", "description": "同源组 ID（可选，随 v2.3.10 引入）：同源转载归组，组内成员按规范 §6 计一次独立信源" }
             }
           }
         },

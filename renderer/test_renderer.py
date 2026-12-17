@@ -877,6 +877,48 @@ document.body.setAttribute('data-r18',bad.length?('压字 '+bad.length+' 处 '+b
     _r = _run_gap(_bad_gaps, _gr)
     check("R23 保真脚本：越界 carrier／无未公开标记／resolved 无证据／text 子串缺失均失败",
           _r.returncode != 0 and (_r.stdout or "").count("FAIL") >= 4, (_r.stdout or "")[-160:])
+    # R26（v2.3.10）：① 证据强度——tier=second 且 identity=已核实事实 → validate 警告；
+    # ② text carrier 质量收紧——子串 <15 字或全文多次出现 → 警告（合法长且唯一的子串不报警）。
+    _t = copy.deepcopy(base_data)
+    _t["sources"]["items"][0]["tier"] = "second"
+    _t["sources"]["items"][0]["identity"] = "已核实事实"
+    with tempfile.TemporaryDirectory() as td:
+        jp = pathlib.Path(td) / "t.json"; jp.write_text(json.dumps(_t, ensure_ascii=False), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(RENDER), "--check-only", str(jp)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+    err = r.stderr or ""
+    check("R26a 证据强度：tier=second＋已核实事实 → 警告且仅警告（exit 0）",
+          r.returncode == 0 and "tier=second" in err and "已核实事实" in err, err[-160:])
+    _t["sources"]["items"][0]["identity"] = "来源说法"
+    _t["sources"]["items"][0]["tier"] = "first"
+    with tempfile.TemporaryDirectory() as td:
+        jp = pathlib.Path(td) / "t.json"; jp.write_text(json.dumps(_t, ensure_ascii=False), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(RENDER), "--check-only", str(jp)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("R26b 证据强度：tier=first 或非已核实事实 → 无证据强度警告",
+          r.returncode == 0 and "tier=second" not in (r.stderr or ""), (r.stderr or "")[-160:])
+    _gshort = _ok_gaps + [{"id": "G3", "item": "x", "reason": "未公开披露", "impact": "y",
+                           "carrier": "text:未公开披露"}]  # 短（5 字）且全文多处出现
+    _r = _run_gap(_gshort, _gr)
+    check("R26c text carrier：子串 <15 字 → 警告（--strict 升级为失败）",
+          _r.returncode == 0 and "shorter than 15" in (_r.stdout or ""), (_r.stdout or "")[-200:])
+    _gd = copy.deepcopy(_gr)
+    _gd["overview"]["basic_info"][7]["value_html"] += "；专利明细待补充核验口径说明文字"
+    _gd["overview"]["financial"]["blocks"][1]["note"] += "\n专利明细待补充核验口径说明文字"
+    _gdup = _ok_gaps + [{"id": "G3", "item": "x", "reason": "未公开披露", "impact": "y",
+                         "carrier": "text:专利明细待补充核验口径说明文字"}]  # ≥15 字但出现 2 次
+    _r = _run_gap(_gdup, _gd)
+    check("R26d text carrier：子串全文多次出现 → 警告（读者无法唯一定位）",
+          _r.returncode == 0 and "appears" in (_r.stdout or ""), (_r.stdout or "")[-200:])
+    _ge = copy.deepcopy(_gr)
+    _LONG_UNIQUE = "唯一性验证用超长承载子串示例甲乙丙丁戊己庚辛壬癸"
+    _ge["overview"]["basic_info"][7]["value_html"] += "；" + _LONG_UNIQUE
+    _gok = _ok_gaps + [{"id": "G3", "item": "x", "reason": "未公开披露", "impact": "y",
+                        "carrier": "text:" + _LONG_UNIQUE}]  # 长且唯一
+    _r = _run_gap(_gok, _ge)
+    so = _r.stdout or ""
+    check("R26e text carrier：长且唯一的子串通过、不触发新警告",
+          _r.returncode == 0 and "shorter than 15" not in so and "appears" not in so, so[-200:])
     # R24：§10 采集维度表覆盖检查（规范 v0.4，2026-11-04）——schema 必填父节点（≤2 级）
     # 须逐字出现在 §10.1 表内、叶字段（≥3 级段的末段）须逐一出列；防维度表自身漂移。
     # 表内花括号枚举（`meta.{company_name, …}`）与型别标签（`table {caption, …}`）先展开再比对。

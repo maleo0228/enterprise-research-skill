@@ -559,6 +559,11 @@ def validate(d, strict=False):
             u = it.get(uk)
             if uk in it and not (iss(u) and re.match(r"^https?://\S+$", u, re.I)):
                 warns.append(f"sources.items[{i}].{uk} 须为完整 http(s) URL：{u!r}")
+        # 证据强度检查（v2.3.10，schema 可选字段 tier）：标「已核实事实」却只挂第二层来源 → 警告。
+        # 合法例外（媒体全文转载公告原文、官方原文经聚合站快照等）在 caliber 注明即可——不要为消警告改 identity。
+        if it.get("tier") == "second" and it.get("identity") == "已核实事实":
+            warns.append(f"sources.items[{i}]（{it.get('id')}）标「已核实事实」但 tier=second（第二层）："
+                         f"按规范 §2.1 该身份需第一层来源支撑；若为合法例外请在 caliber 注明，不要改 identity")
     warns += schema_key_check(d)
     # 4.0 引用覆盖（schema：basis_sources「建议尽调场景必挂」、points.sources「建议必挂」）：
     # 不阻断——方向可以是推断——但逐方向汇总未挂来源的条目，提醒补挂或在措辞中标明推断

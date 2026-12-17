@@ -96,6 +96,18 @@ def resolve_carrier(gap, report, warnings):
         if needle not in hay:
             errs.append("gap %s: carrier text %r not found in %s section"
                         % (gid, needle, kind))
+        elif kind == "text":
+            # v2.3.10：text 承载质量收紧——子串太短或全文多次出现时读者无法唯一定位，
+            # 视为"缺口被挂在了不起眼的角落"。默认警告，--strict 阻断。
+            if len(needle) < 15:
+                warnings.append("gap %s: text carrier %r is shorter than 15 chars — "
+                                "readers cannot locate the gap; prefer a longer, "
+                                "unique phrase or a more specific carrier"
+                                % (gid, needle))
+            if hay.count(needle) > 1:
+                warnings.append("gap %s: text carrier %r appears %d times in the report — "
+                                "not uniquely locatable; choose a longer phrase"
+                                % (gid, needle, hay.count(needle)))
     return errs, claimed
 
 

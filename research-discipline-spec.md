@@ -1,6 +1,6 @@
 # 研究纪律与输出格式规范
 
-**版本**：v0.7（已冻结）｜**日期**：2026-11-20
+**版本**：v0.8（已冻结）｜**日期**：2026-12-17
 **适用对象**：使用 enterprise-research-skill 生成企业研究报告的任何使用者／AI agent
 **定位**：本规范覆盖**研究段**——从启动研究到产出可进入数据契约的研究产物。它规定**必须遵守的研究纪律**（第 1–6 章）、**研究段输出格式**（第 7 章）、**交付前自检**（第 8 章）、**采集维度与契约的映射**（第 10 章）与**未指定参数时的中立默认**（第 11 章）。本规范不含分析框架，不规定"如何分析一家公司"，只保证你产出的报告**可核验**。
 **与生成段的关系**：研究段产物按第 7 章格式整理后，reshape 为符合数据契约的 `report.json`，再交给渲染管线（校验→渲染→交付）。渲染管线的使用说明见 SKILL.md。
@@ -357,7 +357,7 @@
 | 信号 | 重点信号三段（事实依据／为什么重要／对关注方向的影响）＋动态事件 | 第一层＋第二层交叉（同源归组按 §6） | 事实→推断分层 | `signals.{lead, key, dynamic_title, dynamic}`；`signals.key[].{id, nav, title, sections[].{label, text_html, sources}}`；`signals.dynamic[].{id, text_html, sources}` |
 | 机制 | 固定七行（业务任务→关联 IT 能力）＋已确认／未确认／相关信号 | 第一层：招标中标、招聘 JD、专利软著；第二层：行业通例（仅旁证，§4.3） | 已确认＝事实；未确认＝来源说法或推断 | `mechanisms.{lead, items}`；`mechanisms.items[].{id, nav, title, rows[].{th, td_html, sources}, confirmed, unconfirmed, evidence}`；档位对象 `{text, sources?}` |
 | 方向 | state（s1–s4）／依据／要点（含改变条件） | 由前述维度综合推断（§4.1：推断须带依据与改变条件） | 推断／观点（明示） | `directions.{lead, items}`；`directions.items[].{id, state, title, basis, basis_sources?, points[].{label, text_html, sources?}}` |
-| 来源清单 | E1…：主体／时间／口径／来源与层级／完整 URL／获取日期／身份＋同源组 | 第一层／第二层分级（§2.1） | 身份词表按 §7.1 | `sources.{lead, items, homology_note}`；`sources.items[].{id, entity, time, caliber, source, url, url_display, url2?, url2_display?, fetched, identity}`；`sources.legend` 按 §7.1 词表 |
+| 来源清单 | E1…：主体／时间／口径／来源与层级／完整 URL／获取日期／身份＋同源组 | 第一层／第二层分级（§2.1） | 身份词表按 §7.1 | `sources.{lead, items, homology_note}`；`sources.items[].{id, entity, time, caliber, source, url, url_display, url2?, url2_display?, fetched, identity, tier?, access_path?, origin_group?}`；`sources.legend` 按 §7.1 词表 |
 | 页首结论 | 各节 lead（≤2 句、带最硬数字） | 由全部维度综合 | 推断（带依据） | `overview.lead`／`signals.lead`／`mechanisms.lead`／`directions.lead`／`sources.lead` |
 
 ### 10.2 硬性要求
@@ -401,6 +401,7 @@
 
 ## 9. 变更日志
 
+- **v0.8**（2026-12-17，随 skill v2.3.10）：① §10.1 维度表「来源清单」行同步契约新增的三个可选来源字段（tier 来源层级／access_path 实际访问路径／origin_group 同源组 ID）；② 配套机械检查：tier=second 且 identity=已核实事实 → validate 警告（--strict 阻断；合法例外在 caliber 注明，不改 identity）；gap carrier text:<子串> 质量收紧——子串 <15 字或全文多次出现 → 警告。字段全部可选，未填写不影响既有报告。
 - **v0.7**（2026-11-20，随下一发布 skill v2.3.9）：① §1.2 新增覆盖与数量的关系段（平台清单逐项直查是动作下限、未命中服务零结果举证；来源与证据强度按第 6 章归组后的独立信源构成计，转载媒体数不计入）——回应现场反馈「覆盖要求与构成表述方向相反」的歧义（两条规则本管不同对象，缺一句总括）；② §1.3 第 3 条（不可达复核）补执行结果去向（来源清单只收命中项；未命中/不可达留痕研究底稿、零结果按 §1.5/§7.3 进缺口清单）。
 - **v0.6**（2026-11-20，随 skill v2.3.8）：新增 §8.1 run-log 全程计时交付物（四段操作定义＋双单位墙钟/动作数＋返工轮数；run-log 过程细节不公开，公开对比只用 benchmarks/ 汇总指标）。
 - **v0.5**（2026-11-20，随 skill v2.3.8）：① 新增 §1.8 网络降级与终局规则（路径切换原则、触发式连通性预检——防误杀边界、raw/ 缓存复用防错误继承、穷尽判定＝路径清单穷尽、终局四步——「环境限制不可达」绝不写「未披露」）；② 新增附录 A 网络路径示例映射表（标注"示例可能过期，以当期可用性为准"）；③ §7.3 新增缺项块与缺口行写法约束（missing note 首行摘要＋`\n` 紧凑枚举 ≤6 行、basic_info 括注限一句、可选结构化 `zero_result_evidence`）；④ §11 新增中立默认声明示例句式与「须与实际执行一致」条款（废除固定文案，防仪式化）。

@@ -833,6 +833,16 @@ document.body.setAttribute('data-r18',bad.length?('压字 '+bad.length+' 处 '+b
         and "both stages" in _rd
     check("R22 两阶段框架：入口文档无自我否定措辞、正向声明研究＋渲染并指向冻结规范",
           not _deny and _pos, f"deny={_deny} pos={_pos}")
+    # R27（v2.3.10 补丁轮）：计数一致性——SKILL.md「Contract pitfalls」标题数字必须与
+    # 实际条目数一致（v2.3.10 加坑位 6 时标题漏改 five->six，现场反馈后修复，固化为回归）。
+    _pm = re.search(r"## Contract pitfalls \(the (\w+) that cause rework\)", _sk)
+    _words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8}
+    _sec = _sk[_sk.find("## Contract pitfalls"):] if _pm else ""
+    _sec = _sec[:_sec.find("\n## ")] if _sec else ""
+    _items = len(re.findall(r"^\d+\. \*\*", _sec, re.M))
+    _declared = _words.get(_pm.group(1)) if _pm else None
+    check("R27 计数一致：pitfalls 标题数字=实际条目数（v2.3.10 five/six 漏改回归锁）",
+          _declared is not None and _declared == _items, f"declared={_declared} items={_items}")
     # R23：缺口保真校验脚本回归（规范 v0.4 §7.3 机器格式／§8 保真钩，2026-11-04）。
     # 作用域按批准方案限定：契约只在财务节有 missing 块，其余缺口承载=basic_info 标注行
     # 或报告内声明，脚本不得强求契约表达不了的承载。

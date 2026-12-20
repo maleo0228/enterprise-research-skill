@@ -564,6 +564,21 @@ def validate(d, strict=False):
         if it.get("tier") == "second" and it.get("identity") == "已核实事实":
             warns.append(f"sources.items[{i}]（{it.get('id')}）标「已核实事实」但 tier=second（第二层）："
                          f"按规范 §2.1 该身份需第一层来源支撑；若为合法例外请在 caliber 注明，不要改 identity")
+        # 原文摘录检查（v2.3.11，schema 可选字段 excerpt）：全量来源要求 ≥30 字且不与 caliber 重复。
+        # 摘录是研究段真实打开该 URL 的证据——防推导占位链接与 SPA 伪 200（200 ≠ 内容正确）。
+        # 合法形态：直接引语或原文数据片段；反爬/JS 页可摘录搜索快照原文（规范 §7.2）。
+        # 内容真实性由 check_urls --fact-cards 的 raw 归档子串校验兜底，此处只管存在性/长度/重复。
+        ex, cal = it.get("excerpt"), it.get("caliber")
+        if ex is None:
+            warns.append(f"sources.items[{i}]（{it.get('id')}）缺 excerpt 原文摘录"
+                         f"（≥30字、取自研究段真实读到的原文；快照原文亦可，规范 §7.2）")
+        elif iss(ex):
+            if len(ex.strip()) < 30:
+                warns.append(f"sources.items[{i}]（{it.get('id')}）excerpt 过短"
+                             f"（{len(ex.strip())}字<30）：摘录须为原文片段而非一句话转述")
+            if iss(cal) and ex.strip() == cal.strip():
+                warns.append(f"sources.items[{i}]（{it.get('id')}）excerpt 与 caliber 重复："
+                             f"摘录须为原文，不得复制转述口径")
     warns += schema_key_check(d)
     # 4.0 引用覆盖（schema：basis_sources「建议尽调场景必挂」、points.sources「建议必挂」）：
     # 不阻断——方向可以是推断——但逐方向汇总未挂来源的条目，提醒补挂或在措辞中标明推断

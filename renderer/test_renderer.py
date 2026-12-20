@@ -1189,6 +1189,9 @@ document.body.setAttribute('data-r18',bad.length?('压字 '+bad.length+' 处 '+b
     t = copy.deepcopy(base_data); dirs = t["directions"]["items"]
     dirs[0]["state"] = "s4"; dirs[0].pop("basis_sources", None)
     for pt in dirs[0]["points"]: pt.pop("sources", None)
+    # v2.3.11：--strict 会把全量来源缺 excerpt 升级为失败；本例只测 s4 豁免，先排除无关警告。
+    for i, it in enumerate(t["sources"]["items"]):
+        it["excerpt"] = f"来源 E{i+1} 的研究段原文摘录，长度超过三十字，用于隔离 s4 零结果方向的豁免语义。"
     a, b = _both(t)
     t2 = copy.deepcopy(base_data); d2 = t2["directions"]["items"][0]; d2["state"] = "s2"; d2.pop("basis_sources", None)
     for pt in d2["points"]: pt.pop("sources", None)
@@ -1352,8 +1355,90 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
     url_4 = f"http://127.0.0.1:{n4srv.server_address[1]}/dead"
     res4, rc4, e4 = _run_cu([url_4], ["--recheck"])
     n4srv.shutdown()
-    check("R25e 真 404：--recheck 不误捞，仍 FAIL 且退出码 1（需人工换链接）",
-          bool(res4) and res4[0]["verdict"] == "FAIL" and rc4 == 1, e4 or f"{str(res4)[:100]} rc={rc4}")
+    check("R25e 真 404：--recheck 不误捞，判 SUSPECT-DEAD 且退出码 1",
+          bool(res4) and res4[0]["verdict"] == "SUSPECT-DEAD" and rc4 == 1, e4 or f"{str(res4)[:100]} rc={rc4}")
+
+    # R28（v2.3.11）：出处层＋内容层＋状态码层三层防线的机械回归。
+    def _run_cu2(items, cards=None):
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            t = copy.deepcopy(base_data); t["sources"]["items"] = items
+            jp = td / "r.json"; jp.write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
+            cmd = [sys.executable, str(ROOT / "check_urls.py"), str(jp), "--timeout", "3", "--json"]
+            if cards is not None:
+                (td / "raw.txt").write_text(
+                    "<html><body>考拉悠然正式发布行业模型，原文摘录包含产品与应用场景，&amp; 并说明实际披露时间与主体。</body></html>",
+                    encoding="utf-8")
+                cp = td / "fact-cards.json"; cp.write_text(json.dumps(cards, ensure_ascii=False), encoding="utf-8")
+                cmd += ["--fact-cards", str(cp)]
+            env = utf8_child_env(); env["NO_PROXY"] = env["no_proxy"] = "127.0.0.1"
+            p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+        try:
+            return json.loads(p.stdout), p.returncode, (p.stderr or "")[-200:]
+        except Exception:
+            return None, p.returncode, ((p.stderr or "") + (p.stdout or ""))[-300:]
+
+    def _src28(url):
+        it = copy.deepcopy(base_data["sources"]["items"][0]); it["id"] = "E1"; it["url"] = url; it.pop("url2", None)
+        return it
+
+    class _V2311H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == "/dead":
+                self.send_response(404); self.end_headers()
+            elif self.path in ("/jump-home", "/jump-article"):
+                self.send_response(302); self.send_header("Location", "/" if self.path == "/jump-home" else "/article"); self.end_headers()
+            else:
+                self.send_response(200); self.end_headers(); self.wfile.write(b"content")
+        def log_message(self, *a): pass
+
+    v_srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _V2311H)
+    threading.Thread(target=v_srv.serve_forever, daemon=True).start()
+    v_base = f"http://127.0.0.1:{v_srv.server_address[1]}"
+    ev28 = {"method": "browser-ua", "result": "browser UA returned 200", "date": "2026-12-20"}
+    it28 = _src28(v_base + "/dead"); it28["recheck_evidence"] = ev28
+    out28, rc28, err28 = _run_cu2([it28])
+    check("R28a 404 有完整结构化复核证据：降 WARN、保留原链接、exit 0",
+          bool(out28) and out28["results"][0]["verdict"] == "WARN" and rc28 == 0, err28 or str(out28)[:140])
+    it28["recheck_evidence"] = dict(ev28, date="2026-02-30")
+    out28, rc28, err28 = _run_cu2([it28])
+    check("R28b 复核证据日期须真实：2026-02-30 不得绕过 SUSPECT-DEAD",
+          bool(out28) and out28["results"][0]["verdict"] == "SUSPECT-DEAD" and rc28 == 1, err28 or str(out28)[:140])
+    out28, rc28, err28 = _run_cu2([_src28(v_base + "/jump-home")])
+    check("R28c 文章 URL 302 跳站点根路径：SUSPECT-REDIRECT＋exit 1",
+          bool(out28) and out28["results"][0]["verdict"] == "SUSPECT-REDIRECT" and rc28 == 1, err28 or str(out28)[:140])
+    out28, rc28, err28 = _run_cu2([_src28(v_base + "/jump-article")])
+    check("R28d 同域文章页正常跳转不误报：OK＋exit 0",
+          bool(out28) and out28["results"][0]["verdict"] == "OK" and rc28 == 0, err28 or str(out28)[:140])
+    excerpt28 = "考拉悠然正式发布行业模型，原文摘录包含产品与应用场景，& 并说明实际披露时间与主体。"
+    card28 = {"id": "C1", "url": v_base + "/ok", "raw_path": "raw.txt", "excerpt": excerpt28}
+    out28, rc28, err28 = _run_cu2([_src28(v_base + "/ok")], [card28])
+    check("R28e fact-cards：URL 出处＋raw 存在＋HTML 实体/标签归一后的 excerpt 子串全部通过",
+          bool(out28) and out28["fact_check"]["errors"] == [] and rc28 == 0, err28 or str(out28)[:160])
+    out28, rc28, err28 = _run_cu2([_src28(v_base + "/ok")], [dict(card28, url=v_base + "/derived")])
+    check("R28f 来源 URL 无卡片出处：FAIL＋exit 1（防凭记忆/模式推导）",
+          bool(out28) and any("无底稿出处" in e for e in out28["fact_check"]["errors"]) and rc28 == 1, err28 or str(out28)[:160])
+    out28, rc28, err28 = _run_cu2([_src28(v_base + "/ok")], [dict(card28, excerpt="这句并非归档原文，长度虽然已经超过三十个字，但机械子串校验仍必须拒绝。")])
+    check("R28g excerpt 非 raw 原文子串：FAIL＋exit 1",
+          bool(out28) and any("不是 raw 归档内容的子串" in e for e in out28["fact_check"]["errors"]) and rc28 == 1, err28 or str(out28)[:160])
+    v_srv.shutdown(); v_srv.server_close()
+
+    t28 = copy.deepcopy(base_data)
+    for it in t28["sources"]["items"]:
+        it.pop("excerpt", None)
+    r28a, _ = run_render(t28)
+    for i, it in enumerate(t28["sources"]["items"]):
+        it["excerpt"] = f"这是来源 E{i+1} 在研究段实际读到的原文片段，包含足够长度且用于验证来源内容留痕。"
+    r28b, _ = run_render(t28)
+    t28["sources"]["items"][0]["excerpt"] = "过短"
+    if len(t28["sources"]["items"]) > 1:
+        t28["sources"]["items"][1]["excerpt"] = t28["sources"]["items"][1]["caliber"]
+    r28c, _ = run_render(t28)
+    check("R28h render：全量来源缺 excerpt 警告；补齐后消失；过短/复制 caliber 均警告",
+          "缺 excerpt" in (r28a.stderr or "") and "excerpt" not in (r28b.stderr or "")
+          and "excerpt 过短" in (r28c.stderr or "")
+          and (len(t28["sources"]["items"]) == 1 or "excerpt 与 caliber 重复" in (r28c.stderr or "")),
+          (r28a.stderr or "")[-120:] + " / " + (r28b.stderr or "")[-120:] + " / " + (r28c.stderr or "")[-120:])
 
     print("\n== 结构自检（完整渲染） ==")
     r, html, raw = run_render(base_data, return_raw=True)

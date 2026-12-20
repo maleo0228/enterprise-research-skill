@@ -1,10 +1,12 @@
 # Enterprise Research Skill
 
 **Evidence-grounded company research → a single-file, offline HTML report.**
-**Current version: v2.3.10** · [Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [中文版 README](README.zh-CN.md)
+**Current version: v2.3.11** · [Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [中文版 README](README.zh-CN.md)
 
 Research a company from public sources under a frozen discipline spec, structure the findings as one JSON file, and this skill turns it into a **validated, navigable, fully source-traceable report** — a single HTML file that opens in any browser, works offline, and can be shared as-is. The skill covers both stages: research ([`research-discipline-spec.md`](research-discipline-spec.md)) and rendering. v2.0 is a complete rewrite of the archived [v1.x line](https://github.com/maleo0228/enterprise-research-skill/releases).
 
+> **New in v2.3.11** — evidence provenance becomes mechanically checkable. The research discipline now requires `fact-cards.json` plus `raw/` archives; every source URL must occur in a card, and every source carries an original-text `excerpt` (≥30 chars, distinct from `caliber`) that must occur verbatim in the card's raw archive. Run `check_urls.py report.json --fact-cards fact-cards.json` before delivery. 404/410 now fails as SUSPECT-DEAD (a structured `recheck_evidence` trio can downgrade a genuine false positive to WARN without forcing a weaker replacement source); article URLs redirected to a site root fail as SUSPECT-REDIRECT. The decorative `access_path` enum is removed; it records the actual route and grants no exemption. spec v0.9. 178-item regression suite, zero-defect seeded fuzz.
+>
 > **New in v2.3.10** — URL re-check degradation chain and evidence-structure groundwork. `renderer/check_urls.py --recheck` retries non-200 sources through an explicit, always-recorded chain (browser UA → insecure-UA for TLS-chain failures → api.github.com for github.com) and marks survivors OK-DEGRADED with an access_path for the source row — validated against a real 54-source delivery where it mechanically cleared 5 of 6 delivery-time FAILs (all environment false positives). Sources gain three optional fields: `tier` (first/second), `access_path`, `origin_group`; validate now warns when `tier=second` sits next to identity 已核实事实 (exception noted in caliber). Gap `text:<substr>` carriers tighten — shorter than 15 chars or non-uniquely occurring now warn. SKILL.md pitfalls 5–6 (gap carrier syntax; cite-only source list, pre-check while writing). spec v0.8. 170-item regression suite, zero-defect seeded fuzz.
 >
 > **New in v2.3.9** — spec v0.7 closes a reading-order ambiguity: platform-coverage discipline (§1.2/§1.3 — query every platform on the list, log hits *and* misses) is an action floor, not a source-count quota; the source list takes confirmed hits only (§1.3 item 3 now states where every trace goes), and evidence strength stays composition-based per §3.6 — reposted-media counts don't count. No source-count minimums introduced, no new artifact types. Renderer unchanged (v0.12); 170-item regression suite, zero-defect seeded fuzz.
@@ -52,13 +54,13 @@ Plus sidebar navigation, full-text search, SVG charts (negative values supported
 
 ## Research discipline — the stage before rendering (new in v2.3.1)
 
-A report is only as trustworthy as the research behind it. [`research-discipline-spec.md`](research-discipline-spec.md) — frozen v0.4, tool-neutral — defines what disciplined research output looks like, so research notes are **auditable instead of free-form prose**:
+A report is only as trustworthy as the research behind it. [`research-discipline-spec.md`](research-discipline-spec.md) — frozen v0.9, tool-neutral — defines what disciplined research output looks like, so research notes are **auditable instead of free-form prose**:
 
 - **Three output formats**: source list / fact card / gap list — every number carries a numbered source, every gap is declared with its reason and impact;
 - **Retrieval discipline**: lock the exact legal entity first and build the name-mapping chain (given name → brand → domain → platform namespaces); check platforms directly by subject type; diffuse one hop from the official site; recurse from platform pages; seek counter-evidence before trusting self-reported claims; never assert "nothing exists" without the zero-result evidence trio (channels / actions / date); pair self-reported figures with third-party measurements, calibers labeled;
 - **A pre-delivery self-check list** (spec §8).
 
-`SKILL.md` carries a condensed 8-point checklist of the same discipline. This skill covers the research stage itself: the spec is the discipline the built-in research stage follows, and the renderer validates and renders its output.
+`SKILL.md` carries a condensed 11-point checklist of the same discipline. This skill covers the research stage itself: the spec is the discipline the built-in research stage follows, and the renderer validates and renders its output.
 
 ## How it works
 
@@ -79,7 +81,7 @@ If your data doesn't fit the contract, reshape the data — do not patch the ren
 **3. Verify before delivery.**
 
 ```bash
-python renderer/check_urls.py report.json   # every source URL reachable; WARN items (403/202/429, cross-site redirect, timeout, TLS interrupted, http-only blocked by network) need a manual re-check
+python renderer/check_urls.py report.json --fact-cards fact-cards.json   # URL provenance + raw/excerpt match + reachability; manually re-check WARN; SUSPECT-DEAD/SUSPECT-REDIRECT fail
 ```
 
 Then open the HTML once in a browser (navigation, search, MD export, charts) and confirm no *renderer-residual* `{{...}}` tokens — literal template tokens coming from your own data values are kept verbatim by design (single-pass substitution, renderer v0.10+) and are not a defect.
@@ -89,7 +91,7 @@ Then open the HTML once in a browser (navigation, search, MD export, charts) and
 | Path | Contents |
 |---|---|
 | `SKILL.md` | Skill entry point (two stages: research discipline + validated rendering) + condensed research-stage checklist |
-| `research-discipline-spec.md` | Frozen v0.4 research-stage discipline, output formats, collection-dimension table (§10) & neutral defaults (§11) |
+| `research-discipline-spec.md` | Frozen v0.9 research-stage discipline, output formats, collection-dimension table (§10) & neutral defaults (§11) |
 | `data-contract/` | `report-data.schema.json` — the JSON data contract |
 | `examples/` | Two validated example datasets (Mingshi / Ginlong) |
 | `renderer/` | `render.py`, frozen `skeleton.html`, `compare.py`, `check_urls.py`, test & fuzz gates; `make_skeleton.py` (maintainer-only — refuses to run in public checkouts without the internal baseline) |
@@ -114,7 +116,7 @@ After installing, restart or refresh the agent so it re-discovers skills.
 
 ## For maintainers
 
-Renderer or skeleton changes only: `python renderer/test_renderer.py` runs the 170-item attack-surface & regression suite, and a mandatory seeded fuzz run (`python renderer/fuzz_renderer.py`, 4 seeds × 2000 cases, zero defects required) — all green before any release; `python renderer/compare.py <rendered.html> <baseline.html>` checks equivalence against a frozen baseline sample.
+Renderer or skeleton changes only: `python renderer/test_renderer.py` runs the 178-item attack-surface & regression suite, and a mandatory seeded fuzz run (`python renderer/fuzz_renderer.py`, 4 seeds × 2000 cases, zero defects required) — all green before any release; `python renderer/compare.py <rendered.html> <baseline.html>` checks equivalence against a frozen baseline sample.
 
 ## Roadmap
 
@@ -126,4 +128,4 @@ Renderer or skeleton changes only: `python renderer/test_renderer.py` runs the 1
 
 ---
 
-**Note**: this repo ships the report renderer, the data contract, the research-discipline spec (v0.4), and finished samples. The analytical frameworks behind the methodology — module design rationale, mechanism-analysis perspectives, direction-rating criteria, inclusion thresholds, and the internal case library — are not part of this public repository.
+**Note**: this repo ships the report renderer, the data contract, the research-discipline spec (v0.9), and finished samples. The analytical frameworks behind the methodology — module design rationale, mechanism-analysis perspectives, direction-rating criteria, inclusion thresholds, and the internal case library — are not part of this public repository.

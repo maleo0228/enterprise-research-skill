@@ -1,10 +1,12 @@
 # Enterprise Research Skill｜企业深度研究 Skill
 
 **基于公开证据的企业研究 → 单文件离线 HTML 报告。**
-**当前版本：v2.3.10** ·[更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [English README](README.md)
+**当前版本：v2.3.11** ·[更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [English README](README.md)
 
 对指定企业做公开信息研究（按冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)），把结论整理成一个 JSON 文件，本 skill 将其变成一份**经校验、可导航、全链路可溯源的报告**——单个 HTML 文件，任何浏览器直接打开、离线可用、可原样转发。本 skill 覆盖两个阶段：研究与渲染。v2.0 是对 [v1.x（已归档）](https://github.com/maleo0228/enterprise-research-skill/releases) 的完全重写。
 
+> **v2.3.11 新特性**——证据出处变为机械可验。研究纪律要求每跑留下 `fact-cards.json` 与 `raw/` 归档；每个来源 URL 必须出现在事实卡片中，每个来源须带 ≥30 字且不与 caliber 重复的原文 excerpt，并能逐字匹配卡片 raw 归档。交付前运行 `check_urls.py report.json --fact-cards fact-cards.json`。404/410 判 SUSPECT-DEAD 并计失败（真实误伤可凭结构化 recheck_evidence 三要素降 WARN，不逼迫换成更弱来源）；文章链接跳站点首页判 SUSPECT-REDIRECT 并计失败。删除 access_path 的装饰性 enum——它只记录实际路径，不承担放行功能。规范 v0.9。178 项回归套件、种子化模糊零缺陷。
+>
 > **v2.3.10 新特性**——URL 复核降级链与证据结构化打底。`renderer/check_urls.py --recheck` 对非 200 来源按显式降级链自动复核（浏览器 UA → 证书问题走忽略证书 → github.com 改试 api.github.com），通过者判 OK-DEGRADED 并记录 access_path 供回写来源行——在一份真实 54 来源交付物上实测：6 条交付期 FAIL 中 5 条环境误报全部机械复核通过。来源新增三个可选字段：`tier`（第一层/第二层）、`access_path`、`origin_group`；validate 对「tier=second＋已核实事实」组合给出警告（合法例外在 caliber 注明）。缺口 `text:<子串>` 承载收紧——子串 <15 字或全文多次出现即警告（对 12-07 考拉悠然产物实测零误报）。SKILL.md 坑位 5–6（gap carrier 语法；来源只收被引用项、预检在写作段跑）。规范 v0.8。170 项回归套件、种子化模糊零缺陷。
 >
 > **v2.3.9 新特性**——规范 v0.7 消除阅读顺序歧义：平台覆盖纪律（§1.2/§1.3——清单逐项直查、命中与未命中均留痕）是动作下限而非来源数量配额；来源清单只收命中项（§1.3 第 3 条现明示各类痕迹去向）；证据强度仍按 §3.6 以独立信源构成表述——转载媒体数不计入。未引入任何来源数量下限，未新增交付物类型。渲染器无改动（v0.12）；170 项回归套件、种子化模糊零缺陷。
@@ -52,13 +54,13 @@ python renderer/render.py report.json renderer/skeleton.html report.html
 
 ## 研究纪律——渲染之前的那一段（v2.3.1 新增）
 
-报告的可信度取决于背后的研究。[`research-discipline-spec.md`](research-discipline-spec.md)——冻结版 v0.4、工具中立——定义了"规范的研究产物"长什么样，让研究记录**可核验、不再是自由散文**：
+报告的可信度取决于背后的研究。[`research-discipline-spec.md`](research-discipline-spec.md)——冻结版 v0.9、工具中立——定义了"规范的研究产物"长什么样，让研究记录**可核验、不再是自由散文**：
 
 - **研究段三格式**：来源清单／事实卡片／缺口清单——每个数字挂编号来源，每个缺口声明原因与影响；
 - **检索动作纪律**：先锁定准确法人人名并建立名称映射链（给定名→品牌→域名→平台命名空间）；按标的类型平台直查；官网一跳扩散；从平台页线索递归；公司自述主张先找反方复核；不作无据否定——零结果须留举证三要素（渠道／动作／日期）；公司口径与第三方实测并排呈现、口径标注；
 - **交付前自检清单**（规范 §8）。
 
-`SKILL.md` 载有同一套纪律的 8 点浓缩清单。本 skill 覆盖研究段本身：规范是内置研究段遵循的纪律，渲染器负责校验并渲染其产物。
+`SKILL.md` 载有同一套纪律的 11 点浓缩清单。本 skill 覆盖研究段本身：规范是内置研究段遵循的纪律，渲染器负责校验并渲染其产物。
 
 ## 工作原理
 
@@ -79,7 +81,7 @@ python renderer/render.py report.json renderer/skeleton.html report.html
 **3. 交付前核验。**
 
 ```bash
-python renderer/check_urls.py report.json   # 每个来源 URL 可达；标 WARN 的（403/202/429、跨站重定向、超时、TLS 握手中断、网络禁止明文 http）需人工复核——反爬/JS 页面在浏览器里仍可能打开
+python renderer/check_urls.py report.json --fact-cards fact-cards.json   # URL 出处＋raw/excerpt 匹配＋可达性；WARN 需人工复核，SUSPECT-DEAD/SUSPECT-REDIRECT 计失败
 ```
 
 然后在浏览器中打开一次（导航、搜索、MD 导出、图表），确认无**渲染器残留**的 `{{...}}` 令牌——数据值里的字面模板令牌按设计原样保留（渲染器 v0.10+ 单趟替换），不属于缺陷。
@@ -88,8 +90,8 @@ python renderer/check_urls.py report.json   # 每个来源 URL 可达；标 WARN
 
 | 路径 | 内容 |
 |---|---|
-| `SKILL.md` | Skill 入口文件（两阶段：研究纪律＋校验渲染）＋研究段纪律 8 点浓缩清单 |
-| `research-discipline-spec.md` | 冻结版（v0.4）研究段纪律、输出格式、采集维度表（§10）与中立默认（§11） |
+| `SKILL.md` | Skill 入口文件（两阶段：研究纪律＋校验渲染）＋研究段纪律 11 点浓缩清单 |
+| `research-discipline-spec.md` | 冻结版（v0.9）研究段纪律、输出格式、采集维度表（§10）与中立默认（§11） |
 | `data-contract/` | `report-data.schema.json` 数据契约 |
 | `examples/` | 两个通过校验的数据实例（鸣石／锦浪） |
 | `renderer/` | `render.py`、冻结骨架 `skeleton.html`、`compare.py`、`check_urls.py`、测试与模糊闸门；`make_skeleton.py`（仅维护者——公开环境缺内部基线样张会拒绝运行） |
@@ -114,7 +116,7 @@ git clone https://github.com/maleo0228/enterprise-research-skill.git
 
 ## 维护者专用
 
-仅改版渲染器/骨架时：`python renderer/test_renderer.py` 跑 170 项攻击面与回归套件，并必须跑 `python renderer/fuzz_renderer.py` 种子化模糊（4 种子×2000 用例零缺陷）——全部通过才可发版；`python renderer/compare.py <渲染产物.html> <基线样张.html>` 与冻结基线做等价比对。
+仅改版渲染器/骨架时：`python renderer/test_renderer.py` 跑 178 项攻击面与回归套件，并必须跑 `python renderer/fuzz_renderer.py` 种子化模糊（4 种子×2000 用例零缺陷）——全部通过才可发版；`python renderer/compare.py <渲染产物.html> <基线样张.html>` 与冻结基线做等价比对。
 
 ## 路线图
 
@@ -126,4 +128,4 @@ git clone https://github.com/maleo0228/enterprise-research-skill.git
 
 ---
 
-**说明**：本公开仓库发布报告渲染器、数据契约、研究纪律规范（v0.4）与成品样张；方法论文背后的分析框架——模块划分论证、机制分析视角、方向状态机判据、收录阈值与内部案例库——不在公开范围内。
+**说明**：本公开仓库发布报告渲染器、数据契约、研究纪律规范（v0.9）与成品样张；方法论文背后的分析框架——模块划分论证、机制分析视角、方向状态机判据、收录阈值与内部案例库——不在公开范围内。

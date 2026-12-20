@@ -218,8 +218,17 @@
               "fetched": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
               "identity": { "type": "string", "description": "身份标注，取规范 §7.1 词表（已核实事实/来源说法/推断/观点/存疑）；示例中的旧称见 §7.1 映射" },
               "tier": { "type": "string", "enum": ["first", "second"], "description": "来源层级（可选，随 v2.3.10 引入）：first=第一层，second=第二层，分层定义见规范 §2.1；填写后 validate 校验「已核实事实＋second」组合并给警告" },
-              "access_path": { "type": "string", "enum": ["direct", "browser-ua", "insecure-ua", "github-api", "mirror", "aggregator", "manual"], "description": "实际访问路径（可选，随 v2.3.10 引入）：与 check_urls --recheck 输出的 access_path 对齐；交付期复核以降级方式通过的必须填写" },
-              "origin_group": { "type": "string", "description": "同源组 ID（可选，随 v2.3.10 引入）：同源转载归组，组内成员按规范 §6 计一次独立信源" }
+              "access_path": { "type": "string", "description": "实际获取路径记录（可选，v2.3.10 引入；v2.3.11 起删除装饰性 enum）：自由文本，写实际获取路径（如「经搜狐转载取得」／check_urls --recheck 输出的 browser-ua 等路径名）；复核过程写 caliber；本字段不承担任何放行功能" },
+              "origin_group": { "type": "string", "description": "同源组 ID（可选，随 v2.3.10 引入）：同源转载归组，组内成员按规范 §6 计一次独立信源" },
+              "excerpt": { "type": "string", "description": "原文摘录（可选字段，v2.3.11 引入；validate 对全部来源做存在性/长度/重复警告）：≥30 字、不得与 caliber 重复；必须由 fact-cards.json 对应卡片派生，且能在 raw_path 归档中逐字找到；反爬/JS 页可摘录研究段保存的搜索快照原文" },
+              "recheck_evidence": { "type": "object", "description": "死链复核证据（可选，v2.3.11 引入）：仅当 check_urls 判 SUSPECT-DEAD（404/410）时作为降为 WARN 的唯一通道；三要素须齐全且可核验——允许保留原链接，不必为过门禁改挂二手转载", "additionalProperties": false,
+                "properties": {
+                  "method": { "type": "string", "enum": ["browser-ua", "mirror", "webfetch", "aggregator", "other"] },
+                  "result": { "type": "string", "description": "第二种访问方式的具体结果：换 UA 后的状态码／镜像地址／WebFetch 摘要，不接受一句「可打开」" },
+                  "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "复核日期 YYYY-MM-DD，须为真实日期" }
+                },
+                "required": ["method", "result", "date"]
+              }
             }
           }
         },

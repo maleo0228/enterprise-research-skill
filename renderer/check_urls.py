@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """
 来源 URL 可达性检查（D-57 交付前检查单配套工具，零第三方依赖）
-用法: python check_urls.py <report.json> [--timeout 12] [--insecure] [--json] [--recheck]
+用法: python check_urls.py <report.json> [--timeout 12] [--insecure] [--json] [--recheck] [--fact-cards fact-cards.json]
 说明:
  - GET 探测 sources.items[].url/url2，输出 编号/状态/URL/原因 清单；
  - 默认校验 TLS 证书；证书异常单列为 SSL（--insecure 关闭校验，仅作对照）；
  - 跟随重定向，但最终地址与原 URL 不同（跨域或落到首页）时标 ⚠ REDIRECT 供人工复核；
+   落到站点根路径（跳首页）直接判 SUSPECT-REDIRECT 计失败——真实文章页不会跳首页（编造 URL 强特征）；
+ - 404/410 判 SUSPECT-DEAD 计失败（死链＝编造嫌疑），不进降级链；
+   唯一降级通道为来源的结构化 recheck_evidence 三要素（method/result/date），齐全则降 WARN 并保留原链接；
  - 失败细分：DNS／TIMEOUT／REFUSED／SSL-CERT（证书问题）／TLS-EOF（握手被中断，多为代理或出口网络）／NET；http:// 失败时自动用
    https:// 复试一次，以区分"链接失效"与"所在网络禁止明文 http"等环境限制；
  - 403/202/超时/重定向 不必然等于死链（反爬/JS 渲染页浏览器可开），需人工复核；
@@ -15,9 +18,13 @@
    某级通过后判定为 OK-DEGRADED（不计 FAIL、不影响退出码），输出记录实际通过方式（access_path），
    供写作段回写来源列；工具不回写 report.json。全部失败则维持 FAIL（需人工/WebFetch 复核）。
    每一级降级均显式记录，绝不静默降级。
- - 状态标记为 ASCII（OK/OK-DEGRADED/WARN/FAIL），GBK 控制台与重定向输出均可运行。
+ - 状态标记为 ASCII（OK/OK-DEGRADED/WARN/FAIL/SUSPECT-DEAD/SUSPECT-REDIRECT），GBK 控制台与重定向输出均可运行。
+ - --fact-cards（交付前必带）：底稿校验——来源 URL 须在 fact-cards.json 有出处、卡片 raw_path 归档存在非空、
+   excerpt 为 raw 内容子串（去标签/实体解码/去空白后匹配）；任一不过计失败并影响退出码。
 """
 import json, sys, ssl, socket, argparse, urllib.request, urllib.error, urllib.parse
+import pathlib, re, html as _html
+import datetime
 import concurrent.futures as cf
 
 WARN_CODES = (403, 202, 401, 429)
@@ -60,20 +67,93 @@ def probe(eid, url, timeout, ctx):
         if st2 == 200:
             note += "（http 不可达但 https 可达：多为网络环境禁止明文 http，建议改用 https 链接）"
     redirected = st == 200 and final.rstrip("/") != url.rstrip("/")
+    root_redirect = False
     if redirected:
         a, b = urllib.parse.urlsplit(url), urllib.parse.urlsplit(final)
         if a.netloc != b.netloc or (b.path in ("", "/") and a.path not in ("", "/")):
             note = f"重定向至 {final}"
         else:
             redirected = False
-    return {"id": eid, "url": url, "status": st, "final_url": final, "reason": note, "redirect": redirected}
+        # v2.3.11：真实文章页不会跳站点首页——302→根路径是编造 URL 的强特征（2026-12-20 实测：
+        # thepaper 编造 ID 即 302→首页 200；83 条真实来源回归 0 误报，跨子域/补 www/m→www 均不命中）
+        root_redirect = b.path in ("", "/") and a.path not in ("", "/")
+    return {"id": eid, "url": url, "status": st, "final_url": final, "reason": note,
+            "redirect": redirected, "root_redirect": root_redirect}
 
 def classify(r):
     if r["status"] == 200 and not r["redirect"]:
         return "OK"
+    if r.get("root_redirect"):
+        return "SUSPECT-REDIRECT"   # 302→站点首页：编造 URL 强特征，一律计失败（v2.3.11）
+    if r["status"] in (404, 410):
+        return "SUSPECT-DEAD"       # 死链＝编造嫌疑：默认计失败；唯一降级通道为结构化 recheck_evidence（v2.3.11）
     if r["status"] == 200 or r["status"] in WARN_CODES or r["reason"] in ("TIMEOUT", "TLS-EOF") or "https 复试=200" in r["reason"]:
         return "WARN"
     return "FAIL"
+
+_RECHECK_METHODS = ("browser-ua", "mirror", "webfetch", "aggregator", "other")
+
+def _real_iso_date(s):
+    try:
+        return isinstance(s, str) and datetime.date.fromisoformat(s).isoformat() == s
+    except ValueError:
+        return False
+
+
+def _recheck_evidence_ok(it):
+    """SUSPECT-DEAD 的唯一降级通道：结构化复核证据三要素（方式/具体结果/日期）。
+    与 gap 清单 zero_result_evidence 同构；自由文本一句「可打开」不算数。"""
+    ev = it.get("recheck_evidence") if isinstance(it, dict) else None
+    if not isinstance(ev, dict):
+        return False
+    m, res, dt = ev.get("method"), ev.get("result"), ev.get("date")
+    return (m in _RECHECK_METHODS
+            and isinstance(res, str) and re.search(r"(?<![0-9])[1-5][0-9]{2}(?![0-9])|https?://", res)
+            and _real_iso_date(dt))
+
+def _norm(s):
+    return re.sub(r"\s+", "", _html.unescape(s or ""))
+
+def fact_check(report_items, cards_path):
+    """--fact-cards 底稿校验（v2.3.11）：
+    ① report.json 每个来源 url/url2 必须在底稿卡片 url 集中（防凭记忆重建/推导占位）；
+    ② 每张卡片 raw_path 归档存在且非空（§1.8.5 抓取留痕）；
+    ③ 每张卡片 excerpt 须为 raw 归档内容子串（去标签＋HTML 实体解码＋去空白后逐字匹配，
+       JS/反爬页的 raw 可为研究段保存的搜索快照/API 响应）。
+    返回错误字符串列表（空=通过）。边界：raw 本身仍可伪造，本校验保证"凭记忆重建不可能"，
+    系统性伪造由交付纪律的抽样联网复核覆盖。"""
+    errors = []
+    cards_raw = json.load(open(cards_path, encoding="utf-8"))
+    cards = cards_raw.get("items") if isinstance(cards_raw, dict) else cards_raw
+    if not isinstance(cards, list):
+        return ["fact-cards.json 须为数组或含 items 数组的对象"]
+    url_set = {c.get("url") for c in cards if isinstance(c, dict)}
+    for it in report_items:
+        for k in ("url", "url2"):
+            u = it.get(k)
+            if u and u not in url_set:
+                errors.append(f"{it.get('id')} {k} 无底稿出处（fact-cards.json 中无此 URL，疑似推导）：{u}")
+    base = pathlib.Path(cards_path).resolve().parent
+    for c in cards:
+        if not isinstance(c, dict):
+            errors.append("卡片项非对象")
+            continue
+        cid = c.get("id", "?")
+        rp, ex = c.get("raw_path"), c.get("excerpt")
+        if not rp:
+            errors.append(f"卡片 {cid} 缺 raw_path（raw/ 归档路径）")
+            continue
+        f = (base / rp) if not pathlib.Path(rp).is_absolute() else pathlib.Path(rp)
+        if not f.is_file() or f.stat().st_size == 0:
+            errors.append(f"卡片 {cid} raw 归档不存在或为空：{rp}")
+            continue
+        raw = f.read_text(encoding="utf-8", errors="replace")
+        plain = re.sub(r"<[^>]+>", "", raw)
+        if not ex or not str(ex).strip():
+            errors.append(f"卡片 {cid} 缺 excerpt")
+        elif _norm(str(ex)) not in _norm(raw) and _norm(str(ex)) not in _norm(plain):
+            errors.append(f"卡片 {cid} excerpt 不是 raw 归档内容的子串（{rp}）：摘录须逐字来自归档原文")
+    return errors
 
 def _github_api(url):
     """github.com/{owner}/{repo}[/...] → api.github.com/repos/{owner}/{repo}；
@@ -132,21 +212,32 @@ def main():
     ap.add_argument("--recheck", action="store_true",
                     help="对非 200 条目启用显式降级链复核（浏览器 UA→忽略证书→github API）；"
                          "通过者判 OK-DEGRADED 并记录 access_path，不回写 report.json")
+    ap.add_argument("--fact-cards", metavar="PATH", default=None,
+                    help="研究底稿 fact-cards.json：来源 URL 出处匹配＋raw 归档存在性＋excerpt 子串校验；"
+                         "任一不过即 FAIL（交付前必带此旗标，SKILL.md 交付纪律）")
     args = ap.parse_args()
     global UA
     if args.user_agent:
         UA = args.user_agent
     d = json.load(open(args.report_json, encoding="utf-8"))
-    refs = [(it["id"], it[k]) for it in d["sources"]["items"] for k in ("url", "url2") if it.get(k)]
+    items = d["sources"]["items"]
+    refs = [(it["id"], it[k]) for it in items for k in ("url", "url2") if it.get(k)]
+    src_map = {(it["id"], it[k]): it for it in items for k in ("url", "url2") if it.get(k)}
+    fact_errors = fact_check(items, args.fact_cards) if args.fact_cards else []
     ctx = ssl.create_default_context()
     if args.insecure:
         ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
     with cf.ThreadPoolExecutor(8) as ex:
         results = list(ex.map(lambda t: probe(*t, args.timeout, ctx), refs))
-    cnt = {"OK": 0, "OK-DEGRADED": 0, "WARN": 0, "FAIL": 0}
+    cnt = {"OK": 0, "OK-DEGRADED": 0, "WARN": 0, "FAIL": 0, "SUSPECT-DEAD": 0, "SUSPECT-REDIRECT": 0}
     for r in results:
         r["verdict"] = classify(r)
-        if args.recheck and r["status"] != 200:
+        if r["verdict"] == "SUSPECT-DEAD" and _recheck_evidence_ok(src_map.get((r["id"], r["url"]))):
+            # 结构化复核证据齐全：降 WARN（人工确认点），允许保留原链接，不逼执行者换二手转载
+            r["verdict"] = "WARN"
+            r["reason"] = (r["reason"] + "；" if r["reason"] else "") + \
+                "404/410 但已附结构化复核证据（recheck_evidence 三要素齐全），保留原链接，需人工确认"
+        elif args.recheck and r["status"] != 200 and r["verdict"] not in ("SUSPECT-DEAD", "SUSPECT-REDIRECT"):
             path, detail = recheck(r, args.timeout, ctx)
             r["recheck"] = {"path": path, "detail": detail}
             if path:
@@ -154,7 +245,10 @@ def main():
                 r["access_path"] = path  # 供写作段回写来源列；本工具不回写 report.json
         cnt[r["verdict"]] += 1
     if args.json:
-        print(json.dumps({"results": results, "summary": cnt}, ensure_ascii=False, indent=1))
+        out = {"results": results, "summary": cnt}
+        if args.fact_cards:
+            out["fact_check"] = {"cards_file": args.fact_cards, "errors": fact_errors}
+        print(json.dumps(out, ensure_ascii=False, indent=1))
     else:
         for r in results:
             extra = f"  -- {r['reason']}" if r["reason"] else ""
@@ -162,12 +256,19 @@ def main():
                 rc = r["recheck"]
                 extra += f"；recheck={rc['path'] or 'manual'}（{rc['detail']}）"
             print(f"  {r['verdict']:<11} {r['id']}  [{r['status']}]  {r['url']}{extra}")
+        for fe in fact_errors:
+            print(f"  FAIL        底稿  {fe}")
         line = f"\n结论：{cnt['OK']} 直通"
         if args.recheck:
             line += f" / {cnt['OK-DEGRADED']} 降级复核可达（路径已记录，需回写来源列）"
         line += f" / {cnt['WARN']} 需人工复核（反爬、JS 页、重定向或网络环境限制）/ {cnt['FAIL']} 失败"
+        if cnt["SUSPECT-DEAD"] or cnt["SUSPECT-REDIRECT"]:
+            line += f" / 编造嫌疑 {cnt['SUSPECT-DEAD'] + cnt['SUSPECT-REDIRECT']}（404/410 死链 {cnt['SUSPECT-DEAD']}＋跳首页 {cnt['SUSPECT-REDIRECT']}）"
+        if args.fact_cards:
+            line += f" / 底稿校验错误 {len(fact_errors)}"
         print(line)
-    sys.exit(0 if cnt["FAIL"] == 0 else 1)
+    sys.exit(0 if cnt["FAIL"] == 0 and cnt["SUSPECT-DEAD"] == 0
+             and cnt["SUSPECT-REDIRECT"] == 0 and not fact_errors else 1)
 
 if __name__ == "__main__":
     main()

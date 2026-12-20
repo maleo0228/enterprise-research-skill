@@ -346,7 +346,8 @@
         "fetched": "2026-01-01",
         "identity": "已核实事实",
         "url2": "https://example.com/占位-第二入口",
-        "url2_display": "example.com/占位-第二入口"
+        "url2_display": "example.com/占位-第二入口",
+        "excerpt": "占位-来源一原文摘录：这是虚构夹具中的原始表述片段，长度超过三十字，不对应任何真实企业或事实。"
       },
       {
         "id": "E2",
@@ -357,7 +358,8 @@
         "url": "https://example.org/占位-路径",
         "url_display": "example.org/占位-路径",
         "fetched": "2026-01-01",
-        "identity": "来源说法"
+        "identity": "来源说法",
+        "excerpt": "占位-来源二原文摘录：这是虚构夹具中的原始表述片段，长度超过三十字，不对应任何真实企业或事实。"
       }
     ],
     "homology_note": "占位-homology_note",

@@ -1,10 +1,12 @@
 # Enterprise Research Skill
 
 **Evidence-grounded company research → a single-file, offline HTML report.**
-**Current version: v2.3.11** · [Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [中文版 README](README.zh-CN.md)
+**Current version: v2.3.12** · [Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [中文版 README](README.zh-CN.md)
 
 Research a company from public sources under a frozen discipline spec, structure the findings as one JSON file, and this skill turns it into a **validated, navigable, fully source-traceable report** — a single HTML file that opens in any browser, works offline, and can be shared as-is. The skill covers both stages: research ([`research-discipline-spec.md`](research-discipline-spec.md)) and rendering. v2.0 is a complete rewrite of the archived [v1.x line](https://github.com/maleo0228/enterprise-research-skill/releases).
 
+> **New in v2.3.12** — release and provenance-gate hardening. `skill.yml` and both README versions are now checked for consistency. Every fact-card `raw_path` must resolve inside `raw/` (absolute paths, traversal, self-reference, and symlink escapes are rejected), and each report excerpt must match its corresponding card after normalization. Added `templates/fact-cards-skeleton.json`. 184-item regression suite, zero-defect seeded fuzz.
+>
 > **New in v2.3.11** — evidence provenance becomes mechanically checkable. The research discipline now requires `fact-cards.json` plus `raw/` archives; every source URL must occur in a card, and every source carries an original-text `excerpt` (≥30 chars, distinct from `caliber`) that must occur verbatim in the card's raw archive. Run `check_urls.py report.json --fact-cards fact-cards.json` before delivery. 404/410 now fails as SUSPECT-DEAD (a structured `recheck_evidence` trio can downgrade a genuine false positive to WARN without forcing a weaker replacement source); article URLs redirected to a site root fail as SUSPECT-REDIRECT. The decorative `access_path` enum is removed; it records the actual route and grants no exemption. spec v0.9. 178-item regression suite, zero-defect seeded fuzz.
 >
 > **New in v2.3.10** — URL re-check degradation chain and evidence-structure groundwork. `renderer/check_urls.py --recheck` retries non-200 sources through an explicit, always-recorded chain (browser UA → insecure-UA for TLS-chain failures → api.github.com for github.com) and marks survivors OK-DEGRADED with an access_path for the source row — validated against a real 54-source delivery where it mechanically cleared 5 of 6 delivery-time FAILs (all environment false positives). Sources gain three optional fields: `tier` (first/second), `access_path`, `origin_group`; validate now warns when `tier=second` sits next to identity 已核实事实 (exception noted in caliber). Gap `text:<substr>` carriers tighten — shorter than 15 chars or non-uniquely occurring now warn. SKILL.md pitfalls 5–6 (gap carrier syntax; cite-only source list, pre-check while writing). spec v0.8. 170-item regression suite, zero-defect seeded fuzz.
@@ -116,7 +118,7 @@ After installing, restart or refresh the agent so it re-discovers skills.
 
 ## For maintainers
 
-Renderer or skeleton changes only: `python renderer/test_renderer.py` runs the 178-item attack-surface & regression suite, and a mandatory seeded fuzz run (`python renderer/fuzz_renderer.py`, 4 seeds × 2000 cases, zero defects required) — all green before any release; `python renderer/compare.py <rendered.html> <baseline.html>` checks equivalence against a frozen baseline sample.
+Renderer or skeleton changes only: `python renderer/test_renderer.py` runs the 184-item attack-surface & regression suite, and a mandatory seeded fuzz run (`python renderer/fuzz_renderer.py`, 4 seeds × 2000 cases, zero defects required) — all green before any release; `python renderer/compare.py <rendered.html> <baseline.html>` checks equivalence against a frozen baseline sample.
 
 ## Roadmap
 

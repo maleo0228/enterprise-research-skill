@@ -268,7 +268,7 @@
 | 原文摘录 | 研究段实际读到的原文，≥30 字，可为直接引语或原文数据／表述片段；机器字段 `excerpt` |
 | 归档路径 | §1.8.5 `raw/` 中本次抓取页面、API 响应或搜索快照的相对路径；机器字段 `raw_path` |
 
-**机器可读格式与出处门禁**：每次运行交付 `fact-cards.json`，顶层为数组（或 `{"items": [...]}`），每项含 `{id, claim, value, time, source_ids, url, excerpt, raw_path, caliber, identity, fetched}`。来源清单中的每个 `url`／`url2` 必须能在某张卡片的 `url` 中找到；**禁止按站点 URL 模式推导链接——推导链接即使返回 200 也不算数**（36kr 移动页对编造 ID 同样返回 200，2026-12-17 实测）。交付前运行 `python renderer/check_urls.py report.json --fact-cards fact-cards.json`：工具机械校验 URL 出处、`raw_path` 文件存在且非空、excerpt 经去标签／HTML 实体解码／去空白后是 raw 归档的子串。
+**机器可读格式与出处门禁**：每次运行交付 `fact-cards.json`，顶层为数组（或 `{"items": [...]}`），每项含 `{id, claim, value, time, source_ids, url, excerpt, raw_path, caliber, identity, fetched}`；骨架见 `templates/fact-cards-skeleton.json`。来源清单中的每个 `url`／`url2` 必须能在某张卡片的 `url` 中找到；**禁止按站点 URL 模式推导链接——推导链接即使返回 200 也不算数**（36kr 移动页对编造 ID 同样返回 200，2026-12-17 实测）。交付前运行 `python renderer/check_urls.py report.json --fact-cards fact-cards.json`：工具机械校验 URL 出处、`raw_path` 解析后位于 `raw/` 内且文件非空、excerpt 经去标签／HTML 实体解码／去空白后是 raw 归档的子串，并校验报告 excerpt 与 `source_ids` 对应卡片的摘录经归一后一致。
 
 `report.json` 的 `sources.items[].excerpt` 必须由对应卡片派生，禁止另行手写。JS／反爬页的 raw 可以是研究段保存的搜索快照或 API 响应，excerpt 同样须逐字来自该归档。**边界**：来源粒度摘录只证明该链接真实读过，不能证明它支撑所有引用它的论断；raw 本身也可伪造，故仍须按交付纪律抽样独立重抓，不能把机械子串校验当成绝对防伪。
 
@@ -324,7 +324,7 @@
 **记录与表述面**
 
 - [ ] 每个数字都挂来源编号；编号双向闭环（无孤儿引用、无未引用来源）
-- [ ] 所有 URL 完整、已验证可打开；获取日期齐备；镜像／聚合取得的路径已标注；每个 URL 均出自 `fact-cards.json`，全量来源有 ≥30 字 excerpt 且能在 raw 归档中逐字匹配（§7.2）
+- [ ] 所有 URL 完整、已验证可打开；获取日期齐备；镜像／聚合取得的路径已标注；每个 URL 均出自 `fact-cards.json`，全量来源有 ≥30 字 excerpt，能在 `raw/` 内归档中逐字匹配，且与对应卡片归一后一致（§7.2）
 - [ ] 每条来源有层级与身份，两维度不混；来源说法未被写成已核实事实
 - [ ] 推断有措辞、有依据、有"改变条件"；行业通例与同行做法未冒充目标企业事实
 - [ ] 每项数据能回答"哪年／期、哪个主体、什么口径、是否经审计"

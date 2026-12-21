@@ -19,8 +19,8 @@
    供写作段回写来源列；工具不回写 report.json。全部失败则维持 FAIL（需人工/WebFetch 复核）。
    每一级降级均显式记录，绝不静默降级。
  - 状态标记为 ASCII（OK/OK-DEGRADED/WARN/FAIL/SUSPECT-DEAD/SUSPECT-REDIRECT），GBK 控制台与重定向输出均可运行。
- - --fact-cards（交付前必带）：底稿校验——来源 URL 须在 fact-cards.json 有出处、卡片 raw_path 归档存在非空、
-   excerpt 为 raw 内容子串（去标签/实体解码/去空白后匹配）；任一不过计失败并影响退出码。
+ - --fact-cards（交付前必带）：底稿校验——来源 URL 须在 fact-cards.json 有出处、raw_path 必须位于 raw/ 内且归档非空、
+   excerpt 为 raw 内容子串，且报告 excerpt 与 source_ids 对应卡片归一后一致；任一不过计失败并影响退出码。
 """
 import json, sys, ssl, socket, argparse, urllib.request, urllib.error, urllib.parse
 import pathlib, re, html as _html
@@ -115,11 +115,12 @@ def _norm(s):
     return re.sub(r"\s+", "", _html.unescape(s or ""))
 
 def fact_check(report_items, cards_path):
-    """--fact-cards 底稿校验（v2.3.11）：
+    """--fact-cards 底稿校验（v2.3.12）：
     ① report.json 每个来源 url/url2 必须在底稿卡片 url 集中（防凭记忆重建/推导占位）；
-    ② 每张卡片 raw_path 归档存在且非空（§1.8.5 抓取留痕）；
+    ② 每张卡片 raw_path 必须解析到底稿目录 raw/ 内，归档存在且非空（§1.8.5）；
     ③ 每张卡片 excerpt 须为 raw 归档内容子串（去标签＋HTML 实体解码＋去空白后逐字匹配，
-       JS/反爬页的 raw 可为研究段保存的搜索快照/API 响应）。
+       JS/反爬页的 raw 可为研究段保存的搜索快照/API 响应）；
+    ④ report.json 的来源 excerpt 经同一归一后，须等于 source_ids 对应卡片的 excerpt 之一。
     返回错误字符串列表（空=通过）。边界：raw 本身仍可伪造，本校验保证"凭记忆重建不可能"，
     系统性伪造由交付纪律的抽样联网复核覆盖。"""
     errors = []
@@ -128,12 +129,29 @@ def fact_check(report_items, cards_path):
     if not isinstance(cards, list):
         return ["fact-cards.json 须为数组或含 items 数组的对象"]
     url_set = {c.get("url") for c in cards if isinstance(c, dict)}
+    card_excerpts = {}
+    for c in cards:
+        if not isinstance(c, dict):
+            continue
+        ex = _norm(str(c.get("excerpt") or ""))
+        source_ids = c.get("source_ids")
+        if ex and isinstance(source_ids, list):
+            for sid in source_ids:
+                card_excerpts.setdefault(sid, set()).add(ex)
     for it in report_items:
         for k in ("url", "url2"):
             u = it.get(k)
             if u and u not in url_set:
                 errors.append(f"{it.get('id')} {k} 无底稿出处（fact-cards.json 中无此 URL，疑似推导）：{u}")
+        sid = it.get("id")
+        expected = card_excerpts.get(sid, set())
+        actual = _norm(str(it.get("excerpt") or ""))
+        if not expected:
+            errors.append(f"{sid} 无带 excerpt 的对应底稿卡片（卡片 source_ids 须包含该来源编号）")
+        elif actual not in expected:
+            errors.append(f"{sid} excerpt 与对应事实卡片不一致（须由卡片派生，禁止另行手写）")
     base = pathlib.Path(cards_path).resolve().parent
+    raw_root = (base / "raw").resolve()
     for c in cards:
         if not isinstance(c, dict):
             errors.append("卡片项非对象")
@@ -143,7 +161,15 @@ def fact_check(report_items, cards_path):
         if not rp:
             errors.append(f"卡片 {cid} 缺 raw_path（raw/ 归档路径）")
             continue
-        f = (base / rp) if not pathlib.Path(rp).is_absolute() else pathlib.Path(rp)
+        try:
+            p = pathlib.Path(str(rp))
+            if p.is_absolute():
+                raise ValueError("absolute path")
+            f = (base / p).resolve()
+            f.relative_to(raw_root)  # Python 3.8 兼容；同时阻止 .. 与符号链接逃逸。
+        except (TypeError, ValueError, OSError):
+            errors.append(f"卡片 {cid} raw_path 必须是 raw/ 内的相对路径：{rp}")
+            continue
         if not f.is_file() or f.stat().st_size == 0:
             errors.append(f"卡片 {cid} raw 归档不存在或为空：{rp}")
             continue
@@ -213,7 +239,7 @@ def main():
                     help="对非 200 条目启用显式降级链复核（浏览器 UA→忽略证书→github API）；"
                          "通过者判 OK-DEGRADED 并记录 access_path，不回写 report.json")
     ap.add_argument("--fact-cards", metavar="PATH", default=None,
-                    help="研究底稿 fact-cards.json：来源 URL 出处匹配＋raw 归档存在性＋excerpt 子串校验；"
+                    help="研究底稿 fact-cards.json：URL 出处＋raw/ 路径边界与非空归档＋excerpt 子串＋报告/卡片摘录一致；"
                          "任一不过即 FAIL（交付前必带此旗标，SKILL.md 交付纪律）")
     args = ap.parse_args()
     global UA

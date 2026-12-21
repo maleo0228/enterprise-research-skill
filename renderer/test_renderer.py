@@ -833,6 +833,13 @@ document.body.setAttribute('data-r18',bad.length?('压字 '+bad.length+' 处 '+b
         and "both stages" in _rd
     check("R22 两阶段框架：入口文档无自我否定措辞、正向声明研究＋渲染并指向冻结规范",
           not _deny and _pos, f"deny={_deny} pos={_pos}")
+    _yv = re.search(r"(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$", _ym)
+    _rv = re.search(r"Current version:\s*v([0-9]+\.[0-9]+\.[0-9]+)", _rd)
+    _rzhv = re.search(r"当前版本：v([0-9]+\.[0-9]+\.[0-9]+)", _rdzh)
+    check("R22b 发布版本一致：skill.yml＝README.md＝README.zh-CN.md 当前版本",
+          _yv is not None and _rv is not None and _rzhv is not None
+          and _yv.group(1) == _rv.group(1) == _rzhv.group(1),
+          f"skill={_yv.group(1) if _yv else None} en={_rv.group(1) if _rv else None} zh={_rzhv.group(1) if _rzhv else None}")
     # R27（v2.3.10 补丁轮）：计数一致性——SKILL.md「Contract pitfalls」标题数字必须与
     # 实际条目数一致（v2.3.10 加坑位 6 时标题漏改 five->six，现场反馈后修复，固化为回归）。
     _pm = re.search(r"## Contract pitfalls \(the (\w+) that cause rework\)", _sk)
@@ -1358,7 +1365,7 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
     check("R25e 真 404：--recheck 不误捞，判 SUSPECT-DEAD 且退出码 1",
           bool(res4) and res4[0]["verdict"] == "SUSPECT-DEAD" and rc4 == 1, e4 or f"{str(res4)[:100]} rc={rc4}")
 
-    # R28（v2.3.11）：出处层＋内容层＋状态码层三层防线的机械回归。
+    # R28（v2.3.11／v2.3.12）：出处层＋内容层＋状态码层三层防线的机械回归。
     def _run_cu2(items, cards=None):
         with tempfile.TemporaryDirectory() as td:
             td = pathlib.Path(td)
@@ -1366,7 +1373,8 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
             jp = td / "r.json"; jp.write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
             cmd = [sys.executable, str(ROOT / "check_urls.py"), str(jp), "--timeout", "3", "--json"]
             if cards is not None:
-                (td / "raw.txt").write_text(
+                (td / "raw").mkdir()
+                (td / "raw" / "raw.txt").write_text(
                     "<html><body>考拉悠然正式发布行业模型，原文摘录包含产品与应用场景，&amp; 并说明实际披露时间与主体。</body></html>",
                     encoding="utf-8")
                 cp = td / "fact-cards.json"; cp.write_text(json.dumps(cards, ensure_ascii=False), encoding="utf-8")
@@ -1411,16 +1419,37 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
     check("R28d 同域文章页正常跳转不误报：OK＋exit 0",
           bool(out28) and out28["results"][0]["verdict"] == "OK" and rc28 == 0, err28 or str(out28)[:140])
     excerpt28 = "考拉悠然正式发布行业模型，原文摘录包含产品与应用场景，& 并说明实际披露时间与主体。"
-    card28 = {"id": "C1", "url": v_base + "/ok", "raw_path": "raw.txt", "excerpt": excerpt28}
-    out28, rc28, err28 = _run_cu2([_src28(v_base + "/ok")], [card28])
+    card28 = {"id": "C1", "source_ids": ["E1"], "url": v_base + "/ok", "raw_path": "raw/raw.txt", "excerpt": excerpt28}
+    src28 = _src28(v_base + "/ok"); src28["excerpt"] = excerpt28
+    out28, rc28, err28 = _run_cu2([src28], [card28])
     check("R28e fact-cards：URL 出处＋raw 存在＋HTML 实体/标签归一后的 excerpt 子串全部通过",
           bool(out28) and out28["fact_check"]["errors"] == [] and rc28 == 0, err28 or str(out28)[:160])
-    out28, rc28, err28 = _run_cu2([_src28(v_base + "/ok")], [dict(card28, url=v_base + "/derived")])
+    out28, rc28, err28 = _run_cu2([src28], [dict(card28, url=v_base + "/derived")])
     check("R28f 来源 URL 无卡片出处：FAIL＋exit 1（防凭记忆/模式推导）",
           bool(out28) and any("无底稿出处" in e for e in out28["fact_check"]["errors"]) and rc28 == 1, err28 or str(out28)[:160])
-    out28, rc28, err28 = _run_cu2([_src28(v_base + "/ok")], [dict(card28, excerpt="这句并非归档原文，长度虽然已经超过三十个字，但机械子串校验仍必须拒绝。")])
+    out28, rc28, err28 = _run_cu2([src28], [dict(card28, excerpt="这句并非归档原文，长度虽然已经超过三十个字，但机械子串校验仍必须拒绝。")])
     check("R28g excerpt 非 raw 原文子串：FAIL＋exit 1",
           bool(out28) and any("不是 raw 归档内容的子串" in e for e in out28["fact_check"]["errors"]) and rc28 == 1, err28 or str(out28)[:160])
+    bad_paths28 = ["fact-cards.json", "r.json", "../outside.txt", str(pathlib.Path("raw.txt").resolve()), "raw2/raw.txt"]
+    bad_results28 = [_run_cu2([src28], [dict(card28, raw_path=rp)]) for rp in bad_paths28]
+    check("R28i raw_path 边界：自引用／report／..／绝对路径／raw2 伪装全部拒绝",
+          all(bool(o) and any("raw/ 内的相对路径" in e for e in o["fact_check"]["errors"]) and rc == 1
+              for o, rc, _ in bad_results28), str([(rc, (o or {}).get("fact_check")) for o, rc, _ in bad_results28])[:240])
+    mismatch28 = copy.deepcopy(src28); mismatch28["excerpt"] = "报告里另行手写的另一段原文，长度虽然超过三十个字，但不是对应事实卡片中的真实摘录。"
+    out28, rc28, err28 = _run_cu2([mismatch28], [card28])
+    check("R28j report excerpt 与对应卡片不同：FAIL＋exit 1（单一真源闭环）",
+          bool(out28) and any("与对应事实卡片不一致" in e for e in out28["fact_check"]["errors"]) and rc28 == 1, err28 or str(out28)[:160])
+    normalized28 = copy.deepcopy(src28); normalized28["excerpt"] = excerpt28.replace("原文摘录", "原文\n 摘录").replace("&", "&amp;")
+    out28, rc28, err28 = _run_cu2([normalized28], [card28])
+    check("R28k report／卡片 excerpt 经空白与 HTML 实体归一后相同：通过",
+          bool(out28) and out28["fact_check"]["errors"] == [] and rc28 == 0, err28 or str(out28)[:160])
+    out28, rc28, err28 = _run_cu2([src28], [dict(card28, source_ids=None)])
+    check("R28l 卡片缺 source_ids 来源关联：FAIL＋exit 1",
+          bool(out28) and any("无带 excerpt 的对应底稿卡片" in e for e in out28["fact_check"]["errors"]) and rc28 == 1, err28 or str(out28)[:160])
+    missing28 = copy.deepcopy(src28); missing28.pop("excerpt", None)
+    out28, rc28, err28 = _run_cu2([missing28], [card28])
+    check("R28m report 缺 excerpt 时 fact-cards 门禁同样失败",
+          bool(out28) and any("与对应事实卡片不一致" in e for e in out28["fact_check"]["errors"]) and rc28 == 1, err28 or str(out28)[:160])
     v_srv.shutdown(); v_srv.server_close()
 
     t28 = copy.deepcopy(base_data)

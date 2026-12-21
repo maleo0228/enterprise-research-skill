@@ -1,10 +1,12 @@
 # Enterprise Research Skill｜企业深度研究 Skill
 
 **基于公开证据的企业研究 → 单文件离线 HTML 报告。**
-**当前版本：v2.3.11** ·[更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [English README](README.md)
+**当前版本：v2.3.12** ·[更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [English README](README.md)
 
 对指定企业做公开信息研究（按冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)），把结论整理成一个 JSON 文件，本 skill 将其变成一份**经校验、可导航、全链路可溯源的报告**——单个 HTML 文件，任何浏览器直接打开、离线可用、可原样转发。本 skill 覆盖两个阶段：研究与渲染。v2.0 是对 [v1.x（已归档）](https://github.com/maleo0228/enterprise-research-skill/releases) 的完全重写。
 
+> **v2.3.12 新特性**——发布与出处门禁加固。新增 `skill.yml` 与双 README 当前版本一致性回归；事实卡片 `raw_path` 必须真实解析到 `raw/` 内（拒绝绝对路径、目录穿越、自引用与符号链接逃逸）；报告 excerpt 归一后必须与对应卡片一致。新增 `templates/fact-cards-skeleton.json`。184 项回归套件、种子化模糊零缺陷。
+>
 > **v2.3.11 新特性**——证据出处变为机械可验。研究纪律要求每跑留下 `fact-cards.json` 与 `raw/` 归档；每个来源 URL 必须出现在事实卡片中，每个来源须带 ≥30 字且不与 caliber 重复的原文 excerpt，并能逐字匹配卡片 raw 归档。交付前运行 `check_urls.py report.json --fact-cards fact-cards.json`。404/410 判 SUSPECT-DEAD 并计失败（真实误伤可凭结构化 recheck_evidence 三要素降 WARN，不逼迫换成更弱来源）；文章链接跳站点首页判 SUSPECT-REDIRECT 并计失败。删除 access_path 的装饰性 enum——它只记录实际路径，不承担放行功能。规范 v0.9。178 项回归套件、种子化模糊零缺陷。
 >
 > **v2.3.10 新特性**——URL 复核降级链与证据结构化打底。`renderer/check_urls.py --recheck` 对非 200 来源按显式降级链自动复核（浏览器 UA → 证书问题走忽略证书 → github.com 改试 api.github.com），通过者判 OK-DEGRADED 并记录 access_path 供回写来源行——在一份真实 54 来源交付物上实测：6 条交付期 FAIL 中 5 条环境误报全部机械复核通过。来源新增三个可选字段：`tier`（第一层/第二层）、`access_path`、`origin_group`；validate 对「tier=second＋已核实事实」组合给出警告（合法例外在 caliber 注明）。缺口 `text:<子串>` 承载收紧——子串 <15 字或全文多次出现即警告（对 12-07 考拉悠然产物实测零误报）。SKILL.md 坑位 5–6（gap carrier 语法；来源只收被引用项、预检在写作段跑）。规范 v0.8。170 项回归套件、种子化模糊零缺陷。
@@ -116,7 +118,7 @@ git clone https://github.com/maleo0228/enterprise-research-skill.git
 
 ## 维护者专用
 
-仅改版渲染器/骨架时：`python renderer/test_renderer.py` 跑 178 项攻击面与回归套件，并必须跑 `python renderer/fuzz_renderer.py` 种子化模糊（4 种子×2000 用例零缺陷）——全部通过才可发版；`python renderer/compare.py <渲染产物.html> <基线样张.html>` 与冻结基线做等价比对。
+仅改版渲染器/骨架时：`python renderer/test_renderer.py` 跑 184 项攻击面与回归套件，并必须跑 `python renderer/fuzz_renderer.py` 种子化模糊（4 种子×2000 用例零缺陷）——全部通过才可发版；`python renderer/compare.py <渲染产物.html> <基线样张.html>` 与冻结基线做等价比对。
 
 ## 路线图
 

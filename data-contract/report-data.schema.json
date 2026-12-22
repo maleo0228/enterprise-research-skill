@@ -97,9 +97,7 @@
                   "chart_note": { "type": "string" },
                   "nodes": { "type": "array", "description": "type=timeline 必填", "items": { "type": "object", "required": ["value", "date", "who", "sources"], "additionalProperties": false, "properties": { "value": { "type": "string" }, "date": { "type": "string" }, "who": { "type": "string" }, "sources": { "$ref": "#/definitions/sourceRefs" } } } },
                   "timeline_note": { "$ref": "#/definitions/html", "description": "时间线说明，允许 <b> 等白名单标签（锦浪有加粗先例）" },
-                  "text_html": { "$ref": "#/definitions/html", "description": "type=text 必填" },
-                  "text_sources": { "$ref": "#/definitions/sourceRefs" },
-                  "blocks": { "type": "array", "items": { "type": "object", "required": ["text_html", "sources"], "additionalProperties": false, "properties": { "text_html": { "$ref": "#/definitions/html" }, "sources": { "$ref": "#/definitions/sourceRefs" } } }, "description": "type=text 多段时用" }
+                  "blocks": { "type": "array", "items": { "type": "object", "required": ["text_html", "sources"], "additionalProperties": false, "properties": { "text_html": { "$ref": "#/definitions/html" }, "sources": { "$ref": "#/definitions/sourceRefs" } } }, "description": "type=text 多段正文数组（每段各自带 text_html 与 sources）" }
                 },
                 "allOf": [
                   { "if": { "properties": { "type": { "const": "table" } } }, "then": { "required": ["type", "caption", "header", "rows"], "properties": { "caption": { "pattern": "^表\\d+｜" } } } },

@@ -1,10 +1,12 @@
 # Enterprise Research Skill｜企业深度研究 Skill
 
 **基于公开证据的企业研究 → 单文件离线 HTML 报告。**
-**当前版本：v2.3.12** ·[更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [English README](README.md)
+**当前版本：v2.4.0** ·[更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [English README](README.md)
 
 对指定企业做公开信息研究（按冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)），把结论整理成一个 JSON 文件，本 skill 将其变成一份**经校验、可导航、全链路可溯源的报告**——单个 HTML 文件，任何浏览器直接打开、离线可用、可原样转发。本 skill 覆盖两个阶段：研究与渲染。v2.0 是对 [v1.x（已归档）](https://github.com/maleo0228/enterprise-research-skill/releases) 的完全重写。
 
+> **v2.4.0 新特性**——Agent 入口工程化重构、P3 引用闭环封口与门禁合一。`SKILL.md` 常驻体积精简约 43%，新增 `<SKILL_DIR>`/`<WORK_DIR>` 路径隔离、中英口语触发词与负向排他边界、规范分阶段加载表、递归抓取预算、用户自带 JSON 的防伪造受控渲染分支及个人信息隐私边界；维护者流程独立至 [`MAINTAINING.md`](MAINTAINING.md)。新增 `renderer/sync_excerpts.py` 机械同步事实卡片原文摘录，告别 LLM 手抄返工。渲染器 v0.13 封堵未渲染引用槽位绕过（清理死字段 `text_sources`、拒绝 `missing` 块挂 `caption_sources` 与任意越位 `sources`，增加 HTML 产物层 `data-e` 双向集合相等硬断言），并打通 `--gap-list` 缺口警告打印与 `--strict` 阻断。`gap_lib.py` 在 `basic_info:<label>` 放行「环境限制不可达」（解除规范 §1.8.8 与 §7.3 的措辞死锁）；`check_urls.py` 拆分退出码 `3`（纯网络 FAIL）与 `1`（编造嫌疑或底稿失配）；双出厂示例与成品样张同步升级至 §7.1 五词表；`test_renderer.py` 修复 Python 3.8–3.11 语法兼容并新增 Python 3.8 AST 静态语法门禁。规范 v0.10。
+>
 > **v2.3.12 新特性**——发布与出处门禁加固。新增 `skill.yml` 与双 README 当前版本一致性回归；事实卡片 `raw_path` 必须真实解析到 `raw/` 内（拒绝绝对路径、目录穿越、自引用与符号链接逃逸）；报告 excerpt 归一后必须与对应卡片一致。新增 `templates/fact-cards-skeleton.json`。184 项回归套件、种子化模糊零缺陷。
 >
 > **v2.3.11 新特性**——证据出处变为机械可验。研究纪律要求每跑留下 `fact-cards.json` 与 `raw/` 归档；每个来源 URL 必须出现在事实卡片中，每个来源须带 ≥30 字且不与 caliber 重复的原文 excerpt，并能逐字匹配卡片 raw 归档。交付前运行 `check_urls.py report.json --fact-cards fact-cards.json`。404/410 判 SUSPECT-DEAD 并计失败（真实误伤可凭结构化 recheck_evidence 三要素降 WARN，不逼迫换成更弱来源）；文章链接跳站点首页判 SUSPECT-REDIRECT 并计失败。删除 access_path 的装饰性 enum——它只记录实际路径，不承担放行功能。规范 v0.9。178 项回归套件、种子化模糊零缺陷。
@@ -56,7 +58,7 @@ python renderer/render.py report.json renderer/skeleton.html report.html
 
 ## 研究纪律——渲染之前的那一段（v2.3.1 新增）
 
-报告的可信度取决于背后的研究。[`research-discipline-spec.md`](research-discipline-spec.md)——冻结版 v0.9、工具中立——定义了"规范的研究产物"长什么样，让研究记录**可核验、不再是自由散文**：
+报告的可信度取决于背后的研究。[`research-discipline-spec.md`](research-discipline-spec.md)——冻结版 v0.10、工具中立——定义了"规范的研究产物"长什么样，让研究记录**可核验、不再是自由散文**：
 
 - **研究段三格式**：来源清单／事实卡片／缺口清单——每个数字挂编号来源，每个缺口声明原因与影响；
 - **检索动作纪律**：先锁定准确法人人名并建立名称映射链（给定名→品牌→域名→平台命名空间）；按标的类型平台直查；官网一跳扩散；从平台页线索递归；公司自述主张先找反方复核；不作无据否定——零结果须留举证三要素（渠道／动作／日期）；公司口径与第三方实测并排呈现、口径标注；
@@ -92,11 +94,12 @@ python renderer/check_urls.py report.json --fact-cards fact-cards.json   # URL �
 
 | 路径 | 内容 |
 |---|---|
-| `SKILL.md` | Skill 入口文件（两阶段：研究纪律＋校验渲染）＋研究段纪律 11 点浓缩清单 |
-| `research-discipline-spec.md` | 冻结版（v0.9）研究段纪律、输出格式、采集维度表（§10）与中立默认（§11） |
+| `SKILL.md` | Skill 入口文件（两阶段：研究纪律＋校验渲染）、`<SKILL_DIR>`/`<WORK_DIR>` 隔离、分阶段加载与交付门禁 |
+| `MAINTAINING.md` | 维护者专用发版门禁、等价比对、骨架冻结与回归锁约定 |
+| `research-discipline-spec.md` | 冻结版（v0.10）研究段纪律、输出格式、采集维度表（§10）与中立默认（§11） |
 | `data-contract/` | `report-data.schema.json` 数据契约 |
 | `examples/` | 两个通过校验的数据实例（鸣石／锦浪） |
-| `renderer/` | `render.py`、冻结骨架 `skeleton.html`、`compare.py`、`check_urls.py`、测试与模糊闸门；`make_skeleton.py`（仅维护者——公开环境缺内部基线样张会拒绝运行） |
+| `renderer/` | `render.py`、`sync_excerpts.py`、冻结骨架 `skeleton.html`、`compare.py`、`check_urls.py`、`gap_fidelity_check.py`、测试与模糊闸门；`make_skeleton.py`（仅维护者——公开环境缺内部基线样张会拒绝运行） |
 | `samples/` | 成品单文件 HTML 样张（离线可开、可自由分享） |
 
 ## 安装
@@ -114,11 +117,11 @@ git clone https://github.com/maleo0228/enterprise-research-skill.git
 
 安装后重启或刷新 agent 使其重新发现技能。
 
-**范围**：本 skill 覆盖"报告生成段"（合规 JSON → 校验过的 HTML 报告）；产出数据集的研究段由使用者自己的研究工作流完成，行为准则见 [`research-discipline-spec.md`](research-discipline-spec.md)。
+**范围**：本 skill 覆盖两个阶段——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md)，产出符合数据契约的数据集）与报告生成段（合规 JSON → 校验过的 HTML 报告）。
 
 ## 维护者专用
 
-仅改版渲染器/骨架时：`python renderer/test_renderer.py` 跑 184 项攻击面与回归套件，并必须跑 `python renderer/fuzz_renderer.py` 种子化模糊（4 种子×2000 用例零缺陷）——全部通过才可发版；`python renderer/compare.py <渲染产物.html> <基线样张.html>` 与冻结基线做等价比对。
+详见 [`MAINTAINING.md`](MAINTAINING.md)：仅改版渲染器/骨架/脚本时运行 `python renderer/test_renderer.py` 攻击面与回归套件，并必须跑 `python renderer/fuzz_renderer.py` 种子化模糊（4 种子×2000 用例零缺陷）——全部通过才可发版；`python renderer/compare.py <渲染产物.html> <基线样张.html>` 与冻结基线做等价比对。
 
 ## 路线图
 
@@ -130,4 +133,4 @@ git clone https://github.com/maleo0228/enterprise-research-skill.git
 
 ---
 
-**说明**：本公开仓库发布报告渲染器、数据契约、研究纪律规范（v0.9）与成品样张；方法论文背后的分析框架——模块划分论证、机制分析视角、方向状态机判据、收录阈值与内部案例库——不在公开范围内。
+**说明**：本公开仓库发布报告渲染器、数据契约、研究纪律规范（v0.10）与成品样张；方法论文背后的分析框架——模块划分论证、机制分析视角、方向状态机判据、收录阈值与内部案例库——不在公开范围内。

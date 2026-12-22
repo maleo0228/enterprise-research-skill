@@ -19,6 +19,7 @@ CARRIER_RE = re.compile(r"^(financial\.blocks\[(\d+)\]|basic_info:(.+)|mechanism
 SOURCE_ID_RE = re.compile(r"^E\d+$")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ZERO_RESULT_HINTS = ("检索未见", "公开渠道", "零结果", "not indexed", "no public", "zero-result")
+BASIC_INFO_GAP_MARKERS = ("未公开披露", "环境限制不可达", "未公开", "未查到", "未披露")
 
 
 def load_json(path, label, errors):
@@ -84,9 +85,10 @@ def resolve_carrier(gap, report, warnings):
         row = next((r for r in infos if r.get("label") == label), None)
         if row is None:
             errs.append("gap %s: basic_info has no row labelled %r" % (gid, label))
-        elif "未公开披露" not in row.get("value_html", ""):
-            errs.append("gap %s: basic_info row %r does not carry the "
-                        "'未公开披露' marker in value_html" % (gid, label))
+        elif not any(mk in row.get("value_html", "") for mk in BASIC_INFO_GAP_MARKERS):
+            errs.append("gap %s: basic_info row %r does not carry a gap marker "
+                        "('未公开披露' / '环境限制不可达' / '未公开' / '未查到') in value_html"
+                        % (gid, label))
     else:
         kind = carrier.split(":", 1)[0]
         needle = carrier.split(":", 1)[1]

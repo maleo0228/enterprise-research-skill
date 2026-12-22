@@ -176,7 +176,7 @@
         {
           "type": "text",
           "caption": "占位-标题（text 类不加编号）",
-          "text_sources": [
+          "caption_sources": [
             "E1"
           ],
           "blocks": [

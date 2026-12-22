@@ -824,13 +824,15 @@ document.body.setAttribute('data-r18',bad.length?('压字 '+bad.length+' 处 '+b
     _rdzh = (ROOT.parent / "README.zh-CN.md").read_text(encoding="utf-8")
     _deny_pats = ("performs no research", "performs **no research**",
                   "report generation stage only", "user's own research workflow",
-                  "upstream of this skill", "reference material only", "不做研究")
+                  "upstream of this skill", "reference material only", "不做研究",
+                  '本 skill 覆盖"报告生成段"', '仅覆盖"报告生成段"', "使用者自己的研究工作流")
     _deny = [f"{lbl}:{p}" for lbl, doc in (("SKILL.md", _sk), ("README", _rd), ("README.zh", _rdzh))
              for p in _deny_pats if p in doc]
     _pos = all(p in _sk for p in ("## Two-stage workflow", "research-discipline-spec.md",
                                   "Research-stage checklist (mandatory)", "Two-stage scope")) \
         and "stage: research-and-report-generation" in _ym \
-        and "both stages" in _rd
+        and "both stages" in _rd \
+        and "两个阶段" in _rdzh
     check("R22 两阶段框架：入口文档无自我否定措辞、正向声明研究＋渲染并指向冻结规范",
           not _deny and _pos, f"deny={_deny} pos={_pos}")
     _yv = re.search(r"(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$", _ym)
@@ -1469,14 +1471,135 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
           and (len(t28["sources"]["items"]) == 1 or "excerpt 与 caliber 重复" in (r28c.stderr or "")),
           (r28a.stderr or "")[-120:] + " / " + (r28b.stderr or "")[-120:] + " / " + (r28c.stderr or "")[-120:])
 
+    # ---- v2.4.0 回归：N1 环境限制标记、--gap-list 警告接通、P3 越位引用封口、sync_excerpts、退出码分级、Py3.8 AST 门禁 ----
+    _gr29 = copy.deepcopy(_gr)
+    _gr29["overview"]["basic_info"][7] = {
+        "label": "组织结构",
+        "value_html": "环境限制不可达（企查查 567，2026-12-22）",
+        "sources": []}
+    _r29a = _run_gap(_ok_gaps, _gr29)
+    check("R29a N1 修复：basic_info:<label> 接受「环境限制不可达」标记（解除 §1.8.8 与 §7.3 死锁）",
+          _r29a.returncode == 0 and "0 error" in (_r29a.stdout or ""), (_r29a.stdout or "")[-160:])
+    # R29b：render.py --gap-list 打印 gap 警告并在 --strict 下阻断交付（孤儿 missing 块）
+    _orphan_rep = copy.deepcopy(_gate_rep)
+    for _it in _orphan_rep["sources"]["items"]:
+        _it["excerpt"] = "这是一段超过三十个字符的真实原文摘录片段，用于隔离测试 render.py --gap-list 的缺口警告行为。"
+    _orphan_rep["overview"]["financial"]["blocks"].append(
+        {"type": "missing", "note": "未认领的第二条缺项块用于触发孤儿缺口警告"})
+    with tempfile.TemporaryDirectory() as td:
+        _r29_w, _rp29_w = _gap_gate(td, _gate_gaps, ["--gap-list", "{G}"], report=_orphan_rep)
+        _w_exists = _rp29_w.exists()
+    with tempfile.TemporaryDirectory() as td:
+        _r29_s, _rp29_s = _gap_gate(td, _gate_gaps, ["--gap-list", "{G}", "--strict"], report=_orphan_rep)
+        _s_exists = _rp29_s.exists()
+    check("R29b render --gap-list：默认打印 gap 警告、--strict 阻断且不写文件",
+          _r29_w.returncode == 0 and _w_exists and "校验警告（gap）" in (_r29_w.stderr or "")
+          and _r29_s.returncode != 0 and not _s_exists,
+          f"w={_r29_w.returncode}/{_w_exists} s={_r29_s.returncode}/{_s_exists}")
+
+    # R30：P3 产物层引用闭环封口——text_sources / missing.caption_sources / 越位 sources 一律校验期拒绝
+    def _add_e99(doc):
+        d = copy.deepcopy(doc)
+        d["sources"]["items"].append({
+            "id": "E99", "entity": "测试主体", "time": "2026-12", "caliber": "测试口径不重复",
+            "source": "官网（第一层）", "url": "https://example.com/e99", "url_display": "example.com/e99",
+            "fetched": "2026-10-01", "identity": "已核实事实",
+            "excerpt": "这是一段超过三十个字符的真实原文摘录片段，用于验证越位引用槽位在校验期被干净拒绝。"
+        })
+        return d
+    _t30a = _add_e99(base_data)
+    _t30a["overview"]["financial"]["blocks"].append(
+        {"type": "text", "caption": "补充说明", "text_sources": ["E99"],
+         "blocks": [{"text_html": "正文", "sources": [_t30a["sources"]["items"][0]["id"]]}]})
+    _t30b = _add_e99(base_data)
+    _t30b["overview"]["financial"]["blocks"].append(
+        {"type": "missing", "note": "缺项说明", "caption_sources": ["E99"]})
+    _t30c = _add_e99(base_data)
+    _t30c["directions"]["items"][0]["sources"] = ["E99"]
+    _r30a, _r30b, _r30c = _co(_t30a), _co(_t30b), _co(_t30c)
+    check("R30 P3 越位引用封口：text_sources／missing.caption_sources／越位 directions.sources 全部拒绝",
+          all(x.returncode != 0 and "Traceback" not in (x.stderr or "") for x in (_r30a, _r30b, _r30c)),
+          f"rc={_r30a.returncode}/{_r30b.returncode}/{_r30c.returncode}")
+
+    # R31：sync_excerpts.py 六项契约回归
+    _SYNC = ROOT / "sync_excerpts.py"
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        fc_p, rp_p = td_p / "fc.json", td_p / "rp.json"
+        # BOM + E10 字符串不串 E1 + caliber 重复跳过并命中第二张卡 + URL 匹配优先
+        fc_payload = [
+            {"id": "C0", "source_ids": "E10", "url": "https://a.example/1", "excerpt": "A" * 35},
+            {"id": "C1", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": "同口径文本" + "X" * 30},
+            {"id": "C2", "source_ids": ["E1"], "url": "https://other.example/1", "excerpt": "B" * 35},
+            {"id": "C3", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": "C" * 35},
+        ]
+        rp_payload = {"sources": {"items": [
+            {"id": "E1", "url": "https://a.example/1", "caliber": "同口径文本" + "X" * 30}
+        ]}}
+        fc_p.write_bytes(b"\xef\xbb\xbf" + json.dumps(fc_payload, ensure_ascii=False).encode("utf-8"))
+        rp_p.write_text(json.dumps(rp_payload, ensure_ascii=False), encoding="utf-8")
+        c_pre = subprocess.run([sys.executable, str(_SYNC), str(fc_p), str(rp_p), "--check"],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+        c_run = subprocess.run([sys.executable, str(_SYNC), str(fc_p), str(rp_p)],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+        c_post = subprocess.run([sys.executable, str(_SYNC), str(fc_p), str(rp_p), "--check"],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace")
+        rp_bytes = rp_p.read_bytes()
+        synced_ex = json.loads(rp_bytes.decode("utf-8"))["sources"]["items"][0].get("excerpt", "")
+        bad_p = td_p / "bad.json"; bad_p.write_text("123", encoding="utf-8")
+        c_bad = subprocess.run([sys.executable, str(_SYNC), str(bad_p), str(rp_p)],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+        short_fc = td_p / "short.json"
+        short_fc.write_text(json.dumps([{"id": "S1", "source_ids": ["E1"], "excerpt": "   不足三十字   "}]), encoding="utf-8")
+        c_short = subprocess.run([sys.executable, str(_SYNC), str(short_fc), str(rp_p)],
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("R31a sync_excerpts：E10 字符串不串 E1、跳过与 caliber 重复卡并按 URL 优选、LF 无 CR 写盘",
+          c_run.returncode == 0 and synced_ex == "C" * 35 and "C0" in (c_run.stderr or "") and b"\r\n" not in rp_bytes,
+          f"rc={c_run.returncode} ex={synced_ex[:10]} err={(c_run.stderr or '')[-120:]}")
+    check("R31b sync_excerpts：--check 同步前 exit 1、同步后 exit 0；strip 后 <30 字 exit 1；畸形容器 exit 2 无 Traceback",
+          c_pre.returncode == 1 and c_post.returncode == 0 and c_short.returncode == 1
+          and c_bad.returncode == 2 and "Traceback" not in (c_bad.stderr or ""),
+          f"pre={c_pre.returncode} post={c_post.returncode} short={c_short.returncode} bad={c_bad.returncode}")
+
+    # R32：check_urls 异常路径 exit 2 无 Traceback、纯网络失败 exit 3、双出厂示例五词表合规
+    _cu_miss = subprocess.run([sys.executable, str(ROOT / "check_urls.py"), "/nonexistent_esr_path/no.json"],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+    with tempfile.TemporaryDirectory() as td:
+        _net_p = pathlib.Path(td) / "net.json"
+        _net_p.write_text(json.dumps({"sources": {"items": [{"id": "E1", "url": "http://127.0.0.1:9/"}]}}), encoding="utf-8")
+        _cu_net = subprocess.run([sys.executable, str(ROOT / "check_urls.py"), str(_net_p), "--timeout", "2"],
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("R32a check_urls：不可读路径 exit 2 无 Traceback；纯网络 FAIL 返回 exit 3（与 SUSPECT exit 1 区分）",
+          _cu_miss.returncode == 2 and "Traceback" not in (_cu_miss.stderr or "")
+          and _cu_net.returncode == 3,
+          f"miss={_cu_miss.returncode} net={_cu_net.returncode}")
+    _ALLOWED_ID = {"已核实事实", "来源说法", "推断", "观点", "存疑"}
+    _bad_vocab = []
+    for _ef in files:
+        _ed = json.loads(_ef.read_text(encoding="utf-8"))
+        for _sit in _ed.get("sources", {}).get("items", []):
+            if _sit.get("identity") not in _ALLOWED_ID:
+                _bad_vocab.append(f"{_ef.name}:{_sit.get('id')}={_sit.get('identity')}")
+    check("R32b 出厂示例身份词表严格对齐规范 §7.1 五词表", not _bad_vocab, ",".join(_bad_vocab[:5]))
+
+    # R33：Python 3.8 语法兼容门禁（拦截 PEP 701 f-string 反斜杠等高版本专属语法）
+    _py_bad = []
+    for _pyf in sorted(list(ROOT.glob("*.py")) + list((ROOT.parent / "benchmarks").glob("*.py"))):
+        try:
+            _ast.parse(_pyf.read_text(encoding="utf-8"), filename=str(_pyf), feature_version=(3, 8))
+        except SyntaxError as _se:
+            _py_bad.append(f"{_pyf.name}:{_se.lineno}:{_se.msg}")
+    check("R33 全仓 Python 脚本通过 Python 3.8 AST 语法兼容门禁", not _py_bad, "; ".join(_py_bad))
+
     print("\n== 结构自检（完整渲染） ==")
     r, html, raw = run_render(base_data, return_raw=True)
     check("完整渲染成功", r.returncode == 0, (r.stderr or "")[-120:])
     if r.returncode == 0:
         logical = html.encode("utf-8")
+        _crlf_cnt = raw.count(b"\r\n")
         check("A1 渲染落盘为 UTF-8/LF 字节（跨平台逐字节等价）",
-              raw == logical and b"\r\n" not in raw,
-              f"磁盘 {len(raw)} B／逻辑 {len(logical)} B／CRLF {raw.count(b'\r\n')}")
+              raw == logical and _crlf_cnt == 0,
+              f"磁盘 {len(raw)} B／逻辑 {len(logical)} B／CRLF {_crlf_cnt}")
         check("无遗留 {{ 令牌（D-82 回归：JS 内 {{SHORT}} 曾漏替）", "{{" not in html)
         check("五模块齐全", all(f'id="p{i}"' in html for i in range(1, 6)))
         check("含 [E#] 来源标记", 'class="src"' in html)
@@ -1487,8 +1610,11 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
         miss_tgt = [h for h in nav_hrefs if f'id="{h}"' not in html]
         check("A10 边栏锚点闭环（每个 href 有目标 id）", not miss_tgt, str(miss_tgt)[:120])
         sup_refs = set(re.findall(r'<sup class="src" data-e="(E\d+)"', html))
-        miss_row = [e for e in sup_refs if f'id="{e}"' not in html]
-        check("A10 [E#]→来源表行闭环（产物层 P3）", not miss_row, str(miss_row)[:120])
+        row_ids = set(re.findall(r'<tr id="(E\d+)">', html))
+        miss_row = sorted(sup_refs - row_ids)
+        orphan_row = sorted(row_ids - sup_refs)
+        check("A10 [E#]↔来源表行双向闭环（产物层 P3）", not miss_row and not orphan_row,
+              f"miss_row={miss_row} orphan_row={orphan_row}"[:120])
         page_names = ["1.0企业概览", "2.0经营事件与信号", "3.0业务及技术解析", "4.0IT关注方向及跟进", "5.0来源索引与证据链"]
         miss_btn = [n for n in page_names if f'data-name="{n}"' not in html]
         check("A10 导出按钮 data-name 与五页标题一致", not miss_btn, str(miss_btn)[:120])

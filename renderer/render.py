@@ -1,8 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-G5 渲染器 v0.12（无第三方依赖，Python 3.8+ 标准库）
+G5 渲染器 v0.13（无第三方依赖，Python 3.8+ 标准库）
 用法: python render.py <report.json> <skeleton.html> <输出.html> [--check-only | --gap-list <file> | --no-gap-list]
 规则依据：《企业研究Skill_G4数据契约与模板规格 v0.1（含增补）》§四/§五
+v0.13 变更（2026-12-22，v2.4.0 出处闭环加固与缺口警告接通）：
+- P3 产物层引用闭环彻底封口：校验期仅允许在实际渲染引用标记的宿主槽位挂载引用源数组，
+  财务块死字段 text_sources、missing 块的 caption_sources 及任意越位 sources/basis_sources
+  一律显式拒绝，渲染期另加 HTML 级 data-e 双向集合相等兜底断言
+- --gap-list 门禁接通 gap_lib 警告（_gw）：默认打印校验警告（gap），--strict 下阻断交付
+- 输入文件不可读或非合法 JSON 时干净报错（exit 2，带路径提示），不再抛裸 FileNotFoundError
 v0.12 变更（2026-11-20，v2.3.8 渲染器变更补记＋纯冒号 label 边缘修复，D-96）：
 - 补记 v2.3.8 已交付但未记入本 changelog 的渲染器变更：CLI 改 argparse 显式解析
   （--check-only 写作前预检／--gap-list 交付门禁／--no-gap-list 显式跳过／两参同传
@@ -97,7 +103,7 @@ v0.2 变更（2026-10-21，外部审计 14 项修复，D-72）：
  - sources.url/url2 仅 http(s) 生成链接，其余降级为纯文本
  - 结构缺失统一走"校验失败"干净报错，不再裸 traceback
 """
-import json, re, sys, html, pathlib, math, difflib
+import json, re, sys, html, pathlib, math, difflib, os
 
 # ---------- 基础工具 ----------
 def esc(t):
@@ -398,6 +404,20 @@ def validate(d, strict=False):
         raise SystemExit("校验失败：\n" + "\n".join(" - " + e for e in errs))
 
     SRC_KEYS = ("sources", "caption_sources", "note_sources", "text_sources", "basis_sources")
+    _VALID_SRC_LOC_RE = re.compile(
+        r"^\$\.(?:"
+        r"overview\.basic_info\[\d+\]\.sources|"
+        r"overview\.business\.(?:outline_items|chain|strength_items|moat)\[\d+\]\.sources|"
+        r"overview\.financial\.blocks\[\d+\]\.(?:caption_sources|note_sources)|"
+        r"overview\.financial\.blocks\[\d+\]\.(?:nodes|blocks)\[\d+\]\.sources|"
+        r"signals\.key\[\d+\]\.sections\[\d+\]\.sources|"
+        r"signals\.dynamic\[\d+\]\.sources|"
+        r"mechanisms\.items\[\d+\]\.rows\[\d+\]\.sources|"
+        r"mechanisms\.items\[\d+\]\.(?:confirmed|unconfirmed|evidence)\.sources|"
+        r"directions\.items\[\d+\]\.basis_sources|"
+        r"directions\.items\[\d+\]\.points\[\d+\]\.sources"
+        r")$"
+    )
     refs = []
     def walk(o, loc):
         if isinstance(o, dict):
@@ -406,11 +426,16 @@ def validate(d, strict=False):
                     # 红队 M3 fuzz：引用源字段被置换成对象/标量时须显式报错——
                     # 此前 else 分支递归会把引用静默漏检（对象）或让 sups() 裸崩（标量）。
                     # 唯一合法的"对象形 sources"是根节点的 sources 节容器（$.sources，含 items 等）。
-                    if isinstance(v, list):
+                    if loc == "$" and k == "sources":
+                        if isinstance(v, dict):
+                            walk(v, loc + "." + k)
+                        else:
+                            errs.append("$.sources 须为对象")
+                    elif k == "text_sources" or not _VALID_SRC_LOC_RE.match(loc + "." + k):
+                        errs.append(f"{loc}.{k} 不支持挂来源（该位置不渲染引用标记，请改挂实际渲染的正文字段）")
+                    elif isinstance(v, list):
                         for e in v:
                             refs.append((loc + "." + k, e))
-                    elif loc == "$" and k == "sources":
-                        walk(v, loc + "." + k)
                     else:
                         errs.append(f"{loc}.{k} 须为数组")
                 else:
@@ -513,6 +538,12 @@ def validate(d, strict=False):
             errs.append(f"财务块#{i}(text) blocks 须为数组")
         if t in ("text", "missing") and "note_sources" in b:
             errs.append(f"财务块#{i}({t}) 不支持 note_sources（引用不会被渲染）")
+        if t == "missing" and "caption_sources" in b:
+            errs.append(f"财务块#{i}(missing) 不支持 caption_sources（引用不会被渲染）")
+        if t != "timeline" and "nodes" in b:
+            errs.append(f"财务块#{i}({t}) 不支持 nodes（仅 timeline 支持）")
+        if t != "text" and "blocks" in b:
+            errs.append(f"财务块#{i}({t}) 不支持子块数组 blocks（仅 text 支持）")
         if t == "chart_bar":
             cats = b.get("categories")
             if not isinstance(cats, list) or not cats:
@@ -1001,7 +1032,13 @@ def main():
         ap.error("渲染需要三个位置参数：<report.json> <skeleton.html> <out.html>"
                  "（写作前预检用 --check-only，只需 report.json）")
 
-    d = json.load(open(a.in_json, encoding="utf-8"))
+    try:
+        with open(a.in_json, encoding="utf-8-sig") as _f:
+            d = json.load(_f)
+    except (OSError, ValueError) as e:
+        print(f"render.py: 无法读取输入数据 '{a.in_json}': {e}\n"
+              f"提示: 请传入绝对路径；当前工作目录为 {os.getcwd()}", file=sys.stderr)
+        sys.exit(2)
     warns = validate(d, strict=a.strict)
     for w in warns:
         print(f"校验警告：{w}", file=sys.stderr)
@@ -1014,26 +1051,30 @@ def main():
             ge, gw, goks, gn = [], [], [], 0
             raw = gap_lib.load_json(a.gap_list, "gap-list", ge)
             if not ge:
-                ge, gw, goks, gn = gap_lib.run_gap_check(raw, d)
+                ge, gw, goks, gn = gap_lib.run_gap_check(raw, d, strict=a.strict)
             for line in goks:
                 print("ok    " + line)
             for w in gw:
-                print("WARN  " + w)
-            if ge:
-                print("校验失败（gap）：\n" + "\n".join(" - " + e for e in ge), file=sys.stderr)
+                print(f"校验警告（gap）：{w}", file=sys.stderr)
+            if ge or (a.strict and gw):
+                reasons = ge + ([f"--strict 升级警告为失败：{w}" for w in gw] if (a.strict and gw and not ge) else [])
+                print("校验失败（gap）：\n" + "\n".join(" - " + e for e in reasons), file=sys.stderr)
                 sys.exit(1)
         return
 
     if a.gap_list:
         # P0-2 交付门禁：显式 --gap-list 才触发（argv 级，不探测目录——输出是输入的
-        # 确定函数）。失败即非零退出且不写文件。
+        # 确定函数）。失败即非零退出且不写文件。v0.13 起同步打印 gap 警告并在 --strict 下阻断。
         import gap_lib
-        ge = []
+        ge, gw = [], []
         raw = gap_lib.load_json(a.gap_list, "gap-list", ge)
         if not ge:
-            ge, _gw, _goks, _gn = gap_lib.run_gap_check(raw, d)
-        if ge:
-            print("gap 校验失败（--gap-list 门禁）：\n" + "\n".join(" - " + e for e in ge),
+            ge, gw, _goks, _gn = gap_lib.run_gap_check(raw, d, strict=a.strict)
+        for w in gw:
+            print(f"校验警告（gap）：{w}", file=sys.stderr)
+        if ge or (a.strict and gw):
+            reasons = ge + ([f"--strict 升级警告为失败：{w}" for w in gw] if (a.strict and gw and not ge) else [])
+            print("gap 校验失败（--gap-list 门禁）：\n" + "\n".join(" - " + e for e in reasons),
                   file=sys.stderr)
             sys.exit(1)
     elif not a.no_gap_list:
@@ -1043,8 +1084,18 @@ def main():
     skel_p, out_p = a.skeleton, a.out
     data_p = a.in_json
     meta = d["meta"]
-    skel = pathlib.Path(skel_p).read_text(encoding="utf-8")
+    try:
+        skel = pathlib.Path(skel_p).read_text(encoding="utf-8")
+    except OSError as e:
+        print(f"render.py: 无法读取骨架文件 '{skel_p}': {e}", file=sys.stderr)
+        sys.exit(2)
     body = "\n\n".join([render_p1(d), render_p2(d), render_p3(d), render_p4(d), render_p5(d)])
+    # P3 产物层终局兜底断言：确保所有声明来源均在渲染出的 HTML 正文中实际生成 data-e
+    _rendered_e = set(re.findall(r'<sup class="src" data-e="(E\d+)"', body))
+    _declared_e = {it["id"] for it in d["sources"]["items"]}
+    if _rendered_e != _declared_e:
+        _orphan = sorted(_declared_e - _rendered_e)
+        raise SystemExit("校验失败：\n - 产物层引用闭环不一致（已声明但未在 HTML 正文渲染）：" + "、".join(_orphan))
     # Logo 徽章：短名超 2 字时按行数自适应缩字号（两字输出与历史基线逐字节一致）
     short = meta["company_short"]
     lines = -(-len(short) // 2)  # 每行最多 2 字

@@ -22,7 +22,7 @@
  - --fact-cards（交付前必带）：底稿校验——来源 URL 须在 fact-cards.json 有出处、raw_path 必须位于 raw/ 内且归档非空、
    excerpt 为 raw 内容子串，且报告 excerpt 与 source_ids 对应卡片归一后一致；任一不过计失败并影响退出码。
 """
-import json, sys, ssl, socket, argparse, urllib.request, urllib.error, urllib.parse
+import json, sys, ssl, socket, argparse, urllib.request, urllib.error, urllib.parse, os
 import pathlib, re, html as _html
 import datetime
 import concurrent.futures as cf
@@ -124,7 +124,13 @@ def fact_check(report_items, cards_path):
     返回错误字符串列表（空=通过）。边界：raw 本身仍可伪造，本校验保证"凭记忆重建不可能"，
     系统性伪造由交付纪律的抽样联网复核覆盖。"""
     errors = []
-    cards_raw = json.load(open(cards_path, encoding="utf-8"))
+    try:
+        with open(cards_path, encoding="utf-8-sig") as _cf:
+            cards_raw = json.load(_cf)
+    except (OSError, ValueError) as e:
+        print(f"check_urls: cannot read fact-cards '{cards_path}': {e}\n"
+              f"hint: pass an absolute path; cwd is {os.getcwd()}", file=sys.stderr)
+        sys.exit(2)
     cards = cards_raw.get("items") if isinstance(cards_raw, dict) else cards_raw
     if not isinstance(cards, list):
         return ["fact-cards.json 须为数组或含 items 数组的对象"]
@@ -245,7 +251,16 @@ def main():
     global UA
     if args.user_agent:
         UA = args.user_agent
-    d = json.load(open(args.report_json, encoding="utf-8"))
+    try:
+        with open(args.report_json, encoding="utf-8-sig") as _rf:
+            d = json.load(_rf)
+    except (OSError, ValueError) as e:
+        print(f"check_urls: cannot read report '{args.report_json}': {e}\n"
+              f"hint: pass an absolute path; cwd is {os.getcwd()}", file=sys.stderr)
+        sys.exit(2)
+    if not isinstance(d, dict) or not isinstance(d.get("sources"), dict) or not isinstance(d["sources"].get("items"), list):
+        print(f"check_urls: '{args.report_json}' has no sources.items array (is this a report.json?)", file=sys.stderr)
+        sys.exit(2)
     items = d["sources"]["items"]
     refs = [(it["id"], it[k]) for it in items for k in ("url", "url2") if it.get(k)]
     src_map = {(it["id"], it[k]): it for it in items for k in ("url", "url2") if it.get(k)}
@@ -293,8 +308,11 @@ def main():
         if args.fact_cards:
             line += f" / 底稿校验错误 {len(fact_errors)}"
         print(line)
-    sys.exit(0 if cnt["FAIL"] == 0 and cnt["SUSPECT-DEAD"] == 0
-             and cnt["SUSPECT-REDIRECT"] == 0 and not fact_errors else 1)
+    if cnt["SUSPECT-DEAD"] > 0 or cnt["SUSPECT-REDIRECT"] > 0 or fact_errors:
+        sys.exit(1)
+    if cnt["FAIL"] > 0:
+        sys.exit(3)
+    sys.exit(0)
 
 if __name__ == "__main__":
     main()

@@ -35,7 +35,7 @@
          "categories": ["占位-期间"], "series": [{"name": "占位-系列", "values": [1.0]}]},
         {"type": "timeline", "caption": "图2｜", "caption_sources": [],
          "nodes": [{"value": "占位-", "date": "占位-", "who": "占位-", "sources": []}]},
-        {"type": "text", "caption": "占位-标题（text 类不加编号）", "text_sources": [],
+        {"type": "text", "caption": "占位-标题（text 类不加编号）", "caption_sources": [],
          "blocks": [{"text_html": "", "sources": []}]},
         {"type": "missing", "note": "占位-缺项说明"}
       ]
@@ -85,7 +85,8 @@
       {"id": "E1", "entity": "占位-主体", "time": "占位-时间", "caliber": "占位-口径",
        "source": "占位-来源与层级", "url": "https://example.com/占位-路径",
        "url_display": "example.com/占位-路径", "fetched": "2026-01-01",
-       "identity": "已核实事实"}
+       "identity": "已核实事实", "tier": "first",
+       "excerpt": "占位-请替换为归档原文中至少三十字的连续真实摘录，由 sync_excerpts.py 从事实卡片自动同步写入。"}
     ],
     "homology_note": ""
   }

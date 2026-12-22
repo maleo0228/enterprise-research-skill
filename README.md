@@ -1,10 +1,12 @@
 # Enterprise Research Skill
 
 **Evidence-grounded company research → a single-file, offline HTML report.**
-**Current version: v2.3.12** · [Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [中文版 README](README.zh-CN.md)
+**Current version: v2.4.0** · [Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [中文版 README](README.zh-CN.md)
 
 Research a company from public sources under a frozen discipline spec, structure the findings as one JSON file, and this skill turns it into a **validated, navigable, fully source-traceable report** — a single HTML file that opens in any browser, works offline, and can be shared as-is. The skill covers both stages: research ([`research-discipline-spec.md`](research-discipline-spec.md)) and rendering. v2.0 is a complete rewrite of the archived [v1.x line](https://github.com/maleo0228/enterprise-research-skill/releases).
 
+> **New in v2.4.0** — agent-ergonomics overhaul, P3 citation-closure sealing, and gate unification. `SKILL.md` is streamlined (~43% fewer resident tokens) with explicit `<SKILL_DIR>`/`<WORK_DIR>` isolation, bilingual + negative trigger boundaries, phase-based spec loading, bounded recursion budgets, a controlled fallback for user-supplied JSON, and PII/privacy guardrails; maintainer release procedures move to [`MAINTAINING.md`](MAINTAINING.md). Added `renderer/sync_excerpts.py` for mechanical card-to-report excerpt derivation (no LLM retyping). Renderer v0.13 closes unrendered citation-slot bypasses (`text_sources`, `missing.caption_sources`, misplaced `sources`) with bidirectional HTML `data-e` closure enforcement, and wires `--gap-list` warnings into stderr and `--strict`. `gap_lib.py` now accepts `"环境限制不可达"` on `basic_info:<label>` carriers (resolving the spec §1.8.8 vs §7.3 deadlock); `check_urls.py` separates exit code `3` (network-only FAIL) from `1` (SUSPECT / provenance failure); both shipped examples and samples migrate to the §7.1 five-word identity vocabulary; `test_renderer.py` restores full Python 3.8–3.11 syntax compatibility with an AST 3.8 gate. spec v0.10.
+>
 > **New in v2.3.12** — release and provenance-gate hardening. `skill.yml` and both README versions are now checked for consistency. Every fact-card `raw_path` must resolve inside `raw/` (absolute paths, traversal, self-reference, and symlink escapes are rejected), and each report excerpt must match its corresponding card after normalization. Added `templates/fact-cards-skeleton.json`. 184-item regression suite, zero-defect seeded fuzz.
 >
 > **New in v2.3.11** — evidence provenance becomes mechanically checkable. The research discipline now requires `fact-cards.json` plus `raw/` archives; every source URL must occur in a card, and every source carries an original-text `excerpt` (≥30 chars, distinct from `caliber`) that must occur verbatim in the card's raw archive. Run `check_urls.py report.json --fact-cards fact-cards.json` before delivery. 404/410 now fails as SUSPECT-DEAD (a structured `recheck_evidence` trio can downgrade a genuine false positive to WARN without forcing a weaker replacement source); article URLs redirected to a site root fail as SUSPECT-REDIRECT. The decorative `access_path` enum is removed; it records the actual route and grants no exemption. spec v0.9. 178-item regression suite, zero-defect seeded fuzz.
@@ -56,7 +58,7 @@ Plus sidebar navigation, full-text search, SVG charts (negative values supported
 
 ## Research discipline — the stage before rendering (new in v2.3.1)
 
-A report is only as trustworthy as the research behind it. [`research-discipline-spec.md`](research-discipline-spec.md) — frozen v0.9, tool-neutral — defines what disciplined research output looks like, so research notes are **auditable instead of free-form prose**:
+A report is only as trustworthy as the research behind it. [`research-discipline-spec.md`](research-discipline-spec.md) — frozen v0.10, tool-neutral — defines what disciplined research output looks like, so research notes are **auditable instead of free-form prose**:
 
 - **Three output formats**: source list / fact card / gap list — every number carries a numbered source, every gap is declared with its reason and impact;
 - **Retrieval discipline**: lock the exact legal entity first and build the name-mapping chain (given name → brand → domain → platform namespaces); check platforms directly by subject type; diffuse one hop from the official site; recurse from platform pages; seek counter-evidence before trusting self-reported claims; never assert "nothing exists" without the zero-result evidence trio (channels / actions / date); pair self-reported figures with third-party measurements, calibers labeled;
@@ -92,11 +94,12 @@ Then open the HTML once in a browser (navigation, search, MD export, charts) and
 
 | Path | Contents |
 |---|---|
-| `SKILL.md` | Skill entry point (two stages: research discipline + validated rendering) + condensed research-stage checklist |
-| `research-discipline-spec.md` | Frozen v0.9 research-stage discipline, output formats, collection-dimension table (§10) & neutral defaults (§11) |
+| `SKILL.md` | Skill entry point (two stages: research discipline + validated rendering), `<SKILL_DIR>`/`<WORK_DIR>` isolation, phase-based spec loading & delivery gates |
+| `MAINTAINING.md` | Maintainer-only release gates, equivalence comparison, skeleton freezing & regression-lock rules |
+| `research-discipline-spec.md` | Frozen v0.10 research-stage discipline, output formats, collection-dimension table (§10) & neutral defaults (§11) |
 | `data-contract/` | `report-data.schema.json` — the JSON data contract |
 | `examples/` | Two validated example datasets (Mingshi / Ginlong) |
-| `renderer/` | `render.py`, frozen `skeleton.html`, `compare.py`, `check_urls.py`, test & fuzz gates; `make_skeleton.py` (maintainer-only — refuses to run in public checkouts without the internal baseline) |
+| `renderer/` | `render.py`, `sync_excerpts.py`, frozen `skeleton.html`, `compare.py`, `check_urls.py`, `gap_fidelity_check.py`, test & fuzz gates; `make_skeleton.py` (maintainer-only — refuses to run in public checkouts without the internal baseline) |
 | `samples/` | Finished single-file HTML report samples (open offline, share freely) |
 
 ## Installation
@@ -118,7 +121,7 @@ After installing, restart or refresh the agent so it re-discovers skills.
 
 ## For maintainers
 
-Renderer or skeleton changes only: `python renderer/test_renderer.py` runs the 184-item attack-surface & regression suite, and a mandatory seeded fuzz run (`python renderer/fuzz_renderer.py`, 4 seeds × 2000 cases, zero defects required) — all green before any release; `python renderer/compare.py <rendered.html> <baseline.html>` checks equivalence against a frozen baseline sample.
+See [`MAINTAINING.md`](MAINTAINING.md) for the full release checklist: `python renderer/test_renderer.py` runs the attack-surface & regression suite, and a mandatory seeded fuzz run (`python renderer/fuzz_renderer.py`, 4 seeds × 2000 cases, zero defects required) — all green before any release; `python renderer/compare.py <rendered.html> <baseline.html>` checks equivalence against a frozen baseline sample.
 
 ## Roadmap
 
@@ -130,4 +133,4 @@ Renderer or skeleton changes only: `python renderer/test_renderer.py` runs the 1
 
 ---
 
-**Note**: this repo ships the report renderer, the data contract, the research-discipline spec (v0.9), and finished samples. The analytical frameworks behind the methodology — module design rationale, mechanism-analysis perspectives, direction-rating criteria, inclusion thresholds, and the internal case library — are not part of this public repository.
+**Note**: this repo ships the report renderer, the data contract, the research-discipline spec (v0.10), and finished samples. The analytical frameworks behind the methodology — module design rationale, mechanism-analysis perspectives, direction-rating criteria, inclusion thresholds, and the internal case library — are not part of this public repository.

@@ -2,7 +2,7 @@
 
 **Evidence-grounded company research → a validated, single-file, offline interactive HTML report.**
 
-**Current version: v2.4.0** · [中文版 README](README.zh-CN.md) · [Releases & Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT License](LICENSE)
+**Current version: v2.4.1** · [中文版 README](README.zh-CN.md) · [Releases & Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT License](LICENSE)
 
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B%20stdlib%20only-3776ab?logo=python&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-2ea44f)
@@ -27,7 +27,7 @@ This skill replaces "please be careful" prompting with **mechanically enforced g
 | Uncited claims or dangling footnotes | **Bidirectional source closure**: every body `[E#]` citation is generated from `sources` arrays (hand-written `[E#]` rejected tree-wide), and `render.py` enforces HTML-level equality between cited markers and declared source rows. |
 | Mixing FY annual data with H1/Q3/TTM columns | `render.py` detects annual/interim period mixing across both columns and rows (§5.2.1) and blocks delivery under `--strict`. |
 | Silently omitting missing disclosures | Every unresolved research gap in `gap-list.json` must map to a concrete report carrier (`missing` block, annotated `basic_info` row, or unique on-report declaration), enforced pre-render via `--gap-list --strict`. |
-| Fragile HTML/JS output or broken mobile views | Single-file HTML generated from a frozen `skeleton.html` using Python 3.8+ standard library only; hardened by a 197-item regression suite and 8,000-case seeded fuzzing. |
+| Fragile HTML/JS output or broken mobile views | Single-file HTML generated from a frozen `skeleton.html` using Python 3.8+ standard library only; hardened by a 202-item regression suite and 8,000-case seeded fuzzing. |
 
 ---
 
@@ -148,10 +148,18 @@ Each output is a single self-contained HTML file (~85–120 KB, zero external CD
 | `MAINTAINING.md` | Maintainer release gates, equivalence testing, skeleton freezing rules, and regression-lock notes |
 | `data-contract/` | `report-data.schema.json` — JSON Schema (draft 2020-12) for `report.json` |
 | `templates/` | Starter skeletons (`report-skeleton.json`, `fact-cards-skeleton.json`, `gap-list-skeleton.json`) and regression fixture |
-| `renderer/` | `render.py` (v0.13), `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, `fuzz_renderer.py`, and maintainer-only `make_skeleton.py` |
+| `renderer/` | `render.py` (v0.14), `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, `fuzz_renderer.py`, and maintainer-only `make_skeleton.py` |
 | `examples/` | Four contract-conformant, full-gate v2.4 example datasets (Midea Group / Ginlong / ModelBest / Koala Youran) using the §7.1 five-word identity vocabulary and complete `excerpt` fields |
 | `samples/` | Finished single-file offline HTML reports generated from `examples/` |
 | `benchmarks/` | Release mechanical baselines and runner script |
+
+---
+
+## What's New in v2.4.1
+
+- **Delivery-gate sealing (`render.py` v0.14, P0-1)**: closes two `--strict` escapes. `sources.items[].identity` now enforces the §7.1 five-word vocabulary (legacy aliases `企业事实 / 待核线索` emit a migration warning for non-strict Track B rendering and block under `--strict`; arbitrary values warn and block under `--strict`). `--strict` also rejects unreplaced `占位` template tokens tree-wide and empty required prose fields across all five modules (scoped to top-level module `lead` only, preserving optional `business.outline_items[].lead` empty strings and the `R4` zero-warning non-strict fixture smoke test). `SKILL.md` Delivery item 1 pre-check is tightened to `--check-only --strict`.
+- **Diagnostics precision & single-pass error reporting (P0-2)**: mismatches in `basic_info` core 8 labels, `mechanisms` fixed 7 rows, and `signals.key` fixed 3 sections report exact index, actual value, and expected literal. Structural errors exit after harvesting citation-slot misuse, handwritten citations, sequence mismatches, and unknown/misplaced fields in one pass; `schema_key_check` validates financial-block fields by `type` with `chart_note` / `timeline_note` hints. Also hardens `business.chain[].label` against non-string crashes (`R34c`) and ships four full-gate v2.4 samples in `examples/` and `samples/`.
+- **Tests & version sync**: added 5 regression assertions (`R34a`, `R34b`, `R35a`, `R35b`, `R35c`) for a 202-item suite; updated `MAINTAINING.md` and bumped `skill.yml` and both READMEs to `2.4.1`.
 
 ---
 
@@ -170,7 +178,7 @@ For earlier versions (`v1.x`–`v2.3.12`), see [GitHub Releases](https://github.
 
 - **Scope**: This skill covers **both stages** — the research stage (producing verifiable, contract-conformant datasets per [`research-discipline-spec.md`](research-discipline-spec.md)) and the report generation stage (validating and rendering `report.json` into a single-file offline HTML report).
 - **Public boundary**: This open-source repository ships the research discipline specification (v0.10), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
-- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (197-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
+- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (202-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
 - **Roadmap**: Non-IT manufacturing / consumer-sector listed-group example delivered (Midea Group, see the sample table above); cross-border multi-currency or financial-sector listed-company examples are planned next.
 
 ## License

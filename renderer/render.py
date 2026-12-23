@@ -1,8 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-G5 渲染器 v0.13（无第三方依赖，Python 3.8+ 标准库）
-用法: python render.py <report.json> <skeleton.html> <输出.html> [--check-only | --gap-list <file> | --no-gap-list]
+G5 渲染器 v0.14（无第三方依赖，Python 3.8+ 标准库）
+用法: python render.py <report.json> <skeleton.html> <输出.html> [--check-only | --gap-list <file> | --no-gap-list] [--strict]
 规则依据：《企业研究Skill_G4数据契约与模板规格 v0.1（含增补）》§四/§五
+v0.14 变更（2026-12-23，v2.4.1 交付门禁收口与诊断精度升级）：
+- P0-1a 来源身份词表门禁：sources.items[].identity 不在规范 §7.1 五词表时发校验警告
+  （--strict 下阻断）；历史旧称（企业事实/待核线索）给出迁移映射警告（兼容非 strict 历史渲染）
+- P0-1b 模板占位与空正文门禁（仅 --strict 交付模式生效，不破 R4 夹具无参冒烟）：
+  全树拦截未替换的「占位-／｜占位／^占位$」模板残留，以及核心正文字段（五模块 lead、
+  value_html、td_html、text_html、basis、lead_note、机制三档位、missing.note）为空串
+- P0-2a 序列不合规报错精确到「下标＋实际值＋期望值」：basic_info 核心 8 项、mechanisms
+  固定 7 行、signals.key 固定 3 段失配时直接报出首个错误位置与期望字面量（如全角／）
+- P0-2b 单轮合并暴露错误＋财务块按 type 专属字段自查：结构错误退出前同轮合并输出越位引用槽位、
+  手写引用标记、固定序列失配与未知/错位字段，避免分批报错耗尽 3 轮修复上限；schema_key_check
+  按 financial.blocks[].type 校验合法字段集并给出跨块字段建议（如 chart_note/timeline_note）
 v0.13 变更（2026-12-22，v2.4.0 出处闭环加固与缺口警告接通）：
 - P3 产物层引用闭环彻底封口：校验期仅允许在实际渲染引用标记的宿主槽位挂载引用源数组，
   财务块死字段 text_sources、missing 块的 caption_sources 及任意越位 sources/basis_sources
@@ -173,6 +184,22 @@ PAGES = [("p1", "1.0", "企业概览", "1.0企业概览"),
 # 来源引用随之丢失且 --strict 也拦不住。这里只执行 schema 的 additionalProperties:false 与 required，
 # 其余约束（类型/模式/条件分支）仍由下方 validate() 负责。找不到 schema（渲染器被单独拷走）时跳过。
 _SCHEMA_P = pathlib.Path(__file__).resolve().parent.parent / "data-contract" / "report-data.schema.json"
+_FIN_BLOCK_KEYS = {
+    "table": {"type", "caption", "caption_sources", "header", "rows", "note", "note_sources"},
+    "chart_bar": {"type", "caption", "caption_sources", "categories", "series", "chart_note"},
+    "timeline": {"type", "caption", "caption_sources", "nodes", "timeline_note", "note_sources"},
+    "text": {"type", "caption", "caption_sources", "blocks"},
+    "missing": {"type", "note"},
+}
+_FIN_NOTE_HINT = {
+    ("chart_bar", "note"): "chart_note",
+    ("timeline", "note"): "timeline_note",
+    ("table", "chart_note"): "note",
+    ("table", "timeline_note"): "note",
+    ("missing", "chart_note"): "note",
+    ("missing", "timeline_note"): "note",
+}
+_FIN_PATH_RE = re.compile(r"^\$\.overview\.financial\.blocks\[\d+\]$")
 
 def schema_key_check(d):
     try:
@@ -192,12 +219,22 @@ def schema_key_check(d):
             return
         if isinstance(x, dict):
             props = sch.get("properties", {}) if isinstance(sch.get("properties"), dict) else {}
+            bt = x.get("type") if (_FIN_PATH_RE.match(path) and isinstance(x.get("type"), str)) else None
+            allowed = _FIN_BLOCK_KEYS[bt] if bt in _FIN_BLOCK_KEYS else set(props)
             if sch.get("additionalProperties") is False:
                 for k in x:
-                    if k not in props:
-                        near = difflib.get_close_matches(str(k), list(props), n=1, cutoff=0.6)
-                        out.append(f"未知字段 {path}.{k}（契约无此字段，内容会被忽略"
-                                   + (f"；是否应为 {near[0]}" if near else "") + "）")
+                    if k not in allowed:
+                        if bt in _FIN_BLOCK_KEYS and k in props:
+                            hint = _FIN_NOTE_HINT.get((bt, k))
+                            if not hint:
+                                near = difflib.get_close_matches(str(k), sorted(allowed), n=1, cutoff=0.5)
+                                hint = near[0] if near else None
+                            out.append(f"未知字段 {path}.{k}（财务块 type={bt} 不支持此字段，内容会被忽略"
+                                       + (f"；是否应为 {hint}" if hint else "") + "）")
+                        else:
+                            near = difflib.get_close_matches(str(k), sorted(allowed), n=1, cutoff=0.6)
+                            out.append(f"未知字段 {path}.{k}（契约无此字段，内容会被忽略"
+                                       + (f"；是否应为 {near[0]}" if near else "") + "）")
             for k in sch.get("required", []) if isinstance(sch.get("required"), list) else []:
                 if k not in x:
                     out.append(f"缺少契约必填字段 {path}.{k}")
@@ -404,9 +441,6 @@ def validate(d, strict=False):
             if bt == "text":
                 for j, blk in enumerate(lst(b.get("blocks"))):
                     req_item(blk, ("text_html", "sources"), f"财务块#{i}.blocks[{j}]")
-    if errs:
-        raise SystemExit("校验失败：\n" + "\n".join(" - " + e for e in errs))
-
     SRC_KEYS = ("sources", "caption_sources", "note_sources", "text_sources", "basis_sources")
     _VALID_SRC_LOC_RE = re.compile(
         r"^\$\.(?:"
@@ -447,6 +481,67 @@ def validate(d, strict=False):
         elif isinstance(o, list):
             for i, v in enumerate(o):
                 walk(v, f"{loc}[{i}]")
+
+    def scan_sup(o, loc):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if isinstance(v, str) and ("_html" in k or k in ("text", "note", "timeline_note")) and "<sup" in v:
+                    errs.append(f"手写 <sup> @ {loc}.{k}")
+                elif isinstance(v, str) and _PLAIN_CITE_RE.search(v):
+                    # 纯文本引用标记（[E9]／（E9）／(E9、E10)）不经 sources 数组，既不进闭环校验、
+                    # 也不生成可点击锚点：读者看到点不动、来源表里可能也找不到的编号
+                    errs.append(f"手写纯文本引用 {_PLAIN_CITE_RE.search(v).group(0)!r} @ {loc}.{k}"
+                                "（改用对应字段的 sources 数组）")
+                else:
+                    scan_sup(v, loc + "." + k)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                scan_sup(v, f"{loc}[{i}]")
+
+    _EXP_BI = ["公司全称", "官网", "成立时间", "注册地／经营地", "所有制／资本状态", "高管背景", "员工规模", "组织结构"]
+    _EXP_MECH = ["业务任务", "业务系统", "功能需求", "负载特性", "运行方式", "对业务结果的影响", "关联的 IT 能力"]
+    _EXP_SIG = ["事实依据", "为什么重要", "对关注方向的影响"]
+
+    def _seq_diff(actual, expected, slot_fmt, min_prefix_only=False):
+        for idx, (got, want) in enumerate(zip(actual, expected)):
+            if got != want:
+                return f"第 {idx + 1} 项（{slot_fmt.format(idx)}）实际为 {got!r}，应为 {want!r}"
+        if min_prefix_only:
+            if len(actual) < len(expected):
+                return f"仅 {len(actual)} 项，至少需前 {len(expected)} 项（缺：{' / '.join(expected[len(actual):])}）"
+        elif len(actual) != len(expected):
+            return f"共 {len(actual)} 项，应为 {len(expected)} 项（期望：{' / '.join(expected)}）"
+        return ""
+
+    if errs:
+        # v0.14：结构错误发生时同轮补充无副作用的树级诊断（越位引用槽位、手写引用、固定序列失配、未知/错位字段），
+        # 避免分批吐错提前耗尽 SKILL.md 规定的 3 轮修复上限。
+        walk(d, "$")
+        scan_sup(d, "$")
+        if isd(ov) and isl(ov.get("basic_info")) and all(isd(x) and iss(x.get("label")) for x in ov["basic_info"]):
+            _lbls = [x["label"] for x in ov["basic_info"]]
+            if _lbls[:len(_EXP_BI)] != _EXP_BI:
+                errs.append("basic_info 前 8 项核心清单不合规（须按序）："
+                            + _seq_diff(_lbls, _EXP_BI, "basic_info[{}].label", min_prefix_only=True))
+        if isd(mc) and isl(mc.get("items")):
+            for _mi, _m in enumerate(mc["items"]):
+                if isd(_m) and isl(_m.get("rows")) and all(isd(r) and iss(r.get("th")) for r in _m["rows"]):
+                    _ths = [r["th"] for r in _m["rows"]]
+                    if _ths != _EXP_MECH:
+                        _mid = _m["id"] if iss(_m.get("id")) else f"mechanisms.items[{_mi}]"
+                        errs.append(f"{_mid} 七行不合规：" + _seq_diff(_ths, _EXP_MECH, "rows[{}].th"))
+        if isd(sg) and isl(sg.get("key")):
+            for _si, _s in enumerate(sg["key"]):
+                if isd(_s) and isl(_s.get("sections")) and all(isd(x) and iss(x.get("label")) for x in _s["sections"]):
+                    _sls = [x["label"] for x in _s["sections"]]
+                    if _sls != _EXP_SIG:
+                        _sid = _s["id"] if iss(_s.get("id")) else f"signals.key[{_si}]"
+                        errs.append(f"{_sid} 三段不合规：" + _seq_diff(_sls, _EXP_SIG, "sections[{}].label"))
+        for _kw in schema_key_check(d):
+            if _kw.startswith("未知字段 ") and _kw not in errs:
+                errs.append(_kw)
+        raise SystemExit("校验失败：\n" + "\n".join(" - " + e for e in errs))
+
     walk(d, "$")
     declared = [it["id"] for it in d["sources"]["items"]]
     if not all(isinstance(x, str) for x in declared):
@@ -559,21 +654,6 @@ def validate(d, strict=False):
                     errs.append(f"财务块#{i} 序列#{j} values 非有限数值数组")
                 elif cats and len(vals) != len(cats):
                     errs.append(f"财务块#{i} 序列#{j} 长度({len(vals)})与 categories({len(cats)})不一致")
-    def scan_sup(o, loc):
-        if isinstance(o, dict):
-            for k, v in o.items():
-                if isinstance(v, str) and ("_html" in k or k in ("text", "note", "timeline_note")) and "<sup" in v:
-                    errs.append(f"手写 <sup> @ {loc}.{k}")
-                elif isinstance(v, str) and _PLAIN_CITE_RE.search(v):
-                    # 纯文本引用标记（[E9]／（E9）／(E9、E10)）不经 sources 数组，既不进闭环校验、
-                    # 也不生成可点击锚点：读者看到点不动、来源表里可能也找不到的编号
-                    errs.append(f"手写纯文本引用 {_PLAIN_CITE_RE.search(v).group(0)!r} @ {loc}.{k}"
-                                "（改用对应字段的 sources 数组）")
-                else:
-                    scan_sup(v, loc + "." + k)
-        elif isinstance(o, list):
-            for i, v in enumerate(o):
-                scan_sup(v, f"{loc}[{i}]")
     scan_sup(d, "$")
     # 契约字段格式（schema 有、渲染器此前未执行；默认警告，--strict 阻断）：日期格式、获取日期不晚于锚点、URL 须 http(s)
     # ——非 http(s) URL 此前会静默降级为不可点击文本，读者无法溯源
@@ -594,6 +674,18 @@ def validate(d, strict=False):
             u = it.get(uk)
             if uk in it and not (iss(u) and re.match(r"^https?://\S+$", u, re.I)):
                 warns.append(f"sources.items[{i}].{uk} 须为完整 http(s) URL：{u!r}")
+        # 身份词表检查（v0.14，规范 §7.1 五词表）：旧称给明确迁移警告（非 strict 兼容历史数据，--strict 阻断），
+        # 非词表乱填值一律警告并在 --strict 下阻断。
+        _IDS = {"已核实事实", "来源说法", "推断", "观点", "存疑"}
+        _LEGACY_IDS = {"企业事实": "已核实事实", "待核线索": "存疑"}
+        ident = it.get("identity")
+        if iss(ident):
+            if ident in _LEGACY_IDS:
+                warns.append(f"sources.items[{i}]（{it.get('id')}）identity 使用旧称 {ident!r}："
+                             f"请改用 {_LEGACY_IDS[ident]!r}（规范 §7.1）")
+            elif ident not in _IDS:
+                warns.append(f"sources.items[{i}]（{it.get('id')}）identity {ident!r} 不在规范 §7.1 词表："
+                             "已核实事实/来源说法/推断/观点/存疑")
         # 证据强度检查（v2.3.10，schema 可选字段 tier）：标「已核实事实」却只挂第二层来源 → 警告。
         # 合法例外（媒体全文转载公告原文、官方原文经聚合站快照等）在 caliber 注明即可——不要为消警告改 identity。
         if it.get("tier") == "second" and it.get("identity") == "已核实事实":
@@ -654,23 +746,53 @@ def validate(d, strict=False):
                 warns.append(f"财务块#{i}「{b.get('caption', '')[:24]}」年度{ax} {yr[-1]!r} 与中期/累计{ax} {it[0]!r} 混排"
                              "（中期数据请单列「最新报告期（累计）」表，年度表/图只放完整年度）")
     bi = d["overview"]["basic_info"]
-    exp = ["公司全称", "官网", "成立时间", "注册地／经营地", "所有制／资本状态", "高管背景", "员工规模", "组织结构"]
     labels = [x["label"] for x in bi]
     # 红队 M3 fuzz：label 被置换成数组/对象时 set() 裸崩，先显式报错
     if not all(isinstance(x, str) for x in labels):
         errs.append("basic_info 存在非字符串 label")
         labels = [x for x in labels if isinstance(x, str)]
-    if labels[:len(exp)] != exp:
-        errs.append("basic_info 前 8 项核心清单不合规（须按序）")
+    if labels[:len(_EXP_BI)] != _EXP_BI:
+        errs.append("basic_info 前 8 项核心清单不合规（须按序）："
+                    + _seq_diff(labels, _EXP_BI, "basic_info[{}].label", min_prefix_only=True))
     if len(set(labels)) != len(labels):
         errs.append("basic_info 存在重复 label")
-    order = ["业务任务", "业务系统", "功能需求", "负载特性", "运行方式", "对业务结果的影响", "关联的 IT 能力"]
     for m in d["mechanisms"]["items"]:
-        if [r["th"] for r in m["rows"]] != order:
-            errs.append(f"{m['id']} 七行不合规")
+        _ths = [r["th"] for r in m["rows"]]
+        if _ths != _EXP_MECH:
+            errs.append(f"{m['id']} 七行不合规：" + _seq_diff(_ths, _EXP_MECH, "rows[{}].th"))
     for s in d["signals"]["key"]:
-        if [x["label"] for x in s["sections"]] != ["事实依据", "为什么重要", "对关注方向的影响"]:
-            errs.append(f"{s['id']} 三段不合规")
+        _sls = [x["label"] for x in s["sections"]]
+        if _sls != _EXP_SIG:
+            errs.append(f"{s['id']} 三段不合规：" + _seq_diff(_sls, _EXP_SIG, "sections[{}].label"))
+    # 空内容与模板占位门禁（v0.14）：仅 --strict（交付渲染与严格预检）检查，保护 R4 填充夹具无参零警告冒烟
+    _PH = re.compile(r"占位-|[｜：]占位$|^占位$")
+    _MOD_ROOTS = {"$.overview", "$.signals", "$.mechanisms", "$.directions", "$.sources"}
+    _PROSE_KEYS = {"value_html", "td_html", "text_html", "basis", "lead_note"}
+    _MECH_TIER_LOC_RE = re.compile(r"^\$\.mechanisms\.items\[\d+\]\.(?:confirmed|unconfirmed|evidence)$")
+    def scan_ph(o, loc):
+        if isinstance(o, dict):
+            is_missing_blk = (o.get("type") == "missing" and loc.startswith("$.overview.financial.blocks["))
+            for k, v in o.items():
+                if isinstance(v, str):
+                    if _PH.search(v):
+                        warns.append(f"模板占位未替换 @ {loc}.{k}：{v[:30]!r}")
+                    elif not v.strip():
+                        if ((k == "lead" and loc in _MOD_ROOTS)
+                                or k in _PROSE_KEYS
+                                or (k in ("confirmed", "unconfirmed", "evidence") and loc.startswith("$.mechanisms.items["))
+                                or (k == "text" and _MECH_TIER_LOC_RE.match(loc))
+                                or (k == "note" and is_missing_blk)):
+                            warns.append(f"必填正文为空 @ {loc}.{k}")
+                else:
+                    scan_ph(v, f"{loc}.{k}")
+        elif isinstance(o, list):
+            for idx, v in enumerate(o):
+                if isinstance(v, str) and _PH.search(v):
+                    warns.append(f"模板占位未替换 @ {loc}[{idx}]：{v[:30]!r}")
+                else:
+                    scan_ph(v, f"{loc}[{idx}]")
+    if strict:
+        scan_ph(d, "$")
     if strict:
         errs += warns
         warns = []

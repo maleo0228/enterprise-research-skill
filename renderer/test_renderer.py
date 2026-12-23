@@ -1625,7 +1625,43 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
             _py_bad.append(f"{_pyf.name}:{_se.lineno}:{_se.msg}")
     check("R33 全仓 Python 脚本通过 Python 3.8 AST 语法兼容门禁", not _py_bad, "; ".join(_py_bad))
 
-    # R34：business.chain.label 非字符串置换干净拒绝（fuzz seed 1 case 295 回归锁）
+    # R34（v2.4.1 P0-1）：身份五词表门禁＋--strict 模板占位与空正文门禁
+    def _clean_strict_base():
+        t_clean = copy.deepcopy(base_data)
+        for _idx, _sit in enumerate(t_clean["sources"]["items"]):
+            _sit["excerpt"] = "真实研究原文摘录片段，长度超过三十个字符且不与口径说明重复，编号 " + str(_idx)
+        return t_clean
+
+    _t_bad_id = _clean_strict_base()
+    _t_bad_id["sources"]["items"][0]["identity"] = "随便写的身份"
+    _r34_bad_ns, _r34_bad_st = _both(_t_bad_id)
+    _t_leg_id = _clean_strict_base()
+    _t_leg_id["sources"]["items"][0]["identity"] = "企业事实"
+    _r34_leg_ns, _r34_leg_st = _both(_t_leg_id)
+    check("R34a 身份词表门禁：非法值与旧称默认告警（旧称带迁移提示）、--strict 均阻断",
+          _r34_bad_ns.returncode == 0 and "不在规范 §7.1 词表" in (_r34_bad_ns.stderr or "")
+          and _r34_bad_st.returncode != 0
+          and _r34_leg_ns.returncode == 0 and "请改用 '已核实事实'" in (_r34_leg_ns.stderr or "")
+          and _r34_leg_st.returncode != 0,
+          f"bad={_r34_bad_ns.returncode}/{_r34_bad_st.returncode} leg={_r34_leg_ns.returncode}/{_r34_leg_st.returncode}")
+
+    _t_skel = json.loads((ROOT.parent / "templates" / "report-skeleton.json").read_text(encoding="utf-8"))
+    _t_skel["directions"]["items"][0]["basis_sources"] = ["E1"]
+    _t_skel["directions"]["items"][0]["points"][0]["sources"] = ["E1"]
+    _, _r34_skel_st = _both(_t_skel)
+    _t_empty_prose = _clean_strict_base()
+    _t_empty_prose["overview"]["business"]["outline_items"][0]["lead"] = ""  # 可选段内领起允许为空
+    _, _r34_opt_lead = _both(_t_empty_prose)
+    _t_empty_prose["directions"]["items"][0]["basis"] = "   "
+    _, _r34_empty_st = _both(_t_empty_prose)
+    check("R34b --strict 模板占位与必填正文非空门禁：空骨架与空白 basis 阻断，可选段内 lead 空串不误拦",
+          _r34_skel_st.returncode != 0 and "模板占位未替换" in (_r34_skel_st.stderr or "")
+          and "必填正文为空" in (_r34_skel_st.stderr or "")
+          and _r34_opt_lead.returncode == 0
+          and _r34_empty_st.returncode != 0 and "$.directions.items[0].basis" in (_r34_empty_st.stderr or ""),
+          f"skel={_r34_skel_st.returncode} opt={_r34_opt_lead.returncode} empty={_r34_empty_st.returncode}")
+
+    # R34c：business.chain.label 非字符串置换干净拒绝（fuzz seed 1 case 295 回归锁）
     _ch_bad = []
     for _f in files:
         _doc0 = json.loads(_f.read_text(encoding="utf-8"))
@@ -1639,8 +1675,46 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
                     or "label 非字符串" not in (_rr.stderr or "")):
                 _ch_bad.append(f"{_f.name}:{_bad_val!r}->rc={_rr.returncode},raw={len(_raw)}")
         break
-    check("R34 business.chain.label 非字符串置换：干净校验失败不落盘、无 Traceback（fuzz seed 1 case 295 锁）",
+    check("R34c business.chain.label 非字符串置换：干净校验失败不落盘、无 Traceback（fuzz seed 1 case 295 锁）",
           not _ch_bad, "; ".join(_ch_bad))
+
+    # R35（v2.4.1 P0-2）：精确下标/期望值报错、财务块按 type 错位字段提示、结构错误同轮合并暴露
+    _t_seq = _clean_strict_base()
+    _t_seq["overview"]["basic_info"][3]["label"] = "注册地/经营地"
+    _t_seq["mechanisms"]["items"][0]["rows"][6]["th"] = "关联的IT能力"
+    _r35_seq, _ = run_render(_t_seq)
+    _seq_err = _r35_seq.stderr or ""
+    check("R35a 固定序列报错精确到下标、实际值与期望值（basic_info 全角斜杠／mechanisms 空格）",
+          _r35_seq.returncode != 0
+          and "basic_info[3].label" in _seq_err and "'注册地／经营地'" in _seq_err
+          and "rows[6].th" in _seq_err and "'关联的 IT 能力'" in _seq_err,
+          _seq_err[-200:])
+
+    _t_fin_key = _clean_strict_base()
+    _cb_blk = next((b for b in _t_fin_key["overview"]["financial"]["blocks"] if b.get("type") == "chart_bar"), None)
+    if _cb_blk is None:
+        _cb_blk = {"type": "chart_bar", "caption": "图9｜测试", "categories": ["2024"], "series": [{"name": "营收", "values": [1.0]}]}
+        _t_fin_key["overview"]["financial"]["blocks"].append(_cb_blk)
+    _cb_blk["note"] = "误写成 note 的柱图注释"
+    _r35_fk_ns, _r35_fk_st = _both(_t_fin_key)
+    check("R35b 财务块按 type 专属字段自查：chart_bar 误写 note 提示 chart_note 且 --strict 阻断",
+          _r35_fk_ns.returncode == 0 and "是否应为 chart_note" in (_r35_fk_ns.stderr or "")
+          and _r35_fk_st.returncode != 0,
+          (_r35_fk_ns.stderr or "")[-180:])
+
+    _t_multi = copy.deepcopy(_t_fin_key)
+    _t_multi["overview"]["basic_info"][0].pop("sources", None)       # 结构缺失
+    _t_multi["signals"]["key"][0]["sections"][0]["text_html"] += "[E1]"  # 手写引用
+    _t_multi["mechanisms"]["items"][0]["rows"][6]["th"] = "关联的IT能力"  # 序列失配
+    _r35_m, _ = run_render(_t_multi)
+    _m_err = _r35_m.stderr or ""
+    check("R35c 单轮合并暴露错误：结构缺失＋手写引用＋七行失配＋财务块错位字段同轮报出且无 Traceback",
+          _r35_m.returncode != 0 and "Traceback" not in _m_err
+          and "basic_info[0] 缺字段 sources" in _m_err
+          and "手写纯文本引用" in _m_err
+          and "rows[6].th" in _m_err
+          and "是否应为 chart_note" in _m_err,
+          _m_err[-240:])
 
     print("\n== 结构自检（完整渲染） ==")
     r, html, raw = run_render(base_data, return_raw=True)

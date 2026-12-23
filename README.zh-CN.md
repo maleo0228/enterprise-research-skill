@@ -2,7 +2,7 @@
 
 **基于公开证据的企业研究 → 经机械校验的单文件离线交互式 HTML 报告。**
 
-**当前版本：v2.4.0** · [English README](README.md) · [版本与更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT 协议](LICENSE)
+**当前版本：v2.4.1** · [English README](README.md) · [版本与更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT 协议](LICENSE)
 
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B%20%E4%BB%85%E6%A0%87%E5%87%86%E5%BA%93-3776ab?logo=python&logoColor=white)
 ![零第三方依赖](https://img.shields.io/badge/%E4%BE%9D%E8%B5%96-%E9%9B%B6%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93-2ea44f)
@@ -27,7 +27,7 @@
 | 结论无出处或来源表有孤儿行 | **产物层双向引用闭环**：严禁在正文手写 `[E#]`，所有上标由 `sources` 数组统一生成；`render.py` 强制校验引用挂载槽位合法性，并在落盘前断言 HTML 正文 `<sup data-e>` 集合与来源表行集合完全相等。 |
 | 年度数据与中期/累计期间混排 | `render.py` 同时扫描表格列头、首列及柱图类目（规范 §5.2.1），混排在 `--strict` 下直接阻断。 |
 | 缺失数据静默省略或把断网写成“未披露” | `gap-list.json` 中每条未闭合缺口须精准映射到报告承载位（财务 `missing` 块、`basic_info` 标注行或正文唯一声明），渲染时通过 `--gap-list --strict` 统一把关；环境受限强制标注「环境限制不可达」。 |
-| 成品网页排版错乱、手机不可读或依赖外网 | 基于冻结骨架 `skeleton.html` 与纯 Python 3.8+ 标准库生成离线单文件 HTML，经 197 项回归测试与 8,000 例种子化模糊测试零缺陷验证。 |
+| 成品网页排版错乱、手机不可读或依赖外网 | 基于冻结骨架 `skeleton.html` 与纯 Python 3.8+ 标准库生成离线单文件 HTML，经 202 项回归测试与 8,000 例种子化模糊测试零缺陷验证。 |
 
 ---
 
@@ -148,10 +148,18 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 | `MAINTAINING.md` | 维护者专用发版门禁、等价比对、骨架冻结规则与回归锁说明 |
 | `data-contract/` | `report-data.schema.json` —— `report.json` 数据契约（JSON Schema draft 2020-12） |
 | `templates/` | 起手占位骨架（`report-skeleton.json`、`fact-cards-skeleton.json`、`gap-list-skeleton.json`）与回归夹具 |
-| `renderer/` | `render.py`（v0.13）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py`、`fuzz_renderer.py` 及维护者专用 `make_skeleton.py` |
+| `renderer/` | `render.py`（v0.14）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py`、`fuzz_renderer.py` 及维护者专用 `make_skeleton.py` |
 | `examples/` | 四份通过契约校验、对齐 §7.1 五词表且含完整 `excerpt` 的 v2.4 满配示例数据（美的集团／锦浪科技／面壁智能／考拉悠然） |
 | `samples/` | 由 `examples/` 生成的成品单文件离线 HTML 样张 |
 | `benchmarks/` | 版本机械段跑批基线与执行脚本 |
+
+---
+
+## v2.4.1 核心更新
+
+- **交付门禁封口（`render.py` v0.14，P0-1）**：封堵两处 `--strict` 放行漏洞——`sources.items[].identity` 严格对齐 §7.1 五词表（旧称 `企业事实 / 待核线索` 给迁移警告兼容 Track B 非严格渲染，`--strict` 下阻断；非法值告警并在 `--strict` 阻断）；`--strict` 全树拦截未替换「占位」模板残留及五模块必填正文空串（限定顶层模块 `lead`，不误伤 `business.outline_items[].lead` 可选空串，保护 R4 无参零警告冒烟）。`SKILL.md` Delivery 第 1 条预检收紧为 `--check-only --strict`。
+- **诊断精度与单轮合并吐错（P0-2）**：`basic_info` 核心 8 项、`mechanisms` 固定 7 行、`signals.key` 固定 3 段失配报错精确到「下标＋实际值＋期望值」；结构错误退出前同轮合并暴露越位引用槽位、手写引用、固定序列失配与未知字段；`schema_key_check` 按财务块 `type` 校验专属字段并提示 `chart_note` / `timeline_note`。同时加固了 `business.chain[].label` 非字符串类型崩溃（`R34c`）并将公开样张升级为 4 席 v2.4 满配原研/升格样张。
+- **回归与版本同步**：新增 `R34a / R34b / R35a / R35b / R35c` 5 条回归断言（共 202 项套件），同步 `MAINTAINING.md` 门禁表与 `skill.yml`、双语 README 版本号至 `2.4.1`。
 
 ---
 
@@ -170,7 +178,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 
 - **适用范围**：本 Skill 覆盖**两个阶段**——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md) 产出可核验的数据集）与报告生成段（校验 `report.json` 并渲染为单文件离线 HTML 报告）。
 - **公开边界说明**：本公开仓库发布研究纪律规范（v0.10）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
-- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（197 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
+- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（202 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
 - **路线图**：非 IT 制造业／消费类上市集团完整真实研究示例已落地（美的集团，见上方样张表）；后续计划补充跨国多币种主体或金融行业上市公司示例。
 
 ## 协议

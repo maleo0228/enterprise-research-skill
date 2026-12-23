@@ -115,7 +115,7 @@ Rules that always apply (details in the spec sections above):
 
 Research-stage deliveries; run in order.
 
-1. **Excerpts and validation.** Run `sync_excerpts.py` (again after any card change), then `--check-only` until clean. After 3 fix-and-retry rounds, stop and show the user the remaining messages verbatim; never loosen or delete data to pass.
+1. **Excerpts and validation.** Run `sync_excerpts.py` (again after any card change), then `--check-only --strict` until clean. After 3 fix-and-retry rounds, stop and show the user the remaining messages verbatim; never loosen or delete data to pass.
 2. **URL gate.** `python <SKILL_DIR>/renderer/check_urls.py <WORK_DIR>/report.json --fact-cards <WORK_DIR>/fact-cards.json --recheck` (add `--user-agent "Name email@example.com"` for hosts such as SEC EDGAR that return 403 to the default UA; `--json` is optional). `--insecure` is a comparison tool only; there is no `-k`.
 
    | verdict | action | blocks delivery |

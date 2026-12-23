@@ -1,0 +1,12 @@
+# GitHub Pages uses legacy Jekyll (source: main / root, jekyll-optional-front-matter),
+# which Liquid-parses every Markdown file in the repository.
+# SKILL.md is an agent-consumed entry document and legitimately contains a literal
+# "{{" token (the smoke-test `grep -n '{{'` command in the Delivery checklist).
+# Liquid reads "{{" as an unterminated variable and fails the entire Pages build:
+#   Liquid Exception: Liquid syntax error (line 126): Variable '{{' was not properly
+#   terminated with regexp: /\}\}/ in SKILL.md   (run 51228963448, 2026-12-23)
+# SKILL.md is documentation for agents cloning the Git repository, not a website page,
+# so exclude it from Jekyll processing. This changes no skill code, no test counts and
+# no release artifact bytes; the file stays fully available in Git and on GitHub.
+exclude:
+  - SKILL.md

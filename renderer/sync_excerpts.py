@@ -18,12 +18,14 @@ Matching rules (aligned with render.py's excerpt validation):
 The excerpt is written verbatim (not stripped).
 
 Default: rewrite report.json in place (UTF-8, LF newlines, indent=2,
-non-ASCII kept, key order kept; written atomically).
+non-ASCII kept, key order kept; written atomically), ALL-OR-NOTHING: if any
+source lacks a usable card, nothing is written and report.json stays untouched.
 --check: change nothing; report whether report.json is in sync.
 
 Exit codes:
   0  every source has an excerpt and report.json is in sync
-  1  some source has no usable card, or (--check) report.json is not in sync
+  1  some source has no usable card (report.json left byte-identical, also
+     without --check), or (--check) report.json is not in sync
   2  unreadable / structurally invalid input (clean message, no traceback)
 Standard library only, no network.
 """
@@ -142,13 +144,16 @@ def main():
             s["excerpt"] = new
             changed += 1
 
-    if changed and not a.check:
+    if changed and not a.check and not problems:
         write_atomic(a.report_json, report)
 
     if a.check:
         state = "in sync" if not changed else f"NOT in sync ({changed} source(s) differ)"
         print(f"sync_excerpts: --check: report.json is {state}; "
               f"{len(problems)} source(s) without a usable card")
+    elif problems:
+        print(f"sync_excerpts: NOT written (all-or-nothing); {changed} pending change(s) discarded; "
+              f"{len(problems)} without a usable card")
     else:
         print(f"sync_excerpts: updated {changed} source(s); "
               f"{len(problems)} without a usable card")

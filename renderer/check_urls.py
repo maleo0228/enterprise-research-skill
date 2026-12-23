@@ -262,6 +262,14 @@ def main():
         print(f"check_urls: '{args.report_json}' has no sources.items array (is this a report.json?)", file=sys.stderr)
         sys.exit(2)
     items = d["sources"]["items"]
+    for idx, it in enumerate(items):
+        if (not isinstance(it, dict)
+                or not isinstance(it.get("id"), str) or not it["id"]
+                or not isinstance(it.get("url"), str)
+                or (it.get("url2") is not None and not isinstance(it.get("url2"), str))):
+            print(f"check_urls: sources.items[{idx}] must be an object with a non-empty string 'id', "
+                  f"a string 'url' and (optional) string 'url2'", file=sys.stderr)
+            sys.exit(2)
     refs = [(it["id"], it[k]) for it in items for k in ("url", "url2") if it.get(k)]
     src_map = {(it["id"], it[k]): it for it in items for k in ("url", "url2") if it.get(k)}
     fact_errors = fact_check(items, args.fact_cards) if args.fact_cards else []

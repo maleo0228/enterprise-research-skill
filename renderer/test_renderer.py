@@ -1560,6 +1560,24 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
           c_pre.returncode == 1 and c_post.returncode == 0 and c_short.returncode == 1
           and c_bad.returncode == 2 and "Traceback" not in (c_bad.stderr or ""),
           f"pre={c_pre.returncode} post={c_post.returncode} short={c_short.returncode} bad={c_bad.returncode}")
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        fc2_p, rp2_p = td_p / "fc2.json", td_p / "rp2.json"
+        fc2_p.write_text(json.dumps([
+            {"id": "C1", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": "合法摘录" + "Y" * 30}
+        ], ensure_ascii=False), encoding="utf-8")
+        rp2_p.write_text(json.dumps({"sources": {"items": [
+            {"id": "E1", "url": "https://a.example/1", "excerpt": "旧摘录"},
+            {"id": "E2", "url": "https://b.example/2", "excerpt": "无卡保留"}
+        ]}}, ensure_ascii=False), encoding="utf-8")
+        before_bytes = rp2_p.read_bytes()
+        c_atomic = subprocess.run([sys.executable, str(_SYNC), str(fc2_p), str(rp2_p)],
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
+        after_bytes = rp2_p.read_bytes()
+    check("R31c sync_excerpts：部分来源缺卡 exit 1 时全有或全无，原 report.json 字节不变",
+          c_atomic.returncode == 1 and before_bytes == after_bytes
+          and "Traceback" not in (c_atomic.stderr or ""),
+          f"rc={c_atomic.returncode} unchanged={before_bytes == after_bytes}")
 
     # R32：check_urls 异常路径 exit 2 无 Traceback、纯网络失败 exit 3、双出厂示例五词表合规
     _cu_miss = subprocess.run([sys.executable, str(ROOT / "check_urls.py"), "/nonexistent_esr_path/no.json"],
@@ -1573,6 +1591,20 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
           _cu_miss.returncode == 2 and "Traceback" not in (_cu_miss.stderr or "")
           and _cu_net.returncode == 3,
           f"miss={_cu_miss.returncode} net={_cu_net.returncode}")
+    with tempfile.TemporaryDirectory() as td:
+        _cu_item_bad = []
+        for _payload in ({"sources": {"items": [123]}},
+                         {"sources": {"items": [{"url": "https://a.example/1"}]}},
+                         {"sources": {"items": [{"id": "E1", "url": 123}]}},
+                         {"sources": {"items": [{"id": "E1", "url": "https://a.example/1", "url2": 123}]}}):
+            _bi_p = pathlib.Path(td) / "bad_item.json"
+            _bi_p.write_text(json.dumps(_payload), encoding="utf-8")
+            _bi_r = subprocess.run([sys.executable, str(ROOT / "check_urls.py"), str(_bi_p)],
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if _bi_r.returncode != 2 or "Traceback" in (_bi_r.stderr or ""):
+                _cu_item_bad.append(f"rc={_bi_r.returncode} err={(_bi_r.stderr or '')[-80:]}")
+    check("R32c check_urls：sources.items 非对象或 id/url/url2 类型畸形统一干净 exit 2 无 Traceback",
+          not _cu_item_bad, "; ".join(_cu_item_bad))
     _ALLOWED_ID = {"已核实事实", "来源说法", "推断", "观点", "存疑"}
     _bad_vocab = []
     for _ef in files:

@@ -19,7 +19,7 @@ CARRIER_RE = re.compile(r"^(financial\.blocks\[(\d+)\]|basic_info:(.+)|mechanism
 SOURCE_ID_RE = re.compile(r"^E\d+$")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ZERO_RESULT_HINTS = ("检索未见", "公开渠道", "零结果", "not indexed", "no public", "zero-result")
-BASIC_INFO_GAP_MARKERS = ("未公开披露", "环境限制不可达", "未公开", "未查到", "未披露")
+BASIC_INFO_GAP_MARKERS = ("未公开披露", "环境限制不可达", "未公开", "未查到")
 
 
 def load_json(path, label, errors):

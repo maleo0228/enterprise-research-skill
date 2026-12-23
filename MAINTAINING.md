@@ -36,11 +36,11 @@ Compares verbatim text, source sets per page, chart labels (not coordinates) and
 
 | Assumption | Where it shows up in `SKILL.md` |
 |---|---|
-| `gap_lib.py`: a `basic_info:<label>` carrier accepts "未公开披露", "环境限制不可达", "未公开", "未查到" and "未披露" in `value_html` | pitfall 5 (environment-limited wording; no `text:` workaround) |
+| `gap_lib.py`: a `basic_info:<label>` carrier accepts "未公开披露", "环境限制不可达", "未公开" or "未查到" in `value_html` (exact 4-marker set; bare "未披露" is not accepted) | pitfall 5 (environment-limited wording; no `text:` workaround) |
 | `render.py --gap-list` prints gap warnings and, under `--strict`, fails on them | "How to render" single entry point; Delivery item 3 |
 | `examples/` and `samples/` use the five-word identity vocabulary (已核实事实 / 来源说法 / 推断 / 观点 / 存疑) | Input contract |
 | Spec §8.1: `run-log.json` is required only for benchmark runs | Delivery item 6 |
-| `renderer/sync_excerpts.py` exists (exit 0 in sync, 1 missing or out of sync, 2 invalid input) | pitfall 7; Research rules; Delivery item 1 |
+| `renderer/sync_excerpts.py` exists (exit 0 in sync, 1 missing or out of sync — never writes when any source lacks a usable card, 2 invalid input) | pitfall 7; Research rules; Delivery item 1 |
 | `check_urls.py` supports `--recheck`, `--fact-cards`, `--user-agent`, `--json`; verdicts OK / OK-DEGRADED / WARN / FAIL / SUSPECT-DEAD / SUSPECT-REDIRECT (exit 0 clean/WARN, 1 SUSPECT/fact-cards failure, 2 invalid input, 3 network-only FAIL) | Delivery item 2 |
 
 ## 6. Regression cases for `sync_excerpts.py`
@@ -51,6 +51,7 @@ Compares verbatim text, source sets per page, chart labels (not coordinates) and
 - Non-object card, non-object source item, and a top-level scalar all exit 2 with no traceback.
 - Output contains no CR bytes on Windows (explicit `newline="\n"`).
 - `--check` exits 1 when `changed > 0` or any source lacks a usable card, and exits 0 only when fully in sync.
+- All-or-nothing atomic semantics: when any source lacks a usable card (`problems` non-empty), default mode also exits 1 without writing, leaving the original `report.json` byte-for-byte unchanged (same fail-without-writing principle as `render.py`).
 
 ## 7. Future backlog (not required by `SKILL.md`)
 

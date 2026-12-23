@@ -48,7 +48,9 @@ def find_examples():
             continue
         files = [f for f in sorted(c.glob("*.json")) if looks_like_report(f)]
         if files:
-            return files[:2]
+            # 返回全部实例（不截断前 2 个）：否则往 samples/ 增样张会导致
+            # len(baselines) != len(files)，等价比对回归被静默跳过。
+            return files
     return []
 
 def find_baselines(argv):

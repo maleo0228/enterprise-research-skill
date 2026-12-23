@@ -27,7 +27,7 @@ This skill replaces "please be careful" prompting with **mechanically enforced g
 | Uncited claims or dangling footnotes | **Bidirectional source closure**: every body `[E#]` citation is generated from `sources` arrays (hand-written `[E#]` rejected tree-wide), and `render.py` enforces HTML-level equality between cited markers and declared source rows. |
 | Mixing FY annual data with H1/Q3/TTM columns | `render.py` detects annual/interim period mixing across both columns and rows (§5.2.1) and blocks delivery under `--strict`. |
 | Silently omitting missing disclosures | Every unresolved research gap in `gap-list.json` must map to a concrete report carrier (`missing` block, annotated `basic_info` row, or unique on-report declaration), enforced pre-render via `--gap-list --strict`. |
-| Fragile HTML/JS output or broken mobile views | Single-file HTML generated from a frozen `skeleton.html` using Python 3.8+ standard library only; hardened by a 194-item regression suite and 8,000-case seeded fuzzing. |
+| Fragile HTML/JS output or broken mobile views | Single-file HTML generated from a frozen `skeleton.html` using Python 3.8+ standard library only; hardened by a 195-item regression suite and 8,000-case seeded fuzzing. |
 
 ---
 
@@ -39,6 +39,9 @@ Open either finished report directly in your browser — no server, no build ste
 |---|---|---|---|---|
 | **Ginlong (Solis) Technologies 锦浪科技** | Listed (A-share, solar & energy storage) | Full annual tables, SVG bar charts, latest reporting period | [Open HTML](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-10-19.html) | [`ginlong-solis_report-data_v0.1.json`](examples/ginlong-solis_report-data_v0.1.json) |
 | **Mingshi Investment 鸣石投资** | Unlisted (quant private fund) | Operating profile, milestone timeline, explicit `missing` blocks | [Open HTML](https://maleo0228.github.io/enterprise-research-skill/samples/mingshi-investment_2026-10-14.html) | [`mingshi-investment_report-data_v0.1.json`](examples/mingshi-investment_report-data_v0.1.json) |
+| **Koala Youran 成都考拉悠然** | Unlisted AI company (multimodal LLMs / world models) | Annual table + revenue bar chart, financing timeline, 2 explicit `missing` blocks | [Open HTML](https://maleo0228.github.io/enterprise-research-skill/samples/kaolauyr-youran_2026-12-22.html) | [`kaolauyr-youran_report-data_v0.1.json`](examples/kaolauyr-youran_report-data_v0.1.json) |
+
+> Provenance note: **Koala Youran** was researched end-to-end with **v2.4.0 on 2026-12-22**. Ginlong and Mingshi are historical research datasets from 2026-10 re-rendered with the latest renderer and migrated to the five-word identity vocabulary; all three ship in `examples/` and are covered by equivalence regression tests.
 
 ---
 
@@ -103,7 +106,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 
 ## What You Get in Every Report
 
-Each output is a single self-contained HTML file (~50–90 KB, zero external CDNs or fonts) organized into five modules:
+Each output is a single self-contained HTML file (~60–120 KB, zero external CDNs or fonts) organized into five modules:
 
 - **1.0 Company Overview** — closed 8-field core profile (extensible for due diligence), business structure, value-chain position, competitive advantages & moat, and typed financial blocks (`table`, `chart_bar`, `timeline`, `text`, `missing`).
 - **2.0 Events & Signals** — key business signals (evidence → why it matters → directional impact) and concise dynamic events.
@@ -143,7 +146,7 @@ Each output is a single self-contained HTML file (~50–90 KB, zero external CDN
 | `data-contract/` | `report-data.schema.json` — JSON Schema (draft 2020-12) for `report.json` |
 | `templates/` | Starter skeletons (`report-skeleton.json`, `fact-cards-skeleton.json`, `gap-list-skeleton.json`) and regression fixture |
 | `renderer/` | `render.py` (v0.13), `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, `fuzz_renderer.py`, and maintainer-only `make_skeleton.py` |
-| `examples/` | Two contract-conformant example datasets (Ginlong / Mingshi) using the §7.1 five-word identity vocabulary |
+| `examples/` | Three contract-conformant example datasets (Ginlong / Mingshi / Koala Youran) using the §7.1 five-word identity vocabulary |
 | `samples/` | Finished single-file offline HTML reports generated from `examples/` |
 | `benchmarks/` | Release mechanical baselines and runner script |
 
@@ -164,7 +167,7 @@ For earlier versions (`v1.x`–`v2.3.12`), see [GitHub Releases](https://github.
 
 - **Scope**: This skill covers **both stages** — the research stage (producing verifiable, contract-conformant datasets per [`research-discipline-spec.md`](research-discipline-spec.md)) and the report generation stage (validating and rendering `report.json` into a single-file offline HTML report).
 - **Public boundary**: This open-source repository ships the research discipline specification (v0.10), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
-- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (194-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
+- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (195-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
 - **Roadmap**: Add a full non-IT manufacturing or consumer-sector listed-company example (planned for a future `v2.5.x` release).
 
 ## License

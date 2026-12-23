@@ -27,7 +27,7 @@
 | 结论无出处或来源表有孤儿行 | **产物层双向引用闭环**：严禁在正文手写 `[E#]`，所有上标由 `sources` 数组统一生成；`render.py` 强制校验引用挂载槽位合法性，并在落盘前断言 HTML 正文 `<sup data-e>` 集合与来源表行集合完全相等。 |
 | 年度数据与中期/累计期间混排 | `render.py` 同时扫描表格列头、首列及柱图类目（规范 §5.2.1），混排在 `--strict` 下直接阻断。 |
 | 缺失数据静默省略或把断网写成“未披露” | `gap-list.json` 中每条未闭合缺口须精准映射到报告承载位（财务 `missing` 块、`basic_info` 标注行或正文唯一声明），渲染时通过 `--gap-list --strict` 统一把关；环境受限强制标注「环境限制不可达」。 |
-| 成品网页排版错乱、手机不可读或依赖外网 | 基于冻结骨架 `skeleton.html` 与纯 Python 3.8+ 标准库生成离线单文件 HTML，经 194 项回归测试与 8,000 例种子化模糊测试零缺陷验证。 |
+| 成品网页排版错乱、手机不可读或依赖外网 | 基于冻结骨架 `skeleton.html` 与纯 Python 3.8+ 标准库生成离线单文件 HTML，经 195 项回归测试与 8,000 例种子化模糊测试零缺陷验证。 |
 
 ---
 
@@ -39,6 +39,9 @@
 |---|---|---|---|---|
 | **锦浪科技（Ginlong/Solis）** | A 股上市（光伏逆变器与储能） | 完整年度表、SVG 柱状图、单列最新报告期表 | [打开 HTML 样张](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-10-19.html) | [`ginlong-solis_report-data_v0.1.json`](examples/ginlong-solis_report-data_v0.1.json) |
 | **鸣石投资（Mingshi）** | 非上市私募量化管理人 | 经营画像、里程碑时间线、显式 `missing` 缺项框 | [打开 HTML 样张](https://maleo0228.github.io/enterprise-research-skill/samples/mingshi-investment_2026-10-14.html) | [`mingshi-investment_report-data_v0.1.json`](examples/mingshi-investment_report-data_v0.1.json) |
+| **成都考拉悠然（Koala Youran）** | 非上市 AI 企业（多模态大模型／世界模型） | 年度表＋营收柱状图、融资时间线、2 个显式 `missing` 块 | [打开 HTML 样张](https://maleo0228.github.io/enterprise-research-skill/samples/kaolauyr-youran_2026-12-22.html) | [`kaolauyr-youran_report-data_v0.1.json`](examples/kaolauyr-youran_report-data_v0.1.json) |
+
+> 数据时点说明：**考拉悠然**为 **v2.4.0 于 2026-12-22 全流程新做研究**；锦浪科技与鸣石投资为 2026-10 历史研究数据集，经最新渲染器重新渲染并迁移至五词身份词表。三份数据集均在 `examples/` 中并纳入等价比对回归测试。
 
 ---
 
@@ -103,7 +106,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 
 ## 报告包含什么？
 
-产出的单文件 HTML 约 50–90 KB，不引用任何外部 CDN 或字体，固定包含五个模块：
+产出的单文件 HTML 约 60–120 KB，不引用任何外部 CDN 或字体，固定包含五个模块：
 
 - **1.0 企业概览**——前 8 项封闭核心基础信息（支持向后追加尽调扩展项）、业务轮廓、产业链位置、核心竞争力与护城河，以及分型财务块（`table` / `chart_bar` / `timeline` / `text` / `missing`）；
 - **2.0 经营事件与信号**——展开式重点信号（事实依据 → 为什么重要 → 对关注方向的影响）与简讯式动态事件；
@@ -143,7 +146,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 | `data-contract/` | `report-data.schema.json` —— `report.json` 数据契约（JSON Schema draft 2020-12） |
 | `templates/` | 起手占位骨架（`report-skeleton.json`、`fact-cards-skeleton.json`、`gap-list-skeleton.json`）与回归夹具 |
 | `renderer/` | `render.py`（v0.13）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py`、`fuzz_renderer.py` 及维护者专用 `make_skeleton.py` |
-| `examples/` | 两份通过契约校验并对齐 §7.1 五词表的示例数据（锦浪科技／鸣石投资） |
+| `examples/` | 三份通过契约校验并对齐 §7.1 五词表的示例数据（锦浪科技／鸣石投资／考拉悠然） |
 | `samples/` | 由 `examples/` 生成的成品单文件离线 HTML 样张 |
 | `benchmarks/` | 版本机械段跑批基线与执行脚本 |
 
@@ -164,7 +167,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 
 - **适用范围**：本 Skill 覆盖**两个阶段**——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md) 产出可核验的数据集）与报告生成段（校验 `report.json` 并渲染为单文件离线 HTML 报告）。
 - **公开边界说明**：本公开仓库发布研究纪律规范（v0.10）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
-- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（194 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
+- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（195 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
 - **路线图**：补充一家非 IT 制造业或消费类上市公司的完整真实研究示例（拟随后续 `v2.5.x` 版本发布）。
 
 ## 协议

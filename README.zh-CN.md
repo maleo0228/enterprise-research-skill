@@ -1,136 +1,172 @@
 # Enterprise Research Skill｜企业深度研究 Skill
 
-**基于公开证据的企业研究 → 单文件离线 HTML 报告。**
-**当前版本：v2.4.0** ·[更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [English README](README.md)
+**基于公开证据的企业研究 → 经机械校验的单文件离线交互式 HTML 报告。**
 
-对指定企业做公开信息研究（按冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)），把结论整理成一个 JSON 文件，本 skill 将其变成一份**经校验、可导航、全链路可溯源的报告**——单个 HTML 文件，任何浏览器直接打开、离线可用、可原样转发。本 skill 覆盖两个阶段：研究与渲染。v2.0 是对 [v1.x（已归档）](https://github.com/maleo0228/enterprise-research-skill/releases) 的完全重写。
+**当前版本：v2.4.0** · [English README](README.md) · [版本与更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT 协议](LICENSE)
 
-> **v2.4.0 新特性**——Agent 入口工程化重构、P3 引用闭环封口与门禁合一。在新增 `<SKILL_DIR>`/`<WORK_DIR>` 路径隔离、Track B 受控通道、URL 决策表与隐私护栏的前提下，`SKILL.md` 磁盘体积仍净降约 7%（18.4 KB → 17.1 KB，18,436 → 17,147 字节），并加入中英口语触发词与负向排他边界、规范分阶段加载表与递归抓取预算；维护者流程独立至 [`MAINTAINING.md`](MAINTAINING.md)。新增 `renderer/sync_excerpts.py` 机械同步事实卡片原文摘录，告别 LLM 手抄返工。渲染器 v0.13 封堵未渲染引用槽位绕过（清理死字段 `text_sources`、拒绝 `missing` 块挂 `caption_sources` 与任意越位 `sources`，增加 HTML 产物层 `data-e` 双向集合相等硬断言），并打通 `--gap-list` 缺口警告打印与 `--strict` 阻断。`gap_lib.py` 在 `basic_info:<label>` 放行「环境限制不可达」（解除规范 §1.8.8 与 §7.3 的措辞死锁）；`check_urls.py` 拆分退出码 `3`（纯网络 FAIL）与 `1`（编造嫌疑或底稿失配）；双出厂示例与成品样张同步升级至 §7.1 五词表；`test_renderer.py` 修复 Python 3.8–3.11 语法兼容并新增 Python 3.8 AST 静态语法门禁。规范 v0.10。
->
-> **v2.3.12 新特性**——发布与出处门禁加固。新增 `skill.yml` 与双 README 当前版本一致性回归；事实卡片 `raw_path` 必须真实解析到 `raw/` 内（拒绝绝对路径、目录穿越、自引用与符号链接逃逸）；报告 excerpt 归一后必须与对应卡片一致。新增 `templates/fact-cards-skeleton.json`。184 项回归套件、种子化模糊零缺陷。
->
-> **v2.3.11 新特性**——证据出处变为机械可验。研究纪律要求每跑留下 `fact-cards.json` 与 `raw/` 归档；每个来源 URL 必须出现在事实卡片中，每个来源须带 ≥30 字且不与 caliber 重复的原文 excerpt，并能逐字匹配卡片 raw 归档。交付前运行 `check_urls.py report.json --fact-cards fact-cards.json`。404/410 判 SUSPECT-DEAD 并计失败（真实误伤可凭结构化 recheck_evidence 三要素降 WARN，不逼迫换成更弱来源）；文章链接跳站点首页判 SUSPECT-REDIRECT 并计失败。删除 access_path 的装饰性 enum——它只记录实际路径，不承担放行功能。规范 v0.9。178 项回归套件、种子化模糊零缺陷。
->
-> **v2.3.10 新特性**——URL 复核降级链与证据结构化打底。`renderer/check_urls.py --recheck` 对非 200 来源按显式降级链自动复核（浏览器 UA → 证书问题走忽略证书 → github.com 改试 api.github.com），通过者判 OK-DEGRADED 并记录 access_path 供回写来源行——在一份真实 54 来源交付物上实测：6 条交付期 FAIL 中 5 条环境误报全部机械复核通过。来源新增三个可选字段：`tier`（第一层/第二层）、`access_path`、`origin_group`；validate 对「tier=second＋已核实事实」组合给出警告（合法例外在 caliber 注明）。缺口 `text:<子串>` 承载收紧——子串 <15 字或全文多次出现即警告（对 12-07 考拉悠然产物实测零误报）。SKILL.md 坑位 5–6（gap carrier 语法；来源只收被引用项、预检在写作段跑）。规范 v0.8。170 项回归套件、种子化模糊零缺陷。
->
-> **v2.3.9 新特性**——规范 v0.7 消除阅读顺序歧义：平台覆盖纪律（§1.2/§1.3——清单逐项直查、命中与未命中均留痕）是动作下限而非来源数量配额；来源清单只收命中项（§1.3 第 3 条现明示各类痕迹去向）；证据强度仍按 §3.6 以独立信源构成表述——转载媒体数不计入。未引入任何来源数量下限，未新增交付物类型。渲染器无改动（v0.12）；170 项回归套件、种子化模糊零缺陷。
->
-> **v2.3.8 新特性**——契约坑位与写作前预检：SKILL.md 文档化四类高频返工坑位（basic_info 前八项顺序、年度与中期数据不混排、禁手写 [E#] 引用标记、URL 可达性失败标准处置），配套秒级预检 `python renderer/render.py <report.json> --check-only`（复用交付期同一校验器）。显式缺口门禁：交付渲染须带 `--gap-list gap-list.json`（取代目录自动探测）；非交付重渲打印自解释提示 `GAP-GATE-SKIPPED`。`templates/` 新增全占位骨架模板与 gap-list 骨架。规范 v0.6 新增 §8.1 run-log 全程计时（四段操作定义＋墙钟/动作数双单位）；`benchmarks/` 目录承载版本发布基准。零结果缺口可附结构化 `zero_result_evidence` 举证。158 项回归套件、种子化模糊零缺陷。
->
-> **v2.3.7 新特性**——规范 v0.4：研究纪律规范新增 §10 采集维度表（把契约全部必填节点映射到来源分档与证据等级，由新回归 R24 机械防漂移）与 §11 中立默认决策树（零用户参数也可端到端执行至第一版，反问 ≤2 且均阻塞，不写死任何部署方专属场景默认）；§7.3 缺口清单新增机器可读 `gap-list.json` 格式与承载位置语法；新增 `renderer/gap_fidelity_check.py`，把缺口↔承载对应变成渲染前机械门禁（R23）。137 项回归套件、种子化模糊零缺陷。
->
-> **v2.3.6 新特性**——两阶段定位明确化：SKILL.md、`skill.yml` 与本 README 现在 upfront 声明 skill 覆盖**研究段**（由 research-discipline-spec.md 管辖，开工前必读）与**渲染段**两个阶段，删除了与正文研究清单自相矛盾的表述——此前部分 agent 读到这些声明会误判"skill 只做渲染"。`skill.yml` 触发词扩充（"企业研究 / analyze company"等）；新增回归 R22 锁定该框架防回退。131 项回归套件、种子化模糊零缺陷。
->
-> **v2.3.5 新特性**——手机阅读与校验加固：手机端侧栏精简为一行可换行的标签（375px 下侧栏高 876→292px，首屏即可见正文）；点引用 [En] 自动记录阅读位置，浏览器返回键或点来源表编号格即回原处；加宽画布柱图（8 类目×4 序列）桌面端字号保底 11px（原为 3–6px）；正文搜索命中图内文字不再吞字；拼错的字段名（如 `caption_source`）给出"是否应为"提示，不再静默丢引用；s4 零结果方向整条无来源改为 §1.5 三要素提示，`--strict` 不再误拦；年度/中期混排告警扩展到"期间排在行上"的形态；`check_urls` 新增 `--user-agent`（SEC EDGAR 403 问题解决）；锦浪示例完全对齐 §5.2.1。129 项回归套件、种子化模糊零缺陷。
->
-> **v2.3.4 新特性**——财报中期数据展示规则：年度表/图只放完整会计年度（不再把 H1、前三季度列与经审计年度数据并排——一季报、半年报、三季报统一进单列的「最新报告期」表，规范 §5.2.1）；渲染器对年度列与中期列混排给出警告，`--strict` 时阻断。另有：「导出全文 MD」按钮移入边栏标题区，手机与桌面都不再压住正文。121 项回归套件、种子化模糊零缺陷。
->
-> **v2.3.3 新特性**——图表正确性与可读性全面修复：柱状图不再静默丢弃超过 4 个类目的数据；数值标签、图例、坐标轴不再互相重叠（按经浏览器标定的保守字宽估计计算布局）；手机与窄窗口下表格在卡片内横向滚动、图上文字不小于可读的 11px。另有：手写引用编号被拒绝、4.0 方向逐条"未挂来源"警告、链接检查重写（默认校验 TLS、失败给原因、重定向标 WARN、GBK 安全、`--json`）、规范补充中国非上市企业来源平台、两个示例 4.0 全部挂来源、MD 导出附图表数据表。119 项回归套件、种子化模糊零缺陷。≥1000px 桌面下，不含柱状图的报告与 v2.3.1 逐像素一致；柱状图按新布局重排（画布高 250→255、标签居中、整数序列不补 .00），含图报告在图表区域不同、页面高 5px。
->
-> **v2.3.1 新特性**——研究段纪律规范（[见下文](#研究纪律渲染之前的那一段-v231-新增)），以及渲染器加固：跨平台逐字节确定性输出（统一 UTF-8/LF）、测试套件 GBK 控制台环境可用、封堵一处校验缺口。**合规数据产出零变化。**
+![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B%20%E4%BB%85%E6%A0%87%E5%87%86%E5%BA%93-3776ab?logo=python&logoColor=white)
+![零第三方依赖](https://img.shields.io/badge/%E4%BE%9D%E8%B5%96-%E9%9B%B6%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93-2ea44f)
+![离线 HTML](https://img.shields.io/badge/%E4%BA%A4%E4%BB%98%E7%89%A9-%E5%8D%95%E6%96%87%E4%BB%B6%E7%A6%BB%E7%BA%BF%20HTML-1a56a0)
+![规范 v0.10](https://img.shields.io/badge/%E7%A0%94%E7%A9%B6%E8%A7%84%E8%8C%83-v0.10%20%E5%B7%B2%E5%86%BB%E7%BB%93-6b7280)
 
-## 一分钟看懂
+本仓库是一套面向 AI Agent 的标准 Skill 包与零依赖确定性校验管线，完整覆盖企业公开研究的**两个阶段**：
+1. **研究段**——遵循冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)（v0.10），将公开检索、事实核验与缺口记录固化为可审计的结构化产物（`raw/`、`fact-cards.json`、`gap-list.json`、`report.json`）；
+2. **渲染段**——先执行严格的契约与闭环门禁（不通过直接中止，绝不出半成品），再编译为**单个可离线打开、可导航搜索、全链路可溯源的交互式 HTML 报告**，可直接邮件/IM 原样转发。
 
-直接打开成品样张——无需服务器、无需安装：
+---
 
-- **锦浪科技（Ginlong/Solis）**——[ginlong-solis_2026-10-19.html](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-10-19.html)
-- **鸣石投资（Mingshi）**——[mingshi-investment_2026-10-14.html](https://maleo0228.github.io/enterprise-research-skill/samples/mingshi-investment_2026-10-14.html)
+## 为什么需要这个 Skill？
 
-然后渲染你自己的数据：
+直接让大模型“帮我调研一家公司”几乎必然踩中四类暗坑：**编造链接或 SPA 软 404**、**把经审计年报与未审计季报/半年报混在一张表里**、**把同一篇通稿的五次转载当成“多源印证”**、以及**查不到的关键数据静默消失**。
 
-```bash
-python renderer/render.py report.json renderer/skeleton.html report.html
-```
+本 Skill 不靠“请尽量准确”这类软提示词，而是用**可机械执行的硬门禁**把防线焊死：
 
-这就是全部流程：一条命令，**仅需 Python 3.8+ 标准库**——零第三方依赖、零网络、零构建。
-
-## 你会得到什么
-
-一个自包含 HTML 报告，五个模块：
-
-- **1.0 企业概览**——基础信息、股权与融资、完整财务数据与图表；
-- **2.0 经营事件与信号**——有来源的经营事件与分级信号；
-- **3.0 业务及技术解析**——按机制逐条拆解，"已确认／未确认"显式分离；
-- **4.0 IT 关注方向及跟进**——按证据强度分级的 IT 方向与跟进建议；
-- **5.0 来源索引与证据链**——每个关键结论可回溯到编号来源（含原始链接）。
-
-另含：侧边导航、全文搜索、SVG 图表（支持负值）、可点击跳转来源表的 `[E#]` 锚点、按模块与全文导出 Markdown。
-
-## 研究纪律——渲染之前的那一段（v2.3.1 新增）
-
-报告的可信度取决于背后的研究。[`research-discipline-spec.md`](research-discipline-spec.md)——冻结版 v0.10、工具中立——定义了"规范的研究产物"长什么样，让研究记录**可核验、不再是自由散文**：
-
-- **研究段三格式**：来源清单／事实卡片／缺口清单——每个数字挂编号来源，每个缺口声明原因与影响；
-- **检索动作纪律**：先锁定准确法人人名并建立名称映射链（给定名→品牌→域名→平台命名空间）；按标的类型平台直查；官网一跳扩散；从平台页线索递归；公司自述主张先找反方复核；不作无据否定——零结果须留举证三要素（渠道／动作／日期）；公司口径与第三方实测并排呈现、口径标注；
-- **交付前自检清单**（规范 §8）。
-
-`SKILL.md` 载有同一套纪律的 11 点浓缩清单。本 skill 覆盖研究段本身：规范是内置研究段遵循的纪律，渲染器负责校验并渲染其产物。
-
-## 工作原理
-
-```
-你的研究  →  report.json（按数据契约填写）  →  render.py  →  成品 HTML
-```
-
-**1. 准备数据集。** 把研究结论结构化为一个符合 [`data-contract/report-data.schema.json`](data-contract/report-data.schema.json) 的 `report.json`。[`examples/`](examples/) 内有两个通过校验的实例（鸣石／锦浪）展示完整形态。契约三条硬规则：
-
-- **来源闭环**——每条结论以 `[E#]` 引用，每个 `[E#]` 在来源表声明，每个声明的来源都被实际引用；
-- **引用标记由渲染器生成，禁止手写**——数据只提供 `sources` 数组，手写引用标记会被拒绝；
-- **财务块命名制**——财务内容按类型分块（`table`／`chart_bar`／`timeline`／`text`／`missing`），每块带 `表N｜` 或 `图N｜` 命名行；缺项用 `missing` 显式声明，不静默丢弃。
-
-数据不合契约时，改数据迁就契约——不要改渲染器迁就数据。
-
-**2. 渲染。** `render.py` **先校验后渲染**——结构完整性、来源闭环、导航锚点唯一、命名齐全、图表数据合法性——任何问题都以逐条列出的"校验失败"清单中止，**不出半成品**；通过后填充冻结的 `skeleton.html`，产出完全自包含的页面。
-
-**3. 交付前核验。**
-
-```bash
-python renderer/check_urls.py report.json --fact-cards fact-cards.json   # URL 出处＋raw/excerpt 匹配＋可达性；WARN 需人工复核，SUSPECT-DEAD/SUSPECT-REDIRECT 计失败
-```
-
-然后在浏览器中打开一次（导航、搜索、MD 导出、图表），确认无**渲染器残留**的 `{{...}}` 令牌——数据值里的字面模板令牌按设计原样保留（渲染器 v0.10+ 单趟替换），不属于缺陷。
-
-## 目录结构
-
-| 路径 | 内容 |
+| 常见大模型研究翻车点 | 本 Skill 的机械拦截机制 |
 |---|---|
-| `SKILL.md` | Skill 入口文件（两阶段：研究纪律＋校验渲染）、`<SKILL_DIR>`/`<WORK_DIR>` 隔离、分阶段加载与交付门禁 |
-| `MAINTAINING.md` | 维护者专用发版门禁、等价比对、骨架冻结与回归锁约定 |
-| `research-discipline-spec.md` | 冻结版（v0.10）研究段纪律、输出格式、采集维度表（§10）与中立默认（§11） |
-| `data-contract/` | `report-data.schema.json` 数据契约 |
-| `examples/` | 两个通过校验的数据实例（鸣石／锦浪） |
-| `renderer/` | `render.py`、`sync_excerpts.py`、冻结骨架 `skeleton.html`、`compare.py`、`check_urls.py`、`gap_fidelity_check.py`、测试与模糊闸门；`make_skeleton.py`（仅维护者——公开环境缺内部基线样张会拒绝运行） |
-| `samples/` | 成品单文件 HTML 样张（离线可开、可自由分享） |
+| 凭记忆推导 URL、死链或 SPA 伪 200 | 每个来源 URL 必须出自 `fact-cards.json` 并指向 `raw/` 内非空原文归档；每条来源的 ≥30 字原文 `excerpt` 由 `sync_excerpts.py` 机械同步并与 `raw/` 逐字匹配；`check_urls.py` 将 404/410 判 `SUSPECT-DEAD`、文章跳站点首页判 `SUSPECT-REDIRECT` 并阻断交付。 |
+| 结论无出处或来源表有孤儿行 | **产物层双向引用闭环**：严禁在正文手写 `[E#]`，所有上标由 `sources` 数组统一生成；`render.py` 强制校验引用挂载槽位合法性，并在落盘前断言 HTML 正文 `<sup data-e>` 集合与来源表行集合完全相等。 |
+| 年度数据与中期/累计期间混排 | `render.py` 同时扫描表格列头、首列及柱图类目（规范 §5.2.1），混排在 `--strict` 下直接阻断。 |
+| 缺失数据静默省略或把断网写成“未披露” | `gap-list.json` 中每条未闭合缺口须精准映射到报告承载位（财务 `missing` 块、`basic_info` 标注行或正文唯一声明），渲染时通过 `--gap-list --strict` 统一把关；环境受限强制标注「环境限制不可达」。 |
+| 成品网页排版错乱、手机不可读或依赖外网 | 基于冻结骨架 `skeleton.html` 与纯 Python 3.8+ 标准库生成离线单文件 HTML，经 194 项回归测试与 8,000 例种子化模糊测试零缺陷验证。 |
 
-## 安装
+---
 
-本仓库是标准 agent skill 包（入口：`SKILL.md`）。克隆或复制到您所用 agent 的技能目录即可：
+## 一分钟看成品样张
+
+无需安装、无需服务器，点击即在浏览器中体验完整离线报告：
+
+| 标的企业 | 主体形态 | 财务展示形态 | 线上样张 | 对应数据集 |
+|---|---|---|---|---|
+| **锦浪科技（Ginlong/Solis）** | A 股上市（光伏逆变器与储能） | 完整年度表、SVG 柱状图、单列最新报告期表 | [打开 HTML 样张](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-10-19.html) | [`ginlong-solis_report-data_v0.1.json`](examples/ginlong-solis_report-data_v0.1.json) |
+| **鸣石投资（Mingshi）** | 非上市私募量化管理人 | 经营画像、里程碑时间线、显式 `missing` 缺项框 | [打开 HTML 样张](https://maleo0228.github.io/enterprise-research-skill/samples/mingshi-investment_2026-10-14.html) | [`mingshi-investment_report-data_v0.1.json`](examples/mingshi-investment_report-data_v0.1.json) |
+
+---
+
+## 快速上手
+
+### 方式一：安装为 AI Agent Skill（推荐）
+
+本仓库为标准 Agent Skill 包（入口文件：`SKILL.md`），克隆到对应平台的技能目录即可：
 
 ```bash
 git clone https://github.com/maleo0228/enterprise-research-skill.git
 ```
 
-- **Codex**：复制到 `~/.agents/skills/enterprise-research-skill/`（或 `~/.codex/skills/`）
-- **Claude Code**：复制到 `~/.claude/skills/enterprise-research-skill/`
-- **WorkBuddy**：复制到 `~/.workbuddy/skills/enterprise-research-skill/`（用户级）或 `{workspace}/.workbuddy/skills/enterprise-research-skill/`（项目级）
-- **Kimi 及其他 agent**：将技能搜索路径指向本目录；平台不支持自动发现时，直接阅读 `SKILL.md` 并手动执行渲染命令——渲染器是零依赖 CLI（仅需 Python 3.8+ 标准库），独立可用。
+| Agent 平台 | 技能安装目录 |
+|---|---|
+| **Claude Code** | `~/.claude/skills/enterprise-research-skill/` |
+| **Codex** | `~/.agents/skills/enterprise-research-skill/`（或 `~/.codex/skills/`） |
+| **WorkBuddy** | `~/.workbuddy/skills/enterprise-research-skill/`（用户级）或 `{workspace}/.workbuddy/skills/enterprise-research-skill/`（项目级） |
+| **Kimi 及其他 Agent** | 将技能搜索路径指向本目录，或直接让 Agent 阅读 `SKILL.md` 执行 |
 
-安装后重启或刷新 agent 使其重新发现技能。
+安装后重启或刷新 Agent，直接用自然语言触发即可：
 
-**范围**：本 skill 覆盖两个阶段——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md)，产出符合数据契约的数据集）与报告生成段（合规 JSON → 校验过的 HTML 报告）。
+- 「帮我深度调研一下锦浪科技，输出可溯源的离线 HTML 报告。」
+- 「摸一下某公司的底，准备一份企业画像与尽调材料。」
+- 「把这份现成的 `report.json` 渲染成可搜索的离线网页报告。」*（自动进入自带 JSON 受控渲染分支，保护原件且绝不伪造底稿）*
 
-## 维护者专用
+### 方式二：独立运行 CLI 校验与渲染管线
 
-详见 [`MAINTAINING.md`](MAINTAINING.md)：仅改版渲染器/骨架/脚本时运行 `python renderer/test_renderer.py` 攻击面与回归套件，并必须跑 `python renderer/fuzz_renderer.py` 种子化模糊（4 种子×2000 用例零缺陷）——全部通过才可发版；`python renderer/compare.py <渲染产物.html> <基线样张.html>` 与冻结基线做等价比对。
+全链路仅需 **Python 3.8+ 标准库**——零 `pip install`、零前端构建步骤、除 `check_urls.py` 外全程离线。
 
-## 路线图
+```text
+公开研究  ──▶  raw/ + fact-cards.json + gap-list.json + report.json
+                    │
+                    ├─ 1. sync_excerpts.py          （从事实卡片机械同步原文摘录，全有或全无）
+                    ├─ 2. render.py --check-only    （秒级写作预检，提前暴露契约与闭环问题）
+                    ├─ 3. check_urls.py --fact-cards --recheck  （URL 出处＋raw 匹配＋在线复核）
+                    └─ 4. render.py --gap-list --strict         （缺口门禁＋生成离线 HTML）
+```
 
-- **非 IT 行业示例**——v2.3.1 发布后 3 个月内，补充一个制造业或消费类上市公司的完整示例（真实研究后按契约实例化），随后续版本（拟 v2.4.0）发布；进展见更新日志。
+```bash
+# 1. 从 fact-cards.json 机械同步原文摘录至 report.json（任一缺卡则不落盘）
+python renderer/sync_excerpts.py fact-cards.json report.json
+
+# 2. 写作期秒级预检（只校验、不渲染）
+python renderer/render.py report.json --check-only
+
+# 3. 交付前出处校验与可达性复核
+python renderer/check_urls.py report.json --fact-cards fact-cards.json --recheck
+
+# 4. 单入口校验、执行缺口门禁并生成离线单文件 HTML
+python renderer/render.py report.json renderer/skeleton.html report.html \
+  --gap-list gap-list.json --strict
+```
+
+想直接拿仓库自带的示例数据集（无 `gap-list.json` 的历史示例）试跑一次渲染：
+
+```bash
+python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/skeleton.html out.html --no-gap-list
+```
+
+---
+
+## 报告包含什么？
+
+产出的单文件 HTML 约 50–90 KB，不引用任何外部 CDN 或字体，固定包含五个模块：
+
+- **1.0 企业概览**——前 8 项封闭核心基础信息（支持向后追加尽调扩展项）、业务轮廓、产业链位置、核心竞争力与护城河，以及分型财务块（`table` / `chart_bar` / `timeline` / `text` / `missing`）；
+- **2.0 经营事件与信号**——展开式重点信号（事实依据 → 为什么重要 → 对关注方向的影响）与简讯式动态事件；
+- **3.0 业务及技术解析**——按机制逐条拆解，“已确认”与“未确认”显式分离；
+- **4.0 IT 关注方向及跟进**——按证据与时点分级的关注方向（`s1`–`s4`），含依据、要点与改变条件；
+- **5.0 来源索引与证据链**——逐条编号来源表（`E1`…`En`），记录主体、时间、口径、层级、完整链接、获取日期、身份及同源归组说明。
+
+**内置离线交互体验**：
+- 响应式左侧树状导航（手机端自动折叠为单行标签，首屏直见正文）；
+- 全文搜索，原生支持正文、表格与 SVG 图内文字（`<tspan>` 高亮不吞字）；
+- 点击正文 `[E#]` 平滑跳转至来源表对应行并高亮，按浏览器返回键或点击来源编号格即回到原阅读位置；
+- 零依赖内联 SVG 柱状图（支持负值、基于中文字宽标定防重叠、字号保底 11px）与横向时间线；
+- 分模块与全文 **Markdown 导出**（图表自动附 Markdown 数据表，输出带 UTF-8 BOM）。
+
+---
+
+## 研究纪律与验证体系
+
+[`research-discipline-spec.md`](research-discipline-spec.md)（冻结版 v0.10，工具中立）将研究段的可核验纪律固化为可执行规范：
+
+- **检索动作纪律（§1）**：法人主体唯一锁定与名称映射链（给定名 → 品牌 → 域名 → 平台命名空间）；按标的类型直查对应平台；官网一跳扩散；有界线索递归；反方证据核查义务；零结果举证三要素（渠道／动作／日期）；网络降级与「环境限制不可达」终局规则（严禁标成「未披露」）。
+- **来源与口径分离（§2–§6）**：严格区分来源层级（第一层／第二层）与内容身份（`已核实事实 / 来源说法 / 推断 / 观点 / 存疑`）；年度经审计主表与最新报告期分表呈现（§5.2.1）；同源转载归组计数，杜绝媒体转发虚增信源强度。
+- **结构化产物与中立默认（§7、§10–§11）**：机器可读的 `fact-cards.json`（配 `raw/` 归档）与 `gap-list.json`、采集维度到契约节点的机械覆盖映射（§10），以及零用户参数下端到端执行的中立默认决策树（§11）。
+
+`SKILL.md` 采用按阶段加载规范的方式降低上下文冗余，并通过 `<SKILL_DIR>`（只读）与 `<WORK_DIR>` 路径隔离避免污染已安装的技能目录。
+
+---
+
+## 目录结构
+
+| 路径 | 内容说明 |
+|---|---|
+| `SKILL.md` | Skill 入口文件（两阶段工作流、路径隔离、分阶段规范加载、交付门禁与自带 JSON 受控通道） |
+| `research-discipline-spec.md` | 冻结版 v0.10 研究段纪律、三格式产物、§10 采集维度表与 §11 中立默认 |
+| `skill.yml` | Skill 清单、版本号与中英文触发词配置 |
+| `MAINTAINING.md` | 维护者专用发版门禁、等价比对、骨架冻结规则与回归锁说明 |
+| `data-contract/` | `report-data.schema.json` —— `report.json` 数据契约（JSON Schema draft 2020-12） |
+| `templates/` | 起手占位骨架（`report-skeleton.json`、`fact-cards-skeleton.json`、`gap-list-skeleton.json`）与回归夹具 |
+| `renderer/` | `render.py`（v0.13）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py`、`fuzz_renderer.py` 及维护者专用 `make_skeleton.py` |
+| `examples/` | 两份通过契约校验并对齐 §7.1 五词表的示例数据（锦浪科技／鸣石投资） |
+| `samples/` | 由 `examples/` 生成的成品单文件离线 HTML 样张 |
+| `benchmarks/` | 版本机械段跑批基线与执行脚本 |
+
+---
+
+## v2.4.0 核心更新
+
+- **Agent 入口工程化与安全护栏（`SKILL.md`、`MAINTAINING.md`、`skill.yml`）**：新增 `<SKILL_DIR>`/`<WORK_DIR>` 隔离、中英口语触发词与负向排他边界、规范分阶段加载表、递归抓取预算、用户自带 JSON 的副本受控渲染通道与个人信息隐私边界；在功能大幅增强的同时 `SKILL.md` 磁盘体积仍净降约 7%（`18,436 → 17,147` 字节），维护者流程独立至 `MAINTAINING.md`。
+- **机械同步原文摘录（`renderer/sync_excerpts.py`）**：按全有或全无原子语义从 `fact-cards.json` 同步 `excerpt` 至 `report.json`（任一来源缺可用卡时 `exit 1` 且不修改原文件）。
+- **渲染器与门禁加固（`render.py` v0.13、`gap_lib.py`、`check_urls.py`）**：封堵未渲染引用槽位绕过并增加 HTML 正文双向 `data-e` 闭环硬断言；打通 `--gap-list` 缺口警告打印与 `--strict` 阻断；`basic_info` 缺口标记统一收口为精确 4 词（`未公开披露 / 环境限制不可达 / 未公开 / 未查到`）；`check_urls.py` 拆分纯网络失败退出码 `3` 与编造/底稿失配退出码 `1`、输入结构异常退出码 `2`。
+- **规范 v0.10、示例对齐与兼容恢复**：双示例与样张全面升级至 §7.1 五词表；`run-log.json`（§8.1）收窄为仅跑批基准必填；`.gitattributes` 显式锁定 `eol=lf`；修复 `test_renderer.py` 在 Python 3.8–3.11 下的语法兼容并新增 Python 3.8 AST 静态语法门禁。
+
+更早版本（`v1.x`–`v2.3.12`）演进记录请见 [GitHub Releases](https://github.com/maleo0228/enterprise-research-skill/releases)。
+
+---
+
+## 范围边界、维护与路线图
+
+- **适用范围**：本 Skill 覆盖**两个阶段**——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md) 产出可核验的数据集）与报告生成段（校验 `report.json` 并渲染为单文件离线 HTML 报告）。
+- **公开边界说明**：本公开仓库发布研究纪律规范（v0.10）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
+- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（194 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
+- **路线图**：补充一家非 IT 制造业或消费类上市公司的完整真实研究示例（拟随后续 `v2.5.x` 版本发布）。
 
 ## 协议
 
 [MIT](LICENSE)
-
----
-
-**说明**：本公开仓库发布报告渲染器、数据契约、研究纪律规范（v0.10）与成品样张；方法论文背后的分析框架——模块划分论证、机制分析视角、方向状态机判据、收录阈值与内部案例库——不在公开范围内。

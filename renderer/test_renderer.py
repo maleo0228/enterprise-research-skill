@@ -1625,6 +1625,23 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
             _py_bad.append(f"{_pyf.name}:{_se.lineno}:{_se.msg}")
     check("R33 全仓 Python 脚本通过 Python 3.8 AST 语法兼容门禁", not _py_bad, "; ".join(_py_bad))
 
+    # R34：business.chain.label 非字符串置换干净拒绝（fuzz seed 1 case 295 回归锁）
+    _ch_bad = []
+    for _f in files:
+        _doc0 = json.loads(_f.read_text(encoding="utf-8"))
+        if not _doc0["overview"]["business"]["chain"]:
+            continue
+        for _bad_val in (True, 123, ["x"], {"a": 1}):
+            _doc = json.loads(json.dumps(_doc0, ensure_ascii=False))
+            _doc["overview"]["business"]["chain"][0]["label"] = _bad_val
+            _rr, _hh, _raw = run_render(_doc, return_raw=True)
+            if (_rr.returncode == 0 or "Traceback" in (_rr.stderr or "") or _raw
+                    or "label 非字符串" not in (_rr.stderr or "")):
+                _ch_bad.append(f"{_f.name}:{_bad_val!r}->rc={_rr.returncode},raw={len(_raw)}")
+        break
+    check("R34 business.chain.label 非字符串置换：干净校验失败不落盘、无 Traceback（fuzz seed 1 case 295 锁）",
+          not _ch_bad, "; ".join(_ch_bad))
+
     print("\n== 结构自检（完整渲染） ==")
     r, html, raw = run_render(base_data, return_raw=True)
     check("完整渲染成功", r.returncode == 0, (r.stderr or "")[-120:])

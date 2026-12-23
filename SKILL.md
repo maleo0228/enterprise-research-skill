@@ -31,7 +31,7 @@ The only exception: the user explicitly provides an existing `.json` file as the
 
 ## Input contract
 
-JSON conforming to [`data-contract/report-data.schema.json`](data-contract/report-data.schema.json). Validated examples: `examples/ginlong-solis_report-data_v0.1.json`, `examples/mingshi-investment_report-data_v0.1.json`.
+JSON conforming to [`data-contract/report-data.schema.json`](data-contract/report-data.schema.json). Validated examples: `examples/midea-group_report-data.json`, `examples/ginlong-solis_report-data_v0.1.json`, `examples/modelbest_report-data.json`, `examples/kaolauyr-youran_report-data_v0.1.json`.
 
 - Non-conformant data is reshaped, not accommodated: never patch the renderer to accept it.
 - Starting from scratch: [`templates/report-skeleton.json`](templates/report-skeleton.json) (all placeholders; keep the first 8 `basic_info` labels untouched), [`templates/gap-list-skeleton.json`](templates/gap-list-skeleton.json), [`templates/fact-cards-skeleton.json`](templates/fact-cards-skeleton.json). `templates/report-filled-fixture.json` is for regression testing only (fictional 占位- values): never copy from it.

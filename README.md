@@ -27,21 +27,24 @@ This skill replaces "please be careful" prompting with **mechanically enforced g
 | Uncited claims or dangling footnotes | **Bidirectional source closure**: every body `[E#]` citation is generated from `sources` arrays (hand-written `[E#]` rejected tree-wide), and `render.py` enforces HTML-level equality between cited markers and declared source rows. |
 | Mixing FY annual data with H1/Q3/TTM columns | `render.py` detects annual/interim period mixing across both columns and rows (§5.2.1) and blocks delivery under `--strict`. |
 | Silently omitting missing disclosures | Every unresolved research gap in `gap-list.json` must map to a concrete report carrier (`missing` block, annotated `basic_info` row, or unique on-report declaration), enforced pre-render via `--gap-list --strict`. |
-| Fragile HTML/JS output or broken mobile views | Single-file HTML generated from a frozen `skeleton.html` using Python 3.8+ standard library only; hardened by a 195-item regression suite and 8,000-case seeded fuzzing. |
+| Fragile HTML/JS output or broken mobile views | Single-file HTML generated from a frozen `skeleton.html` using Python 3.8+ standard library only; hardened by a 197-item regression suite and 8,000-case seeded fuzzing. |
 
 ---
 
 ## Live Interactive Samples
 
-Open either finished report directly in your browser — no server, no build step, works offline:
+Open any of the four finished reports directly in your browser — no server, no build step, works offline:
 
-| Company | Profile Type | Financial Path | Live Sample | Source Dataset |
-|---|---|---|---|---|
-| **Ginlong (Solis) Technologies 锦浪科技** | Listed (A-share, solar & energy storage) | Full annual tables, SVG bar charts, latest reporting period | [Open HTML](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-10-19.html) | [`ginlong-solis_report-data_v0.1.json`](examples/ginlong-solis_report-data_v0.1.json) |
-| **Mingshi Investment 鸣石投资** | Unlisted (quant private fund) | Operating profile, milestone timeline, explicit `missing` blocks | [Open HTML](https://maleo0228.github.io/enterprise-research-skill/samples/mingshi-investment_2026-10-14.html) | [`mingshi-investment_report-data_v0.1.json`](examples/mingshi-investment_report-data_v0.1.json) |
-| **Koala Youran 成都考拉悠然** | Unlisted AI company (multimodal LLMs / world models) | Annual table + revenue bar chart, financing timeline, 2 explicit `missing` blocks | [Open HTML](https://maleo0228.github.io/enterprise-research-skill/samples/kaolauyr-youran_2026-12-22.html) | [`kaolauyr-youran_report-data_v0.1.json`](examples/kaolauyr-youran_report-data_v0.1.json) |
+All four samples are generated from the same frozen specification and zero-dependency renderer, covering information-density scenarios from a listed group with RMB 100B+ revenue to unlisted tech startups and low-disclosure SMEs.
 
-> Provenance note: **Koala Youran** was researched end-to-end with **v2.4.0 on 2026-12-22**. Ginlong and Mingshi are historical research datasets from 2026-10 re-rendered with the latest renderer and migrated to the five-word identity vocabulary; all three ship in `examples/` and are covered by equivalence regression tests.
+| Sample | Company Tier & Industry | Contract Features Demonstrated | Live Preview & JSON Source |
+|---|---|---|---|
+| **Midea Group 美的集团** | A+H listed group with RMB 100B+ revenue (home appliances & commercial/industrial solutions; 2025 revenue RMB 456.452B) | Brand-new neutral v2.4 research on 2026-12-23 (24 sources): strict separation of FY2023–2025 annual tables and 2026 9M latest-period tables, segment gross-margin table, operating revenue vs. total operating revenue & FX accounting caliber analysis, counter-evidence and goodwill risk side by side, 2 `missing` blocks | [Live HTML](https://maleo0228.github.io/enterprise-research-skill/samples/midea-group_2026-12-23.html) · [JSON](examples/midea-group_report-data.json) |
+| **Ginlong (Solis) 锦浪科技** | ChiNext-listed (solar inverters & energy storage; 2025 revenue RMB 6.952B) | Full-gate v2.4 upgrade (re-verified 2026-12-23, 31 sources): retains 2026H1 latest-period table separation and adds `excerpt`, `tier`, `origin_group`, `access_path`, and gap-fidelity gating (31/31 URLs OK on recheck) | [Live HTML](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-12-23.html) · [JSON](examples/ginlong-solis_report-data_v0.1.json) |
+| **ModelBest 面壁智能** | Unlisted on-device LLM startup (joint-stock reform completed, A-share IPO tutoring filed; high-valuation financings) | Brand-new v2.4 research on 2026-12-23 (24 sources, replaces former Mingshi slot): financing timeline + round-by-round table + downloads bar chart, multi-date registered-capital and burn-rate calibers, "300k-vehicle target ≠ delivered" correction, RMB 20B valuation source-concentration and counter-views, 8 open gaps anchored | [Live HTML](https://maleo0228.github.io/enterprise-research-skill/samples/modelbest_2026-12-23.html) · [JSON](examples/modelbest_report-data.json) |
+| **Koala Youran 成都考拉悠然** | Unlisted low-disclosure SME (multimodal LLMs / world models) | Original low-disclosure v2.4.0 sample (2026-12-22 anchor, 32 sources): annual table + revenue bar chart, financing timeline, 2 explicit `missing` blocks, explicit gap labeling under low information density and §7.1 five-word identity vocabulary | [Live HTML](https://maleo0228.github.io/enterprise-research-skill/samples/kaolauyr-youran_2026-12-22.html) · [JSON](examples/kaolauyr-youran_report-data_v0.1.json) |
+
+> Provenance note: **Midea Group**, the upgraded **Ginlong** version, and **ModelBest** were completed or re-verified under the full **v2.4.0** gate on **2026-12-23**; **Koala Youran** is an original **v2.4.0** sample researched end-to-end on **2026-12-22**. All four datasets ship in `examples/` and are covered by equivalence regression tests; internal `gap-list.json` and `raw/` archives stay on the research side and are not published to the repository.
 
 ---
 
@@ -96,7 +99,7 @@ python renderer/render.py report.json renderer/skeleton.html report.html \
   --gap-list gap-list.json --strict
 ```
 
-Want to test rendering immediately on a bundled example (historical dataset without `gap-list.json`)?
+Want to test rendering immediately on a bundled example? (All `examples/*.json` include `excerpt`; internal `gap-list.json` files are not shipped in the public repo, so `--no-gap-list` explicitly skips the gap gate.)
 
 ```bash
 python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/skeleton.html out.html --no-gap-list
@@ -106,7 +109,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 
 ## What You Get in Every Report
 
-Each output is a single self-contained HTML file (~60–120 KB, zero external CDNs or fonts) organized into five modules:
+Each output is a single self-contained HTML file (~85–120 KB, zero external CDNs or fonts) organized into five modules:
 
 - **1.0 Company Overview** — closed 8-field core profile (extensible for due diligence), business structure, value-chain position, competitive advantages & moat, and typed financial blocks (`table`, `chart_bar`, `timeline`, `text`, `missing`).
 - **2.0 Events & Signals** — key business signals (evidence → why it matters → directional impact) and concise dynamic events.
@@ -146,7 +149,7 @@ Each output is a single self-contained HTML file (~60–120 KB, zero external CD
 | `data-contract/` | `report-data.schema.json` — JSON Schema (draft 2020-12) for `report.json` |
 | `templates/` | Starter skeletons (`report-skeleton.json`, `fact-cards-skeleton.json`, `gap-list-skeleton.json`) and regression fixture |
 | `renderer/` | `render.py` (v0.13), `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, `fuzz_renderer.py`, and maintainer-only `make_skeleton.py` |
-| `examples/` | Three contract-conformant example datasets (Ginlong / Mingshi / Koala Youran) using the §7.1 five-word identity vocabulary |
+| `examples/` | Four contract-conformant, full-gate v2.4 example datasets (Midea Group / Ginlong / ModelBest / Koala Youran) using the §7.1 five-word identity vocabulary and complete `excerpt` fields |
 | `samples/` | Finished single-file offline HTML reports generated from `examples/` |
 | `benchmarks/` | Release mechanical baselines and runner script |
 
@@ -154,7 +157,7 @@ Each output is a single self-contained HTML file (~60–120 KB, zero external CD
 
 ## What's New in v2.4.0
 
-- **Agent ergonomics & safety (`SKILL.md`, `MAINTAINING.md`, `skill.yml`)**: explicit `<SKILL_DIR>`/`<WORK_DIR>` isolation, bilingual + negative trigger boundaries, phase-based spec loading, bounded recursion budgets, a copy-based fallback for user-supplied JSON (no fabricated evidence packs), and PII/privacy guardrails — while trimming `SKILL.md` on-disk size by ~7% (`18,436 → 17,147` bytes) and moving maintainer gates to `MAINTAINING.md`.
+- **Agent ergonomics & safety (`SKILL.md`, `MAINTAINING.md`, `skill.yml`)**: explicit `<SKILL_DIR>`/`<WORK_DIR>` isolation, bilingual + negative trigger boundaries, phase-based spec loading, bounded recursion budgets, a copy-based fallback for user-supplied JSON (no fabricated evidence packs), and PII/privacy guardrails — while trimming `SKILL.md` on-disk size by ~7% (`18,436 → 17,224` bytes) and moving maintainer gates to `MAINTAINING.md`.
 - **Mechanical excerpt sync (`renderer/sync_excerpts.py`)**: all-or-nothing deterministic copy of verbatim `excerpt` values from `fact-cards.json` to `report.json` (never writes partial updates on exit 1).
 - **Hardened gates (`render.py` v0.13, `gap_lib.py`, `check_urls.py`)**: closed unrendered citation-slot bypasses with HTML-level bidirectional `data-e` closure assertions; wired `--gap-list` warnings into stderr and `--strict`; unified `basic_info` gap markers to the exact 4-term set (`未公开披露 / 环境限制不可达 / 未公开 / 未查到`); separated `check_urls.py` exit code `3` (network-only `FAIL`) from `1` (`SUSPECT` / provenance error) and `2` (invalid input/structure).
 - **Spec v0.10, examples & compatibility**: migrated `examples/` and `samples/` to the §7.1 five-word identity vocabulary; scoped `run-log.json` (§8.1) to benchmark runs; enforced LF via `.gitattributes`; restored full Python 3.8–3.11 syntax compatibility with an AST 3.8 gate.
@@ -167,8 +170,8 @@ For earlier versions (`v1.x`–`v2.3.12`), see [GitHub Releases](https://github.
 
 - **Scope**: This skill covers **both stages** — the research stage (producing verifiable, contract-conformant datasets per [`research-discipline-spec.md`](research-discipline-spec.md)) and the report generation stage (validating and rendering `report.json` into a single-file offline HTML report).
 - **Public boundary**: This open-source repository ships the research discipline specification (v0.10), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
-- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (195-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
-- **Roadmap**: Add a full non-IT manufacturing or consumer-sector listed-company example (planned for a future `v2.5.x` release).
+- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (197-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
+- **Roadmap**: Non-IT manufacturing / consumer-sector listed-group example delivered (Midea Group, see the sample table above); cross-border multi-currency or financial-sector listed-company examples are planned next.
 
 ## License
 

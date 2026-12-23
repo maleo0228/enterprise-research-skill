@@ -27,7 +27,7 @@
 | 结论无出处或来源表有孤儿行 | **产物层双向引用闭环**：严禁在正文手写 `[E#]`，所有上标由 `sources` 数组统一生成；`render.py` 强制校验引用挂载槽位合法性，并在落盘前断言 HTML 正文 `<sup data-e>` 集合与来源表行集合完全相等。 |
 | 年度数据与中期/累计期间混排 | `render.py` 同时扫描表格列头、首列及柱图类目（规范 §5.2.1），混排在 `--strict` 下直接阻断。 |
 | 缺失数据静默省略或把断网写成“未披露” | `gap-list.json` 中每条未闭合缺口须精准映射到报告承载位（财务 `missing` 块、`basic_info` 标注行或正文唯一声明），渲染时通过 `--gap-list --strict` 统一把关；环境受限强制标注「环境限制不可达」。 |
-| 成品网页排版错乱、手机不可读或依赖外网 | 基于冻结骨架 `skeleton.html` 与纯 Python 3.8+ 标准库生成离线单文件 HTML，经 195 项回归测试与 8,000 例种子化模糊测试零缺陷验证。 |
+| 成品网页排版错乱、手机不可读或依赖外网 | 基于冻结骨架 `skeleton.html` 与纯 Python 3.8+ 标准库生成离线单文件 HTML，经 197 项回归测试与 8,000 例种子化模糊测试零缺陷验证。 |
 
 ---
 
@@ -35,13 +35,16 @@
 
 无需安装、无需服务器，点击即在浏览器中体验完整离线报告：
 
-| 标的企业 | 主体形态 | 财务展示形态 | 线上样张 | 对应数据集 |
-|---|---|---|---|---|
-| **锦浪科技（Ginlong/Solis）** | A 股上市（光伏逆变器与储能） | 完整年度表、SVG 柱状图、单列最新报告期表 | [打开 HTML 样张](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-10-19.html) | [`ginlong-solis_report-data_v0.1.json`](examples/ginlong-solis_report-data_v0.1.json) |
-| **鸣石投资（Mingshi）** | 非上市私募量化管理人 | 经营画像、里程碑时间线、显式 `missing` 缺项框 | [打开 HTML 样张](https://maleo0228.github.io/enterprise-research-skill/samples/mingshi-investment_2026-10-14.html) | [`mingshi-investment_report-data_v0.1.json`](examples/mingshi-investment_report-data_v0.1.json) |
-| **成都考拉悠然（Koala Youran）** | 非上市 AI 企业（多模态大模型／世界模型） | 年度表＋营收柱状图、融资时间线、2 个显式 `missing` 块 | [打开 HTML 样张](https://maleo0228.github.io/enterprise-research-skill/samples/kaolauyr-youran_2026-12-22.html) | [`kaolauyr-youran_report-data_v0.1.json`](examples/kaolauyr-youran_report-data_v0.1.json) |
+以下样张由同一套冻结规范与零依赖渲染器生成，覆盖从千亿上市集团到未上市技术初创、再到低披露中小企业的不同信息密度场景。
 
-> 数据时点说明：**考拉悠然**为 **v2.4.0 于 2026-12-22 全流程新做研究**；锦浪科技与鸣石投资为 2026-10 历史研究数据集，经最新渲染器重新渲染并迁移至五词身份词表。三份数据集均在 `examples/` 中并纳入等价比对回归测试。
+| 标的名称 | 企业级别与行业 | 展示的契约特性 | 在线预览 & JSON 源码 |
+|---|---|---|---|
+| **美的集团（Midea Group）** | 千亿级 A+H 上市集团（家电与商业及工业解决方案，2025 营收 4,564.52 亿元） | 2026-12-23 v2.4 中立视角全新研究（24 源）：2023–2025 年度表与 2026 前三季度最新报告期严格分表、分产品毛利率表、营业总收入 vs 营业收入与汇率会计口径辨析、反方证据与商誉风险并列、2 个 `missing` 块 | [在线预览](https://maleo0228.github.io/enterprise-research-skill/samples/midea-group_2026-12-23.html) · [JSON 源码](examples/midea-group_report-data.json) |
+| **锦浪科技（Ginlong/Solis）** | A 股创业板上市（光伏逆变器与储能，2025 营收 69.52 亿元） | v2.4 满配升格版（2026-12-23 重归档核验，31 源）：保留 2026H1 最新报告期分表锚点，补齐 `excerpt`、`tier`、`origin_group`、`access_path` 与缺口保真门禁（URL 复核 31/31 全 OK） | [在线预览](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-12-23.html) · [JSON 源码](examples/ginlong-solis_report-data_v0.1.json) |
+| **面壁智能（ModelBest）** | 未上市端侧大模型初创（已股改并启动 A 股辅导备案，高融资高估值） | 2026-12-23 v2.4 全新研究（24 源，替换原鸣石席位）：融资时间线＋分轮次表＋下载量柱状图，注册资本多时点与密度口径并列、「30 万辆目标≠已交付」纠偏、200 亿估值信源集中与反方观点、8 条 open 缺口锚定 | [在线预览](https://maleo0228.github.io/enterprise-research-skill/samples/modelbest_2026-12-23.html) · [JSON 源码](examples/modelbest_report-data.json) |
+| **成都考拉悠然（Koala Youran）** | 未上市低披露中小企业（多模态大模型／世界模型） | v2.4.0 原研低披露样张（2026-12-22 锚点，32 源）：年度表＋营收柱状图、融资时间线、2 个显式 `missing` 块，低信息密度下的显式缺口标注与 §7.1 五词身份词表 | [在线预览](https://maleo0228.github.io/enterprise-research-skill/samples/kaolauyr-youran_2026-12-22.html) · [JSON 源码](examples/kaolauyr-youran_report-data_v0.1.json) |
+
+> 数据时点说明：美的集团、锦浪科技升格版与面壁智能均于 **2026-12-23 按 v2.4.0 满配门禁**完成或重归档核验；考拉悠然为 **v2.4.0 于 2026-12-22 原研样张**。四份数据集均收录于 `examples/` 并全部纳入等价比对回归测试；内部 `gap-list.json` 与 `raw/` 底稿按仓库边界保留在研究侧，不随公开仓库发布。
 
 ---
 
@@ -96,7 +99,7 @@ python renderer/render.py report.json renderer/skeleton.html report.html \
   --gap-list gap-list.json --strict
 ```
 
-想直接拿仓库自带的示例数据集（无 `gap-list.json` 的历史示例）试跑一次渲染：
+想直接拿仓库自带的示例数据集试跑一次渲染（仓库内 `examples/*.json` 均已含 `excerpt`；内部 `gap-list.json` 不随仓库发布，故用 `--no-gap-list` 显式跳过缺口门禁）：
 
 ```bash
 python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/skeleton.html out.html --no-gap-list
@@ -106,7 +109,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 
 ## 报告包含什么？
 
-产出的单文件 HTML 约 60–120 KB，不引用任何外部 CDN 或字体，固定包含五个模块：
+产出的单文件 HTML 约 85–120 KB，不引用任何外部 CDN 或字体，固定包含五个模块：
 
 - **1.0 企业概览**——前 8 项封闭核心基础信息（支持向后追加尽调扩展项）、业务轮廓、产业链位置、核心竞争力与护城河，以及分型财务块（`table` / `chart_bar` / `timeline` / `text` / `missing`）；
 - **2.0 经营事件与信号**——展开式重点信号（事实依据 → 为什么重要 → 对关注方向的影响）与简讯式动态事件；
@@ -146,7 +149,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 | `data-contract/` | `report-data.schema.json` —— `report.json` 数据契约（JSON Schema draft 2020-12） |
 | `templates/` | 起手占位骨架（`report-skeleton.json`、`fact-cards-skeleton.json`、`gap-list-skeleton.json`）与回归夹具 |
 | `renderer/` | `render.py`（v0.13）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py`、`fuzz_renderer.py` 及维护者专用 `make_skeleton.py` |
-| `examples/` | 三份通过契约校验并对齐 §7.1 五词表的示例数据（锦浪科技／鸣石投资／考拉悠然） |
+| `examples/` | 四份通过契约校验、对齐 §7.1 五词表且含完整 `excerpt` 的 v2.4 满配示例数据（美的集团／锦浪科技／面壁智能／考拉悠然） |
 | `samples/` | 由 `examples/` 生成的成品单文件离线 HTML 样张 |
 | `benchmarks/` | 版本机械段跑批基线与执行脚本 |
 
@@ -154,10 +157,10 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 
 ## v2.4.0 核心更新
 
-- **Agent 入口工程化与安全护栏（`SKILL.md`、`MAINTAINING.md`、`skill.yml`）**：新增 `<SKILL_DIR>`/`<WORK_DIR>` 隔离、中英口语触发词与负向排他边界、规范分阶段加载表、递归抓取预算、用户自带 JSON 的副本受控渲染通道与个人信息隐私边界；在功能大幅增强的同时 `SKILL.md` 磁盘体积仍净降约 7%（`18,436 → 17,147` 字节），维护者流程独立至 `MAINTAINING.md`。
+- **Agent 入口工程化与安全护栏（`SKILL.md`、`MAINTAINING.md`、`skill.yml`）**：新增 `<SKILL_DIR>`/`<WORK_DIR>` 隔离、中英口语触发词与负向排他边界、规范分阶段加载表、递归抓取预算、用户自带 JSON 的副本受控渲染通道与个人信息隐私边界；在功能大幅增强的同时 `SKILL.md` 磁盘体积仍净降约 7%（`18,436 → 17,224` 字节），维护者流程独立至 `MAINTAINING.md`。
 - **机械同步原文摘录（`renderer/sync_excerpts.py`）**：按全有或全无原子语义从 `fact-cards.json` 同步 `excerpt` 至 `report.json`（任一来源缺可用卡时 `exit 1` 且不修改原文件）。
 - **渲染器与门禁加固（`render.py` v0.13、`gap_lib.py`、`check_urls.py`）**：封堵未渲染引用槽位绕过并增加 HTML 正文双向 `data-e` 闭环硬断言；打通 `--gap-list` 缺口警告打印与 `--strict` 阻断；`basic_info` 缺口标记统一收口为精确 4 词（`未公开披露 / 环境限制不可达 / 未公开 / 未查到`）；`check_urls.py` 拆分纯网络失败退出码 `3` 与编造/底稿失配退出码 `1`、输入结构异常退出码 `2`。
-- **规范 v0.10、示例对齐与兼容恢复**：双示例与样张全面升级至 §7.1 五词表；`run-log.json`（§8.1）收窄为仅跑批基准必填；`.gitattributes` 显式锁定 `eol=lf`；修复 `test_renderer.py` 在 Python 3.8–3.11 下的语法兼容并新增 Python 3.8 AST 静态语法门禁。
+- **规范 v0.10、示例对齐与兼容恢复**：示例与样张全面升级至 §7.1 五词表；`run-log.json`（§8.1）收窄为仅跑批基准必填；`.gitattributes` 显式锁定 `eol=lf`；修复 `test_renderer.py` 在 Python 3.8–3.11 下的语法兼容并新增 Python 3.8 AST 静态语法门禁。
 
 更早版本（`v1.x`–`v2.3.12`）演进记录请见 [GitHub Releases](https://github.com/maleo0228/enterprise-research-skill/releases)。
 
@@ -167,8 +170,8 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 
 - **适用范围**：本 Skill 覆盖**两个阶段**——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md) 产出可核验的数据集）与报告生成段（校验 `report.json` 并渲染为单文件离线 HTML 报告）。
 - **公开边界说明**：本公开仓库发布研究纪律规范（v0.10）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
-- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（195 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
-- **路线图**：补充一家非 IT 制造业或消费类上市公司的完整真实研究示例（拟随后续 `v2.5.x` 版本发布）。
+- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（197 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
+- **路线图**：非 IT 制造业／消费类上市集团完整真实研究示例已落地（美的集团，见上方样张表）；后续计划补充跨国多币种主体或金融行业上市公司示例。
 
 ## 协议
 

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>企业研究报告：北京面壁智能科技股份有限公司（销售成品样张 v2.4.0）</title>
+<style>
+  :root{
+    --ink:#1f2733; --ink2:#5b6675; --line:#e3e8ef; --bg:#f6f8fa; --card:#ffffff;
+    --side:#1a56a0; --side-deep:#0f3d75; --side-soft:#f0f4fa;
+    --s1:#c2410c; --s1bg:#fdf0e8;
+    --s2:#1a56a0; --s2bg:#eaf1fa;
+    --s3:#4d7c0f; --s3bg:#f1f6e6;
+    --s4:#6b7280; --s4bg:#f1f2f4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+       color:var(--ink); background:var(--bg); line-height:1.75; font-size:15px;}
+  a{color:var(--side); text-decoration:none;}
+  a:hover{text-decoration:none;}
+
+  /* ===== 左侧边栏（参照 seths.blog：白底边栏＋左上双色横道） ===== */
+  .sidebar{position:fixed; top:0; left:0; bottom:0; width:300px; background:#fff;
+           border-right:1px solid var(--line); display:flex; flex-direction:column; overflow-y:auto; z-index:50;}
+  .band-deep{height:8px; background:var(--side-deep);}
+  .band-light{height:10px; background:var(--side);}
+  .logo-area{padding:18px 20px 12px; display:flex; gap:12px; align-items:center; border-bottom:1px solid var(--line);}
+  .logo-badge{width:46px; height:46px; border-radius:10px; background:var(--side); color:#fff;
+              font-weight:800; font-size:20px; line-height:1.1; padding:2px; display:flex; align-items:center; justify-content:center; flex-shrink:0; text-align:center;}
+  .logo-name{font-size:14.5px; font-weight:700; line-height:1.4; color:var(--ink);}
+  .logo-sub{font-size:11.5px; color:var(--ink2); margin-top:2px;}
+
+  .widget-title{font-size:13px; font-weight:700; color:var(--ink2); margin:16px 20px 6px;}
+
+  /* 搜索（照参考页样式：圆角边框框＋实心按钮） */
+  .searchform{margin:0 20px;}
+  .searchform>div{border:1.5px solid var(--ink); border-radius:5px; display:flex; overflow:hidden; background:#fff;}
+  .searchform input[type=text]{flex:1; min-width:0; border:none; padding:8px 10px; font-size:13.5px; outline:none; color:var(--ink);}
+  .searchform input[type=submit]{width:58px; border:none; cursor:pointer; background:var(--side);
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>');
+    background-repeat:no-repeat; background-position:center;}
+  .searchform input[type=submit]:hover{background-color:var(--side-deep);}
+  .search-status{margin:6px 20px 0; font-size:12px; color:var(--ink2); display:none; align-items:center; gap:8px; flex-wrap:wrap;}
+  .search-status.show{display:flex;}
+  .search-status button{border:1px solid var(--line); background:#fff; border-radius:4px; padding:1px 8px; font-size:12px; cursor:pointer; color:var(--side);}
+  .search-status button:hover{background:var(--side-soft);}
+
+  .sidenav{padding:4px 10px 30px; font-size:13.5px;}
+  .sidenav .grp{display:block; padding:7px 12px; border-radius:6px; color:var(--ink); font-weight:600;}
+  .sidenav .sub{display:block; padding:4px 12px 4px 30px; border-radius:6px; color:var(--ink2); font-size:12.5px; font-weight:400;}
+  .sidenav .grp:hover,.sidenav .sub:hover{background:var(--side-soft); color:var(--side);}
+  .sidenav .grp.active{background:var(--side); color:#fff;}
+  .sidenav .sub.active{background:var(--side-soft); color:var(--side); font-weight:700;}
+
+  /* ===== 右侧内容 ===== */
+  .content{margin-left:300px; padding:26px 34px 80px; max-width:980px;}
+  section.page{background:var(--card); border:1px solid var(--line); border-radius:12px;
+               padding:26px 30px; margin-bottom:26px; scroll-margin-top:16px;}
+  .page-title{font-size:20px; font-weight:700; margin-bottom:4px; display:flex; align-items:baseline; gap:10px;}
+  .page-title .no{color:var(--side); font-variant-numeric:tabular-nums;}
+  .page-lead{color:var(--ink2); font-size:14px; border-left:3px solid var(--side);
+             padding:8px 14px; background:#f0f5fc; border-radius:0 8px 8px 0; margin:12px 0 20px;}
+  h3.block-title{font-size:16px; margin:26px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); scroll-margin-top:16px;}
+
+  table.t{width:100%; border-collapse:collapse; font-size:13.5px;}
+  table.t th,table.t td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top;}
+  table.t th{background:#f2f5f9; font-weight:600; white-space:nowrap;}
+  table.kv th{width:120px;}
+  /* 宽表不撑破卡片：<table> 自身作横向滚动容器，隐式 <tbody> 承担表格布局并照旧铺满 100%。
+     不加包裹层——MD 导出 sectionToMd/cardToMd 与 compare.py 都按"<table> 是卡片直接子节点"遍历。 */
+  table.t{display:block; overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  table.t>tbody{display:table; width:100%; border-collapse:collapse;}
+  /* 柱图滚动壳：单栏版式下 svg 不再无限缩小，最小字号 ≥11px（--chart-minw 由渲染器按画布宽/最小字号算出），放不下就横滑 */
+  .chart-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .chart-scroll>svg{min-width:var(--chart-minw-wide,0);} /* 加宽画布的图：桌面也保底 11px */
+
+  sup.src{cursor:pointer; color:var(--side); font-size:11px; font-weight:600; padding:0 2px;}
+  sup.src:hover{color:var(--side-deep);}
+
+  mark.hit{background:#ffe9a8; padding:0;}
+  mark.hit.cur{background:#ffb900;}
+  /* 图内（SVG）命中：HTML <mark> 在 <text> 里不渲染、会把文字吞掉，改用 SVG <tspan> 着色 */
+  tspan.hit{fill:#b45309; text-decoration:underline;}
+  tspan.hit.cur{fill:#c2410c; font-weight:700;}
+
+  .signal{border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; scroll-margin-top:16px;}
+  .signal h4{font-size:15px; margin-bottom:8px;}
+  .signal p{margin-bottom:6px; font-size:14px;}
+  .signal .lbl{font-weight:700; color:var(--side); margin-right:6px;}
+  .dyn-list li{font-size:13.5px; color:var(--ink2); margin:6px 0 6px 18px;}
+
+  .mech{border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; scroll-margin-top:16px;}
+  .mech h4{font-size:15px; margin-bottom:8px;}
+  .kn{font-size:13.5px; margin-top:8px;}
+  .kn .k1{color:#4d7c0f; font-weight:700; margin-right:4px;}
+  .kn .k2{color:#b45309; font-weight:700; margin-right:4px;}
+  .mech .evi{font-size:13.5px; color:var(--ink2); margin-top:8px; border-top:1px dashed var(--line); padding-top:8px;}
+
+  .dir{border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; scroll-margin-top:16px;}
+  .dir-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+  .dir-head h4{font-size:15px;}
+  .tag{font-size:12px; font-weight:700; padding:3px 10px; border-radius:20px; white-space:nowrap;}
+  .tag.s1{color:var(--s1); background:var(--s1bg); border:1px solid var(--s1);}
+  .tag.s2{color:var(--s2); background:var(--s2bg); border:1px solid var(--s2);}
+  .tag.s3{color:var(--s3); background:var(--s3bg); border:1px solid var(--s3);}
+  .tag.s4{color:var(--s4); background:var(--s4bg); border:1px solid var(--s4);}
+  .dir .basis{font-size:12.5px; color:var(--ink2); margin-bottom:6px;}
+  .dir p{font-size:14px; margin-bottom:5px;}
+  .dir .lbl{font-weight:700; color:var(--side); margin-right:6px;}
+
+  .timeline{display:flex; gap:0; overflow-x:auto; padding:18px 4px 8px;}
+  .tl-node{flex:1; min-width:150px; position:relative; padding:0 10px;}
+  .tl-node::before{content:""; position:absolute; top:7px; left:0; right:0; height:2px; background:var(--line);}
+  .tl-node:first-child::before{left:50%;}
+  .tl-node:last-child::before{right:50%;}
+  .tl-dot{width:12px; height:12px; border-radius:50%; background:var(--side); margin:2px auto 8px; position:relative; z-index:1; border:2px solid #fff; box-shadow:0 0 0 1px var(--side);}
+  .tl-card{background:#f2f5f9; border-radius:8px; padding:8px 10px; font-size:12.5px; text-align:center;}
+  .tl-card b{display:block; font-size:15px; color:var(--ink);}
+  .tl-card .who{color:var(--ink2); font-size:11.5px;}
+
+  .missing{border:1px dashed #c2410c; background:#fdf7f2; color:#9a3412; border-radius:8px;
+           padding:10px 14px; font-size:13.5px; margin:10px 0;}
+
+  .note{font-size:12.5px; color:var(--ink2);}
+  .hl{animation:hl 2s;}
+  @keyframes hl{0%{background:#fff3c4;}100%{background:transparent;}}
+
+  #src-table td{font-size:12.5px;}
+  #src-table td.eid{font-weight:700; color:var(--side); white-space:nowrap;}
+  #src-table td.url a{word-break:break-all;}
+  .legend{display:flex; gap:10px; flex-wrap:wrap; margin:10px 0;}
+  .legend span{font-size:12.5px; border:1px solid var(--line); border-radius:6px; padding:3px 10px; background:#f2f5f9;}
+
+  footer{margin:0 34px 40px 334px; color:var(--ink2); font-size:12px;}
+
+  @media(max-width:920px){
+    .sidebar{position:static; width:100%; max-height:none;}
+    .content{margin-left:0; padding:18px 16px 60px;}
+    footer{margin:0 16px 30px;}
+  }
+  @media(max-width:920px){
+    .chart-scroll>svg{min-width:var(--chart-minw,0);}
+  }
+  @media(max-width:640px){
+    section.page{padding:18px 14px;}
+    /* 可横滑提示：纯 CSS 滚动阴影——"遮罩"随内容滚动(local)，"阴影"固定在视口边(scroll)；
+       不可滚动或已滚到尽头时遮罩正好盖住阴影，提示自动消失 */
+    .chart-scroll{background:
+        linear-gradient(to right, var(--card) 30%, rgba(255,255,255,0)) left center / 28px 100% no-repeat local,
+        linear-gradient(to left, var(--card) 30%, rgba(255,255,255,0)) right center / 28px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, rgba(31,39,51,.22), rgba(31,39,51,0)) left center / 14px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, rgba(31,39,51,.22), rgba(31,39,51,0)) right center / 14px 100% no-repeat scroll;}
+    .mech,.signal,.dir{padding:12px 12px;}
+    table.t{font-size:13px;}
+    table.t th,table.t td{padding:6px 7px;}
+    table.t th{white-space:normal;}               /* 行首标签（如"经调整净利润（剔除汇兑）"）允许折行 */
+    table.t tr:first-child th{white-space:nowrap;} /* 表头行仍不折 */
+  }
+
+  /* 导出按钮 */
+  .export-row{text-align:right; margin-top:14px;}
+  .export-btn{border:1px solid var(--side); color:var(--side); background:#fff; border-radius:6px;
+              padding:4px 12px; font-size:12.5px; cursor:pointer; font-family:inherit;}
+  .export-btn:hover{background:var(--side); color:#fff;}
+  /* 全文导出按钮放进边栏标题区（不再 position:fixed 浮在正文上）：桌面随固定边栏常驻可见，
+     ≤920px 边栏变为页首静态块，按钮随之成为页首行内元素——任何宽度都不压正文 */
+  .export-side{display:inline-block; margin-top:8px;}
+  /* 单栏版式导航精简（可选）：侧栏在手机上原本占满首屏（≈710px），子项隐藏、五个一级入口排成一行可换行的标签 */
+  @media(max-width:920px){
+    .sidenav{display:flex; flex-wrap:wrap; gap:6px; padding:4px 16px 14px;}
+    .sidenav .sub{display:none;}
+    .sidenav .grp{padding:3px 10px; border:1px solid var(--line); font-size:13px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 左侧边栏 ===== -->
+<aside class="sidebar">
+  <div class="band-deep"></div>
+  <div class="band-light"></div>
+  <div class="logo-area">
+    <div class="logo-badge" style="font-size:17px; line-height:1.15;">面壁智能</div>
+    <div>
+      <div class="logo-name">北京面壁智能科技股份有限公司</div>
+      <div class="logo-sub">企业研究报告 · 锚点 2026-12-23</div>
+      <button id="export-all" class="export-btn export-side" title="导出全篇为 Markdown 文件">导出全文 MD</button>
+    </div>
+  </div>
+
+  <div class="widget-title">搜索</div>
+  <form class="searchform" id="searchform" action="javascript:void(0)">
+    <div>
+      <input type="text" id="q" placeholder="输入关键词，如：端侧、MiniCPM、融资、估值、智能座舱、缺口……">
+      <input type="submit" id="searchsubmit" value="">
+    </div>
+  </form>
+  <div class="search-status" id="status">
+    <span id="status-text"></span>
+    <button type="button" id="prev">上一个</button>
+    <button type="button" id="next">下一个</button>
+    <button type="button" id="clear">清除</button>
+  </div>
+
+  <nav class="sidenav" id="sidenav">
+    <a class="grp" href="#p1" data-t="企业概览">企业概览</a>
+    <a class="sub" href="#s1-base" data-t="基础信息">基础信息</a>
+    <a class="sub" href="#s1-biz" data-t="业务与竞争力">业务与竞争力</a>
+    <a class="sub" href="#s1-fin" data-t="财务数据">财务数据</a>
+    <a class="grp" href="#p2" data-t="经营事件与信号">经营事件与信号</a>
+    <a class="sub" href="#sig1" data-t="信号一：200 亿估值与股改辅导背后的“政策窗口＋国资产业资本”驱动">信号一：200 亿估值与股改辅导背后的“政策窗口＋国资产业资本”驱动</a>
+    <a class="sub" href="#sig2" data-t="信号二：汽车座舱从单点示范走向多品牌定点，但“30 万辆”目标被部分媒体误写为已交付">信号二：汽车座舱从单点示范走向多品牌定点，但“30 万辆”目标被部分媒体误写为已交付</a>
+    <a class="sub" href="#sig3" data-t="信号三：手机旗舰 OEM 突破（三星折叠屏）打开想象空间，同时直面苹果/谷歌自研与巨头生态挤压">信号三：手机旗舰 OEM 突破（三星折叠屏）打开想象空间，同时直面苹果/谷歌自研与巨头生态挤压</a>
+    <a class="sub" href="#sig4" data-t="信号四：技术叙事从“小模型”升级为“密度定律＋AI4AI 自进化”，但基准自评与宣传口径需打折">信号四：技术叙事从“小模型”升级为“密度定律＋AI4AI 自进化”，但基准自评与宣传口径需打折</a>
+    <a class="sub" href="#sig5" data-t="信号五：具身智能密集发布并绑定吉利场景，但演示指标与规模化商业收入仍有距离">信号五：具身智能密集发布并绑定吉利场景，但演示指标与规模化商业收入仍有距离</a>
+    <a class="sub" href="#sig-dyn" data-t="近期动态">近期动态</a>
+    <a class="grp" href="#p3" data-t="业务及技术解析">业务及技术解析</a>
+    <a class="sub" href="#mech1" data-t="端侧模型研发">端侧模型研发</a>
+    <a class="sub" href="#mech2" data-t="智能座舱交付">智能座舱交付</a>
+    <a class="sub" href="#mech3" data-t="手机 OEM 预装">手机 OEM 预装</a>
+    <a class="sub" href="#mech4" data-t="法律与企业级方案">法律与企业级方案</a>
+    <a class="sub" href="#mech5" data-t="具身模型与生态">具身模型与生态</a>
+    <a class="grp" href="#p4" data-t="IT关注方向及跟进">IT关注方向及跟进</a>
+    <a class="grp" href="#p5" data-t="来源索引与证据链">来源索引与证据链</a>
+  </nav>
+</aside>
+
+<!-- ===== 右侧内容 ===== -->
+<div class="content" id="content">
+<section class="page" id="p1">
+  <div class="page-title"><span class="no">1.0</span><span>企业概览</span></div>
+  <div class="page-lead">面壁智能（2026 年 8 月完成股改）是清华大学 NLP 实验室背景孵化的端侧大模型公司，以“密度定律”（模型能力密度约每 3.5 个月翻倍）为技术叙事，2026 年上半年累计融资超 50 亿元、市场估值口径超 200 亿元，并于 8 月启动 A 股上市辅导（中信证券）。其核心看点是从开源模型“小钢炮”向手机 OEM 预装、智能座舱与具身模型变现跃迁；但核心短板同样清晰：至今未公开披露实际营收、毛利率与客户续约情况，“200 亿估值”信源集中于投资方与知情人士，30 万辆装车为年度预期目标而非已交付量。本报告为 v2.4.0 全新独立研究（非旧版微调），全部来源与摘录经本地归档与卡片门禁核验。</div>
+  <h3 class="block-title" id="s1-base">基础信息</h3>
+  <table class="t kv">
+    <tr><th>公司全称</th><td>北京面壁智能科技股份有限公司（2026-08-05 由“北京面壁智能科技有限责任公司”整体变更为股份公司；企业类型为股份有限公司（港澳台投资、未上市））<sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E3">[E3]</sup></td></tr>
+    <tr><th>官网</th><td>modelbest.cn（开源社区品牌 OpenBMB，GitHub 组织 github.com/OpenBMB）<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E14">[E14]</sup><sup class="src" data-e="E16">[E16]</sup></td></tr>
+    <tr><th>成立时间</th><td>2022-08-12（工商注册日期）<sup class="src" data-e="E2">[E2]</sup></td></tr>
+    <tr><th>注册地／经营地</th><td>注册地址：北京市海淀区中关村东路 1 号院 6 号楼 4 层 402；另据招聘页口径在北京、上海、深圳设有研发中心<sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E24">[E24]</sup></td></tr>
+    <tr><th>所有制／资本状态</th><td>民营科技企业（工商类型含“港澳台投资”），未上市；2026 年 8 月披露 A 股 IPO 辅导备案（辅导机构中信证券）。无控股股东，第一大股东北京清语启航科技中心（有限合伙）持股 16.45%；刘知远直接持股 6.7925%、李大海直接持股 5.9151%（直接持股口径，不含穿透间接持股）<sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E6">[E6]</sup></td></tr>
+    <tr><th>高管背景</th><td>刘知远：清华大学计算机系长聘教授、联合创始人兼首席科学家（工商法定代表人登记为曾国洋）；李大海：CEO（2023 年 4 月出任，原知乎 CTO，2024 年 6 月辞去知乎职务全职加入；另有报道记为“联合创始人、董事长、首席执行官”）；曾国洋：联合创始人兼 CTO、法定代表人；姚远：联席首席科学家；肖朝军：学术合伙人、大语言模型首席科学家；李宇轩：技术合伙人、智能进化首席科学家；雷升涛：联合创始人，职务存在“总裁”（南都采访）与“COO”（北青报车展稿）两种公开表述<sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E6">[E6]</sup><sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E18">[E18]</sup></td></tr>
+    <tr><th>员工规模</th><td>集团合并口径全职员工总数未公开披露。第三方工商聚合口径：企查查快照显示参保人数 205 人（标注 2025 年报口径），爱企查页面参保字段显示为“-”。参保人数仅为单一法人口径，可能不含子公司、外包及新入职未参保员工，不能等同于集团实际人数<sup class="src" data-e="E3">[E3]</sup><sup class="src" data-e="E2">[E2]</sup></td></tr>
+    <tr><th>组织结构</th><td>技术线按多首席科学家分工（首席科学家刘知远、联席首席科学家姚远、大语言模型首席科学家肖朝军、智能进化首席科学家李宇轩）；产品线覆盖端侧基座与多模态模型（MiniCPM / MiniCPM-V / MiniCPM-o）、AI 自进化基础设施（ForgeTrain 等）、车载端侧方案（SuperMate / AI Box）、具身智能（MiniCPM-Robot 系列与 RoboHarness 生态）及行业方案（CPM for Legal、智能体平台 PilotDeck）<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E22">[E22]</sup></td></tr>
+    <tr><th>注册资本（多时点口径）</th><td>不同来源与时点差异极大，须并列看待不得二选一：① 爱企查当前页（核准日期 2026-11-20）与天眼查快照（核准日期 2026-09-29）均载注册资本 36,000 万元，实缴字段在爱企查显示“32.7256万”；② 南都 2026 年 8 月 IPO 辅导备案报道引备案报告载注册资本 154.5833 万元；③ BOSS 直聘招聘简介历史快照写注册资金 64.0135 万元。差异原因可能涉及股改折股、资本公积转增或平台字段更新时点，未见公司正式公告逐一解释<sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E4">[E4]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E24">[E24]</sup></td></tr>
+    <tr><th>训练算力预算与核心云/芯片供应商</th><td>年度训练算力采购预算总额未公开披露。已公开的合作与适配线索：与中国电信（2026 年 2 月 D 轮领投方）存在资本纽带，与华为昇腾（ForgeTrain 已适配昇腾）、英特尔（联合开发 AI Box 车载算力硬件）、百度智能云（法律大模型合作）有公开技术或生态合作，但均不等于排他性云算力采购合同<sup class="src" data-e="E6">[E6]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E10">[E10]</sup></td></tr>
+  </table>
+  <h3 class="block-title" id="s1-biz">业务与竞争力</h3>
+  <p><b>业务轮廓（按“技术底座 → 终端变现 → 新增长曲线”三层拆解）：</b></p>
+  <p>① 端侧基座与多模态模型（技术底座＋开源生态）——核心为 MiniCPM“面壁小钢炮”系列。2026-09-07 开源 MiniCPM5-2B（总参 2,516,756,480、非嵌入参数 1,981,982,720、42 层、上下文 131,072 token，Apache 2.0）；官网 2026-10-13 发布 MiniCPM-V 4.7（35B-A3B MoE 与 1B 两版本，宣传“350 亿参数 MoE 手机平板 3GB 内存畅跑”）。MiniCPM-o 4.5 参数在报道中有 8B（CNCC 稿）与 9B（36氪稿）两种写法，官方全模态技术细节含 Omni-Flow、InfLLM-V2 等。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E20">[E20]</sup></p>
+  <p>② 智能终端商业化（手机＋汽车＋PC/AIoT）——手机端：2026 年 7 月三星 Galaxy Z Fold8 Ultra 与 Fold8 被报道搭载 Galaxy AI 端侧模型能力，另有报道提及进入三星数款旗舰手机；汽车端：SuperMate 纯端侧座舱方案已搭载长安马自达 EZ-60、吉利银河 M9（2025 年 9 月量产交付），合作方口径提及上汽大众、广汽等 6 个品牌，并与安波福签署战略合作框架协议；与英特尔联合推出可插拔 AI Box。注意：SuperMate“30 万辆”为预计到 2026 年底的搭载目标而非已交付量。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E20">[E20]</sup></p>
+  <p>③ 具身智能与行业/AI4AI 工具链（培育期）——具身方向推出 MiniCPM-RobotManip（1.5B 参数端侧 VLA）、MiniCPM-RobotTrack，并与吉利在 2026 WAIC 联合发布具身智能体框架 RoboHarness（基于 2026 年 4 月发布的 EmbodiedClaw 演进）；企业级与法律方向有智能体平台 PilotDeck、CPM for Legal（官网称 100+ 专业技能），早期落地包括 2024 年 7 月深圳中院司法大模型与 11 月“法信法律基座大模型”；AI4AI 方向有 ForgeTrain（AI 编写训练框架，官网自述 H100 MFU 较 Megatron-LM 提升约 8%–10%）与量化压缩 BitCPM-CANN 等工具链。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E23">[E23]</sup><sup class="src" data-e="E10">[E10]</sup><sup class="src" data-e="E1">[E1]</sup></p>
+  <p><b>产业链位置：</b>AI 产业链中游偏底层的“模型能力供应商”，刻意保持跨芯片、跨终端生态中立（避免深度绑定单一互联网巨头而失去其他 OEM 客户）。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E20">[E20]</sup></p>
+  <p>上游：算力芯片（英伟达 H100 训练测试、华为昇腾适配、英特尔车载 SoC 生态）与云基础设施（中国电信等）；端侧模型需在消费电子既定 DRAM/闪存与功耗约束内优化。<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E20">[E20]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E6">[E6]</sup></p>
+  <p>下游：智能手机 OEM（三星等）、整车厂与 Tier-1（吉利、长安马自达、上汽大众、广汽、安波福、北汽推进中）、PC 与 IoT 厂商、政法及企业级客户。下游客户自身掌握终端入口与议价权。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+  <p>竞争与合规面：端侧已进入巨头主航道：苹果 2026 年 6 月公布第三代 Foundation Models（AFM 3 Core 约 3B；Advanced 版 20B 总参数稀疏激活约 1–4B），Google 扩展 Gemini Nano；国内有 Qwen MNN、GLM AutoGLM-Phone 等方案。2024 年 5 月曾发生 Llama3-V 套壳/相似度争议风波（相关稿回溯）。端侧备案合规推进中（2026 年 7 月报道提及 7 款手机端侧 AI 服务完成备案）。<sup class="src" data-e="E20">[E20]</sup><sup class="src" data-e="E23">[E23]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+  <p><b>核心竞争力与客观边界（正反并陈）：</b></p>
+  <p>① 学术与密度定律方法论——《Nature Machine Intelligence》论文《Densing law of LLMs》（2025-11-06 在线发表，开放获取，第一作者 Chaojun Xiao/肖朝军）统计 51 个开源预训练基座模型，提出最大能力密度约每 3.5 个月翻倍的经验规律；注意公开宣传中的密度口径经历了从早期“8 个月”到招聘/媒体“100 天（3.3 个月）”再到论文“3.5 个月”的演变，不宜混作同一精确常数。<sup class="src" data-e="E13">[E13]</sup><sup class="src" data-e="E20">[E20]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E24">[E24]</sup></p>
+  <p>② 小模型评测与端侧工程化——七牛云技术解析引官方数据称 MiniCPM5-2B 在官方选定对比集均分 53.9、高于所列更大模型最高 51.1，且原文明确提示“数据来自模型发布方自己选定的对比集和评测集，第三方独立复测结果尚未大规模出现”；李大海援引 AA-Index 称 MiniCPM5-1B 接近 GPT-4o，但深度稿指出单一榜单不能覆盖推理、代码、多模态与真实任务综合能力。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+  <p>③ 开源生态与开发者心智——MiniCPM 系列开源协议友好（MiniCPM5-2B 为 Apache 2.0）；GitHub 官方 API 实时读取（2026-12-23）：OpenBMB/MiniCPM 仓库 12,209 Star / 851 Fork；原 MiniCPM-V 接口重定向后的目标仓库 OpenBMB/MiniCPM-o 为 27,297 Star / 2,144 Fork；OpenBMB 组织公开仓库 95 个、Follower 7,701 人。注意 Star 数与官方“累计下载量”是不同维度指标，不可混算。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E14">[E14]</sup><sup class="src" data-e="E15">[E15]</sup><sup class="src" data-e="E16">[E16]</sup></p>
+  <p><b>护城河判断：</b>主要是模型小型化与端侧工程适配的先发积累、学术品牌与开源社区影响力；端侧推理框架与量化（BitCPM 等）、跨 SoC 适配经验构成中等宽度工程壁垒。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E11">[E11]</sup></p>
+  <p><b>短板与脆弱点（如实写）：</b>巨头（苹果、Google、阿里 Qwen、智谱等）拥有自有终端入口或操作系统分发优势，端侧模型能力本身易被追赶；面壁作为独立第三方模型商缺乏自有硬件入口，商业化议价权受制于 OEM 与车企。且“3.3 个月减半”等宣传口径与论文 3.5 个月存在差异，技术宣传与可验证商业收入之间存在明显落差。<sup class="src" data-e="E20">[E20]</sup><sup class="src" data-e="E23">[E23]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E24">[E24]</sup></p>
+  <h3 class="block-title" id="s1-fin">财务数据</h3>
+  <p class="note">口径说明（重要）：面壁智能为非上市公司，无公开经审计财务报表。本报告严格区分：① 工商/辅导备案注册资本口径（见表1 附注与基本信息扩展行）；② 股权融资与估值口径（图1、表1 均来自投资方披露、融资新闻稿或知情人士转述，非审计数据）；③ 官方披露模型下载量与 GitHub API 实时指标（表2、图2，统计平台与截止时间各不相同）；④ 商业化营收与成本缺口（如实列为 missing，不用融资金额或下载量倒推收入）。研究锚点日期：2026-12-23。</p>
+  <p style="margin-top:14px"><b>图1｜面壁智能主要股权融资与资本运作时间线（2023—2026）</b></p>
+  <div class="timeline">
+    <div class="tl-node"><div class="tl-dot"></div><div class="tl-card"><b>数千万元人民币（报道口径）</b>2023-04 ｜<span class="who">天使轮融资：知乎领投、智谱 AI 跟投；此前 2022 年 8 月注册成立</span><sup class="src" data-e="E6">[E6]</sup></div></div>
+    <div class="tl-node"><div class="tl-dot"></div><div class="tl-card"><b>未披露具体金额（新一轮融资）</b>2024-04 ｜<span class="who">春华创投、华为哈勃领投，北京市人工智能产业投资基金等跟投（工商变更与媒体披露口径）</span><sup class="src" data-e="E7">[E7]</sup><sup class="src" data-e="E6">[E6]</sup></div></div>
+    <div class="tl-node"><div class="tl-dot"></div><div class="tl-card"><b>未披露总额（数亿元级报道）</b>2024-12 ｜<span class="who">龙芯创投、鼎晖百孚、中关村科学城基金、赛富基金联合领投，北京 AI 基金、清科创投跟投</span><sup class="src" data-e="E10">[E10]</sup></div></div>
+    <div class="tl-node"><div class="tl-dot"></div><div class="tl-card"><b>数亿元人民币（官宣口径）</b>2025-05-21 ｜<span class="who">洪泰基金、国中资本、清控金信、茅台基金投资；同期官宣 MiniCPM 下载量破 1000 万</span><sup class="src" data-e="E8">[E8]</sup></div></div>
+    <div class="tl-node"><div class="tl-dot"></div><div class="tl-card"><b>数亿元人民币（C 轮）</b>2025-12-23 ｜<span class="who">京国瑞、国科投资、中金保时捷基金、米聚资本、和基投资等（证券时报报道）</span><sup class="src" data-e="E9">[E9]</sup></div></div>
+    <div class="tl-node"><div class="tl-dot"></div><div class="tl-card"><b>数亿元＋未披露总额（D 轮 / D+ 轮）</b>2026-02 至 2026-04 ｜<span class="who">2 月中国电信领投 D 轮（中信金石、中信私募跟投）；4 月深创投与汇川产投联合领投 D+</span><sup class="src" data-e="E6">[E6]</sup></div></div>
+    <div class="tl-node"><div class="tl-dot"></div><div class="tl-card"><b>上半年累计超 50 亿元；估值超 200 亿元（知情人士口径）</b>2026-07-15 ｜<span class="who">投资界报道完成新一轮融资，引入国家级基金、央企及车企等投资方；估值未经独立第三方审计验证</span><sup class="src" data-e="E7">[E7]</sup></div></div>
+    <div class="tl-node"><div class="tl-dot"></div><div class="tl-card"><b>股份制改造与 A 股 IPO 辅导备案</b>2026-08 ｜<span class="who">8 月 5 日完成股份公司名称变更；8 月披露中信证券辅导备案报告（辅导备案注册资本字段 154.5833 万元）</span><sup class="src" data-e="E3">[E3]</sup><sup class="src" data-e="E5">[E5]</sup></div></div>
+  </div>
+  <p class="note">注：以上金额与估值均为公开报道或知情人士口径，公司未公开完整历次增资协议与投后股权稀释表；注册资本在辅导备案报道（154.5833 万元）与当前工商聚合页（36,000 万元）之间存在数量级差异，本报告并列保留、不作推算调平。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E21">[E21]</sup></p>
+  <p style="margin-top:14px"><b>表1｜公开融资轮次与估值信息分层核验</b><sup class="src" data-e="E6">[E6]</sup><sup class="src" data-e="E7">[E7]</sup><sup class="src" data-e="E10">[E10]</sup><sup class="src" data-e="E8">[E8]</sup><sup class="src" data-e="E9">[E9]</sup></p>
+  <table class="t">
+    <tr><th>时间</th><th>轮次／事件</th><th>公开金额口径</th><th>披露投资方／信源</th><th>证据性质与边界</th></tr>
+    <tr><th>2023年4月</th><td>天使轮</td><td>数千万元（媒体稿）</td><td>知乎领投、智谱 AI 跟投</td><td>媒体梳理稿转述（来源说法）</td></tr>
+    <tr><th>2024年4月</th><td>战略/新一轮</td><td>未披露具体金额</td><td>春华创投、华为哈勃领投，北京 AI 基金等跟投</td><td>投资界回顾与媒体梳理（来源说法）</td></tr>
+    <tr><th>2024年12月</th><td>B 轮相关融资</td><td>未披露总额</td><td>龙芯创投、鼎晖百孚、中关村科学城基金、赛富基金等</td><td>爱集微当期报道（来源说法）</td></tr>
+    <tr><th>2025年5月</th><td>新一轮（媒体记 B 轮阶段）</td><td>数亿元</td><td>洪泰基金、国中资本、清控金信、茅台基金</td><td>凤凰网当期融资稿（来源说法）</td></tr>
+    <tr><th>2025年12月</th><td>C 轮</td><td>数亿元</td><td>京国瑞、国科投资、中金保时捷基金、米聚资本、和基投资</td><td>证券时报报道（来源说法）</td></tr>
+    <tr><th>2026年2月</th><td>D 轮</td><td>数亿元</td><td>中国电信领投，中信金石、中信私募跟投</td><td>媒体梳理稿（来源说法）</td></tr>
+    <tr><th>2026年4月</th><td>D+ 轮</td><td>未披露具体金额</td><td>深创投与汇川产投联合领投</td><td>媒体梳理稿（来源说法）</td></tr>
+    <tr><th>2026年1—6月（上半年累计）</th><td>多轮合计＋新一轮</td><td>累计融资超 50 亿元；估值超 200 亿元</td><td>国家级基金、央企、车企等（投资界引“知情人士”）</td><td>非官方审计披露，估值信源集中度高</td></tr>
+  </table>
+  <p class="note">注：搜狐时间线稿与南都稿对 2024—2025 轮次命名（B/C/D 序列）存在合并或拆分差异，本表保留各报道原始金额与投资方表述，不强行统一年份轮次编号。<sup class="src" data-e="E6">[E6]</sup><sup class="src" data-e="E5">[E5]</sup></p>
+  <p style="margin-top:14px"><b>表2｜MiniCPM 生态指标分层对照（下载量、榜单与 GitHub 指标不可混算）</b><sup class="src" data-e="E8">[E8]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E11">[E11]</sup></p>
+  <table class="t">
+    <tr><th>时点／读取日</th><th>指标类型</th><th>公开数值</th><th>来源口径说明</th></tr>
+    <tr><th>2025年5月（官宣时点）</th><td>全平台累计下载量</td><td>突破 1000 万次</td><td>融资新闻稿官方宣传口径</td></tr>
+    <tr><th>2026年6月30日</th><td>开源模型系列累计下载量</td><td>突破 3800 万次</td><td>WAIC 2026 端侧论坛报道口径</td></tr>
+    <tr><th>2026年8月（报道读取期）</th><td>开源模型累计下载量</td><td>超 4300 万次</td><td>南方都市报上市辅导报道口径</td></tr>
+    <tr><th>2026年10月（论坛时点）</th><td>MiniCPM 系列累计下载量</td><td>突破 6000 万次；称 17 次发布 17 次登顶 Hugging Face</td><td>CNCC 2026 论坛报道转述厂商口径，未附分平台后台截图</td></tr>
+    <tr><th>2026-12-23（API 实时）</th><td>GitHub 仓库 Star / Fork</td><td>MiniCPM：12,209 / 851；MiniCPM-o：27,297 / 2,144</td><td>GitHub 官方 REST API 已核实元数据；原 MiniCPM-V 接口重定向至 MiniCPM-o</td></tr>
+    <tr><th>2026-12-23（API 实时）</th><td>OpenBMB 组织公开仓库与关注者</td><td>95 个公开仓库；7,701 Followers</td><td>GitHub 官方 REST API 组织元数据</td></tr>
+  </table>
+  <p class="note">注：官方“累计下载量”通常包含 Hugging Face、魔搭等多渠道分发累计（具体统计范围未见审计披露），与 GitHub Star 不构成同一量纲；本轮 Hugging Face API 独立汇总请求超时未获数据，不据此推算下载量真伪。<sup class="src" data-e="E14">[E14]</sup><sup class="src" data-e="E15">[E15]</sup><sup class="src" data-e="E16">[E16]</sup></p>
+  <p style="margin-top:14px"><b>图2｜官方宣传口径 MiniCPM 累计下载量时点演进（单位：万次）</b><sup class="src" data-e="E8">[E8]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E11">[E11]</sup></p>
+<div class="chart-scroll"><svg width="660" height="255" viewBox="0 0 660 255" role="img" aria-label="图2 累计下载量（万次，官方披露口径）柱状图（2025年5月–2026年10月）" data-md="| 类目 | 累计下载量（万次，官方披露口径） |
+|---|---|
+| 2025年5月 | 1000 |
+| 2026年6月30日 | 3800 |
+| 2026年8月 | 4300 |
+| 2026年10月 | 6000 |" style="margin:6px 0 4px; max-width:100%; --chart-minw:605px;">
+    <rect x="70" y="10" width="10" height="10" fill="#1a56a0" rx="2"/>
+    <text x="86" y="19" font-size="12" fill="#1f2733">累计下载量（万次，官方披露口径）</text>
+    <rect x="125.0" y="178.3" width="30" height="26.7" fill="#1a56a0" rx="2"/>
+    <text x="140.0" y="173" font-size="12" fill="#1a56a0" text-anchor="middle">1000</text>
+    <rect x="265.0" y="103.7" width="30" height="101.3" fill="#1a56a0" rx="2"/>
+    <text x="280.0" y="98" font-size="12" fill="#1a56a0" text-anchor="middle">3800</text>
+    <rect x="405.0" y="90.3" width="30" height="114.7" fill="#1a56a0" rx="2"/>
+    <text x="420.0" y="85" font-size="12" fill="#1a56a0" text-anchor="middle">4300</text>
+    <rect x="545.0" y="45.0" width="30" height="160.0" fill="#1a56a0" rx="2"/>
+    <text x="560.0" y="40" font-size="12" fill="#1a56a0" text-anchor="middle">6000</text>
+    <line x1="50" y1="205.0" x2="640" y2="205.0" stroke="#e3e8ef" stroke-width="1.5"/>
+    <text x="140.0" y="227" font-size="12.5" fill="#1f2733" text-anchor="middle">2025年5月</text>
+    <text x="280.0" y="227" font-size="12.5" fill="#1f2733" text-anchor="middle">2026年6月30日</text>
+    <text x="420.0" y="227" font-size="12.5" fill="#1f2733" text-anchor="middle">2026年8月</text>
+    <text x="560.0" y="227" font-size="12.5" fill="#1f2733" text-anchor="middle">2026年10月</text>
+  </svg></div>
+  <p class="note">说明：各时点均取自不同报道转述的官方口径，统计窗口与平台覆盖范围未逐项披露审计细则；2026 年 6 月 30 日至 10 月约 3.5 个月增长约 2200 万次（按宣传数字直算），仅作声量参考，不代表付费调用量或商业收入。</p>
+  <div class="missing">核心财务缺口：经审计营业收入、净利润、毛利率、研发费用与现金储备均未公开披露（非上市辅导期企业，辅导备案报告全文未公开上网；截至 2026-12-23 公开报道亦明确指出其尚未披露实际收入、毛利率与客户续约情况）。</div>
+  <div class="missing">商业化拆分缺口：手机 OEM 授权单价（License/版税 NRE 模式）、汽车座舱单车授权费与量产分成、具身模型合同金额、ARR/经常性收入占比及客户续约率均未公开披露；官方披露的“30 万辆”为 2026 年度预期搭载目标而非已完成交付结算量。</div>
+  <p style="margin-top:14px"><b>资本化与估值的中立解读（正反证据并列）</b></p>
+  <p>支持面：2026 年 6 月陆家嘴论坛宣布科创板第五套上市标准适用范围扩大至人工智能领域，为尚未形成稳定利润的大模型企业打开境内上市政策通道；面壁 2026 年引入中国电信、深创投、国家级基金与车企资本，兼具资金与产业生态背书，8 月已启动中信证券辅导备案。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E6">[E6]</sup><sup class="src" data-e="E7">[E7]</sup><sup class="src" data-e="E5">[E5]</sup></p>
+  <p>风险面：OFweek 评论稿梳理指出，“估值超 200 亿”公开报道的信息源头集中于投资方（如清控金信资本相关渠道）主动释放或“知情人士”透露，缺乏独立第三方估值报告或公开成交文件支撑；部分一级市场投资人公开质疑头部大模型“存在显著估值泡沫”“脱离实际盈利逻辑”。同稿提及 2026 年上半年国内具身智能及机器人融资总额 460 亿元（前五个月 437 起、约 489 亿元——原文两处统计口径并存），赛道资本过热与退潮风险并存。上述为媒体评论与受访者观点，非审计结论。<sup class="src" data-e="E21">[E21]</sup></p>
+  <p>市场天花板与收入现实：深度稿援引弗若斯特沙利文预测，端侧 AI 市场规模从 2025 年 3219 亿元增至 2029 年 1.22 万亿元（第三方行业预测口径，非面壁收入）；但同一报道指出，面壁三条商业化管线（手机、汽车、企业级）至今未披露实际收入、毛利率与客户续约情况，且消费端助手产品 Luca 面对豆包（月活 3.82 亿）与千问（月活 1.67 亿）等巨头超级 App 时缺乏入口优势。<sup class="src" data-e="E22">[E22]</sup></p>
+  <div class="export-row"><button class="export-btn" data-sec="p1" data-name="1.0企业概览" title="导出为 Markdown 文件">导出 MD</button></div>
+</section>
+
+<section class="page" id="p2">
+  <div class="page-title"><span class="no">2.0</span><span>经营事件与信号</span></div>
+  <div class="page-lead">以下信号按“事实依据—为什么重要—对关注方向的影响”三段组织，区分已核实事实、厂商宣传口径与评论推断。</div>
+  <div class="signal" id="sig1">
+    <h4>信号一：200 亿估值与股改辅导背后的“政策窗口＋国资产业资本”驱动</h4>
+    <p><span class="lbl">事实依据：</span>2026 年上半年公司累计融资超 50 亿元、估值口径超 200 亿元，引入国家级基金、央企（中国电信 D 轮领投）及车企资本；8 月完成股改（北京面壁智能科技股份有限公司）并备案中信证券 IPO 辅导。同期科创板第五套标准扩展至人工智能领域。<sup class="src" data-e="E7">[E7]</sup><sup class="src" data-e="E6">[E6]</sup><sup class="src" data-e="E3">[E3]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+    <p><span class="lbl">为什么重要：</span>资本结构从早期财务 VC 转向国资与产业资本，既补充了大模型训练与端侧交付的重资金需求，也与科创板政策窗口形成共振；但估值数字主要来自知情人士与投资方口径，缺独立审计和定价文件。<sup class="src" data-e="E21">[E21]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+    <p><span class="lbl">对关注方向的影响：</span>若用于投资/合作尽调，应将“融资总额与估值”列为待索证项（要求查验增资协议、验资报告与最新股东名册），不能直接把新闻稿估值作为公允价值锚。<sup class="src" data-e="E7">[E7]</sup><sup class="src" data-e="E6">[E6]</sup><sup class="src" data-e="E3">[E3]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E21">[E21]</sup></p>
+  </div>
+  <div class="signal" id="sig2">
+    <h4>信号二：汽车座舱从单点示范走向多品牌定点，但“30 万辆”目标被部分媒体误写为已交付</h4>
+    <p><span class="lbl">事实依据：</span>SuperMate 智舱方案已搭载长安马自达 EZ-60（2025 年 4 月上市稿口径）、吉利银河 M9（2025 年 9 月量产交付）；雷升涛在南都采访中称 2026 年将完成超 30 万台量产车交付、合作车企涵盖 6 个品牌；另有与安波福战略合作、与英特尔联合推出 AI Box。深度稿专门纠偏：公开口径为“预计到 2026 年底有 30 万辆汽车搭载”，是年度目标而非已完成交付量。<sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+    <p><span class="lbl">为什么重要：</span>前装汽车市场验证周期长、安全与车规要求高，多车型量产证明工程交付能力；但“目标装车量”与“确认收入装车量”之间存在年降、选配率、软件授权确认时点等多重折扣。<sup class="src" data-e="E22">[E22]</sup></p>
+    <p><span class="lbl">对关注方向的影响：</span>评估汽车业务价值时，核心应核查单车授权费（License Fee）、保底采购条款、NRE 开发费与定点函转化率，而非采用媒体转载的 30 万“已交付”口径。<sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+  </div>
+  <div class="signal" id="sig3">
+    <h4>信号三：手机旗舰 OEM 突破（三星折叠屏）打开想象空间，同时直面苹果/谷歌自研与巨头生态挤压</h4>
+    <p><span class="lbl">事实依据：</span>南都报道 MiniCPM 相关端侧能力搭载三星 Galaxy Z Fold8 Ultra 与 Fold8 的 Galaxy AI 端侧模型能力，并提及未来更多手机合作；官网与媒体显示 MiniCPM-V 支持 iOS、Android 与 HarmonyOS 部署。但同期苹果自研 AFM 3 Core（约 3B）及稀疏激活 Advanced 版（20B 总参激活 1–4B）、Google Gemini Nano 加速本地部署。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E23">[E23]</sup><sup class="src" data-e="E20">[E20]</sup></p>
+    <p><span class="lbl">为什么重要：</span>进入全球头部手机供应链意味着模型压缩与内存控制（如 3GB 内存运行 MoE 宣传）获得工程认可；然而手机 OEM 同时采购多家模型或自研，模型层可替代性强、议价空间有限。<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E20">[E20]</sup></p>
+    <p><span class="lbl">对关注方向的影响：</span>后续重点跟踪合作是“预装系统级助手”还是“可选功能模块”、是否排他、以及单机授权定价；第三方横评指出移动端长期记忆与权限调用往往仍需开发者自建，工程落地门槛不可低估。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E23">[E23]</sup><sup class="src" data-e="E20">[E20]</sup><sup class="src" data-e="E1">[E1]</sup></p>
+  </div>
+  <div class="signal" id="sig4">
+    <h4>信号四：技术叙事从“小模型”升级为“密度定律＋AI4AI 自进化”，但基准自评与宣传口径需打折</h4>
+    <p><span class="lbl">事实依据：</span>《Nature Machine Intelligence》论文给出约 3.5 个月密度翻倍规律（51 个模型样本）；招聘页与早期宣传存在“3.3 个月（100 天）减半”口径；官网宣传 ForgeTrain 由 AI 编写、H100 实测 MFU 较 Megatron-LM 提升约 8%–10%、适配昇腾；MiniCPM5-2B 官方对比集均分 53.9 vs 对比模型最高 51.1。<sup class="src" data-e="E13">[E13]</sup><sup class="src" data-e="E24">[E24]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E12">[E12]</sup></p>
+    <p><span class="lbl">为什么重要：</span>AI4AI（用 AI 优化训练与算子）若属实可部分对冲算力成本劣势；但 MiniCPM5-2B 解析稿明确提示官方评测集自评、第三方独立复测尚未大规模出现，李大海“接近 GPT-4o”说法亦被指出依赖单一 AA-Index 榜单。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+    <p><span class="lbl">对关注方向的影响：</span>技术尽调应要求第三方盲测、统一提示词与真实业务集复测，并核查 ForgeTrain 在非 H100 环境及长训稳定性上的可复现证据。<sup class="src" data-e="E13">[E13]</sup><sup class="src" data-e="E24">[E24]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+  </div>
+  <div class="signal" id="sig5">
+    <h4>信号五：具身智能密集发布并绑定吉利场景，但演示指标与规模化商业收入仍有距离</h4>
+    <p><span class="lbl">事实依据：</span>2026 WAIC 上面壁与吉利人工智能中心联合发布 RoboHarness 具身智能体框架（基于 2026 年 4 月 EmbodiedClaw 演进），应用于吉利仓储场景作业与探索；MiniCPM-RobotManip 仅 1.5B 参数，官方披露 RMBench 得分约 53 分（对比 π0.5 约 10 分），另有 SimpleMemVLA 记忆上下文研究与 VLA 模型发布。<sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E17">[E17]</sup></p>
+    <p><span class="lbl">为什么重要：</span>小参数 VLA 若能在端侧低算力硬件运行，契合仓储/制造降本需求；但 RMBench 主要测上下文记忆操作任务，不能代表全部机器人泛化能力，仓储常态化作业距离大规模收费部署仍需验证。<sup class="src" data-e="E22">[E22]</sup></p>
+    <p><span class="lbl">对关注方向的影响：</span>对具身方向宜按“期权型投入”看待：跟踪付费试点数量、单站部署成本与人工替代效率，警惕一级市场具身融资过热（2026H1 行业融资 460 亿元口径）外溢推高估值。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E21">[E21]</sup></p>
+  </div>
+  <h3 class="block-title" id="sig-dyn">近期动态时间线（按事件时点排列）</h3>
+  <ul class="dyn-list">
+    <li><b>d1</b>｜2025-11-06｜《Densing law of LLMs》在《Nature Machine Intelligence》在线发表（开放获取），系统提出并验证模型能力密度经验定律。<sup class="src" data-e="E13">[E13]</sup></li>
+    <li><b>d2</b>｜2025-12-23｜宣布完成数亿元 C 轮融资（京国瑞、国科投资、中金保时捷基金等），证券时报同日报道其端侧模型已搭载 EZ-60 与银河 M9。<sup class="src" data-e="E9">[E9]</sup></li>
+    <li><b>d3</b>｜2026-02 / 2026-04｜先后完成中国电信领投 D 轮、深创投与汇川产投联合领投 D+ 轮；4 月北京车展发布新版 SuperMate 并展示与英特尔合作的 AI Box。<sup class="src" data-e="E6">[E6]</sup><sup class="src" data-e="E19">[E19]</sup></li>
+    <li><b>d4</b>｜2026-06 / 2026-07｜科创板第五套标准拟扩展至 AI 领域（6 月陆家嘴论坛宣布）；6 月 30 日 MiniCPM 累计下载量官宣破 3800 万；7 月 15 日曝出上半年累计融资超 50 亿、估值超 200 亿；7 月 19 日 WAIC 联合吉利发布 RoboHarness。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E7">[E7]</sup><sup class="src" data-e="E18">[E18]</sup></li>
+    <li><b>d5</b>｜2026-08｜8 月 5 日企业名称由有限责任公司变更为股份有限公司；8 月披露 A 股上市辅导备案（中信证券），同期报道披露三星折叠屏搭载与累计下载超 4300 万次。<sup class="src" data-e="E3">[E3]</sup><sup class="src" data-e="E5">[E5]</sup></li>
+    <li><b>d6</b>｜2026-09-07｜开源 MiniCPM5-2B（总参约 25.17 亿、非嵌入约 19.82 亿，128K 上下文，Apache 2.0）。<sup class="src" data-e="E12">[E12]</sup></li>
+    <li><b>d7</b>｜2026-09-29 / 2026-11-20｜天眼查与爱企查聚合页分别记录工商核准日期为 2026-09-29 与 2026-11-20（当前注册资本字段均显示 36,000 万元，与辅导备案报道 154.5833 万元并存）。<sup class="src" data-e="E4">[E4]</sup><sup class="src" data-e="E2">[E2]</sup></li>
+    <li><b>d8</b>｜2026-10-13 / 2026-10（CNCC）｜10 月 13 日开源 MiniCPM-V 4.7（35B-A3B 与 1B 版）；CNCC 2026 论坛报道披露 MiniCPM 系列累计下载突破 6000 万次、多位首席科学家公开分工。<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E11">[E11]</sup></li>
+    <li><b>d9</b>｜2026-12-23（本次实时核验）｜GitHub API 实时核验 OpenBMB/MiniCPM 12,209 Star、OpenBMB/MiniCPM-o 27,297 Star、组织公开仓库 95 个；原 MiniCPM-V 仓库接口已重定向至 MiniCPM-o（仓库 ID 749647889，full_name 字段为 OpenBMB/MiniCPM-o），体现官方仓库整合演进。<sup class="src" data-e="E14">[E14]</sup><sup class="src" data-e="E15">[E15]</sup><sup class="src" data-e="E16">[E16]</sup></li>
+  </ul>
+  <div class="export-row"><button class="export-btn" data-sec="p2" data-name="2.0经营事件与信号" title="导出为 Markdown 文件">导出 MD</button></div>
+</section>
+
+<section class="page" id="p3">
+  <div class="page-title"><span class="no">3.0</span><span>业务及技术解析</span></div>
+  <div class="page-lead">机制分析从 IT 与业务运行视角拆解其研发、交付与商业化体系。所有“未确认”档位均明确写出未公开信息并纳入缺口清单保真。</div>
+  <div class="mech" id="mech1">
+    <h4>机制一：高密度端侧基座模型预训练与 AI4AI 自进化研发</h4>
+    <table class="t">
+      <tr><th>业务任务</th><td>围绕端侧算力/内存受限场景设计稠密或 MoE 架构，迭代 MiniCPM 基座、多模态与全模态模型<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E1">[E1]</sup></td></tr>
+      <tr><th>业务系统</th><td>自研预训练与数据管线、ForgeTrain AI 编写训练框架、BitCPM-CANN 压缩量化与昇腾适配栈<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E12">[E12]</sup></td></tr>
+      <tr><th>功能需求</th><td>高样本效率训练数据配比、长上下文（131,072 token）注意力优化（InfLLM-V2 等）、端侧内存压缩<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E1">[E1]</sup></td></tr>
+      <tr><th>负载特性</th><td>训练侧依赖高端 GPU（如 H100）集群 MFU 优化；推理侧负载以手机/车机 SoC 低功耗实时推理为主<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E20">[E20]</sup></td></tr>
+      <tr><th>运行方式</th><td>基座版本周期性开源发布（2025-11 论文、2026-09 MiniCPM5-2B、2026-10 MiniCPM-V 4.7），论文与开源社区协同<sup class="src" data-e="E13">[E13]</sup><sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E1">[E1]</sup></td></tr>
+      <tr><th>对业务结果的影响</th><td>决定模型在 OEM 选型中的“同等内存跑更强模型”指标与单位训练算力产出<sup class="src" data-e="E20">[E20]</sup><sup class="src" data-e="E22">[E22]</sup></td></tr>
+      <tr><th>关联的 IT 能力</th><td>大规模分布式训练调度、AI4AI 自动代码生成与验证沙箱、多芯片推理编译与量化评测平台<sup class="src" data-e="E1">[E1]</sup></td></tr>
+    </table>
+    <p class="kn"><span class="k1">已确认：</span>已确认其具备从基座预训练、长上下文架构到量化压缩的全栈自研公开产出，论文与开源权重可公开查验。<sup class="src" data-e="E13">[E13]</sup><sup class="src" data-e="E12">[E12]</sup></p>
+    <p class="kn"><span class="k2">未确认：</span>具体训练集群卡数、年度训练算力租赁费用、数据版权采购成本及自有 IDC 规模未公开披露；ForgeTrain 的 MFU 提升数字目前主要为官网自述。<sup class="src" data-e="E1">[E1]</sup></p>
+    <p class="evi">相关信号：信号四（密度定律与 AI4AI 叙事）；研发人员含多名清华系首席科学家（见高管背景）。<sup class="src" data-e="E11">[E11]</sup></p>
+  </div>
+  <div class="mech" id="mech2">
+    <h4>机制二：SuperMate 纯端侧智能座舱与 AI Box 前装交付机制</h4>
+    <table class="t">
+      <tr><th>业务任务</th><td>将端侧多模态模型嵌入车载座舱，提供离线语音/视觉交互、GUI Agent 与主动服务，并向整车前装供应链交付<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E19">[E19]</sup></td></tr>
+      <tr><th>业务系统</th><td>SuperMate 座舱软件栈、与英特尔联合开发的 AI Box 可插拔车载算力硬件、安波福供应链渠道合作框架<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E22">[E22]</sup></td></tr>
+      <tr><th>功能需求</th><td>弱网/断网环境本地可用、车规级低延迟与功耗控制、跨车型 SoC 适配、多模态感知决策执行闭环<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E19">[E19]</sup></td></tr>
+      <tr><th>负载特性</th><td>车机运行时算力受座舱域控芯片约束，需在有限 DRAM 下维持多模态并发与低首字延迟；车型 SOP 节点驱动交付波峰<sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E20">[E20]</sup></td></tr>
+      <tr><th>运行方式</th><td>车型定点 → 联合适配与车规测试 → SOP 量产装车 → 后续 OTA 迭代；不同车型量产时间分散（EZ-60、银河 M9 等）<sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E5">[E5]</sup></td></tr>
+      <tr><th>对业务结果的影响</th><td>若单车授权模式跑通可形成随车型销量线性增长的高毛利软件收入；若依赖硬件盒子则毛利率受 BOM 成本约束（推断）<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E19">[E19]</sup></td></tr>
+      <tr><th>关联的 IT 能力</th><td>车规级 CI/CD 与 HIL 仿真测试台架、跨芯片编译工具链、OTA 版本管理与座舱数据闭环（端侧隐私约束下）<sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E23">[E23]</sup></td></tr>
+    </table>
+    <p class="kn"><span class="k1">已确认：</span>EZ-60、银河 M9 等车型公开搭载已有多个独立报道交叉印证，并与安波福签署战略合作框架协议。<sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+    <p class="kn"><span class="k2">未确认：</span>单车授权费单价与分成比例未公开披露；30 万辆为 2026 年底预期搭载目标而非已完成交付结算量，实际上车激活率未公开。<sup class="src" data-e="E22">[E22]</sup></p>
+    <p class="evi">相关信号：信号二（30 万辆目标纠偏与车企定点）。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+  </div>
+  <div class="mech" id="mech3">
+    <h4>机制三：手机 OEM 端侧模型授权与跨平台部署机制</h4>
+    <table class="t">
+      <tr><th>业务任务</th><td>向手机厂商提供端侧多模态/语言模型能力，嵌入系统级 AI 助手、相册、摘要等本地功能<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E20">[E20]</sup></td></tr>
+      <tr><th>业务系统</th><td>MiniCPM-V 移动端适配栈（支持 iOS、Android 与 HarmonyOS）、模型压缩量化工具与 MobileCPM 开源参考<sup class="src" data-e="E23">[E23]</sup><sup class="src" data-e="E12">[E12]</sup></td></tr>
+      <tr><th>功能需求</th><td>极低内存占用（官网宣传 35B-A3B MoE 可 3GB 内存运行）、首字时延、功耗发热控制、与手机 SoC NPU/GPU 深度协同<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E23">[E23]</sup></td></tr>
+      <tr><th>负载特性</th><td>峰值内存与 NPU 算子兼容是硬约束；旗舰机型高配内存先落地，逐步向中端机型下放<sup class="src" data-e="E20">[E20]</sup></td></tr>
+      <tr><th>运行方式</th><td>按旗舰机型发布节奏进行联合调试与系统认证（如三星 7 月折叠屏、7 月端侧 AI 备案），随手机出货预装<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E20">[E20]</sup></td></tr>
+      <tr><th>对业务结果的影响</th><td>旗舰 OEM 背书有助于树立技术标杆，但手机厂商多供应商策略压价，且苹果/三星自研模型会限制可授权范围<sup class="src" data-e="E20">[E20]</sup></td></tr>
+      <tr><th>关联的 IT 能力</th><td>移动端推理引擎适配（MNN/自研引擎）、NPU 算子离线转换工具、端侧权限与隐私安全沙箱<sup class="src" data-e="E23">[E23]</sup></td></tr>
+    </table>
+    <p class="kn"><span class="k1">已确认：</span>三星 Galaxy Z Fold8 Ultra 与 Fold8 相关端侧模型搭载已获南都报道，MiniCPM-V 跨 iOS/Android/HarmonyOS 部署有公开技术文档。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E23">[E23]</sup></p>
+    <p class="kn"><span class="k2">未确认：</span>与三星等 OEM 的具体授权计费方式（按台 Royalty 或一次性 NRE）、单机单价、预装机型出货保底量未公开披露。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E5">[E5]</sup></p>
+    <p class="evi">相关信号：信号三（旗舰 OEM 突破与苹果/谷歌自研挤压）。<sup class="src" data-e="E20">[E20]</sup><sup class="src" data-e="E5">[E5]</sup></p>
+  </div>
+  <div class="mech" id="mech4">
+    <h4>机制四：法律垂直模型与企业级 Agent 平台（PilotDeck / CPM for Legal）</h4>
+    <table class="t">
+      <tr><th>业务任务</th><td>面向政法、律所与企业知识密集型岗位提供法律知识问答、文书生成与多智能体工作流<sup class="src" data-e="E10">[E10]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E22">[E22]</sup></td></tr>
+      <tr><th>业务系统</th><td>法信法律基座大模型、深圳中院司法大模型、智能体平台 PilotDeck 与 CPM for Legal（官网称 100+ 技能）<sup class="src" data-e="E10">[E10]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E1">[E1]</sup></td></tr>
+      <tr><th>功能需求</th><td>法律条文与判例知识准确性、幻觉抑制、长卷宗检索增强（RAG）、私有化/专网部署安全合规<sup class="src" data-e="E10">[E10]</sup><sup class="src" data-e="E1">[E1]</sup></td></tr>
+      <tr><th>负载特性</th><td>单次推理并发较低但上下文长、文档解析负载重；政企客户验收与回款周期较长（行业一般规律，推断）<sup class="src" data-e="E22">[E22]</sup></td></tr>
+      <tr><th>运行方式</th><td>2024 年已有法院与法信合作标杆案例，2026 年升级为独立产品线（CPM for Legal 官网上架）与平台化方案<sup class="src" data-e="E10">[E10]</sup><sup class="src" data-e="E1">[E1]</sup></td></tr>
+      <tr><th>对业务结果的影响</th><td>可复用端侧私有化部署优势，避开纯云端价格战；但政企项目定制化重，规模化复制与收入确认周期是考验<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E10">[E10]</sup></td></tr>
+      <tr><th>关联的 IT 能力</th><td>私有知识库向量检索系统、权限隔离与审计日志、大模型评测与幻觉检测工具链<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E10">[E10]</sup></td></tr>
+    </table>
+    <p class="kn"><span class="k1">已确认：</span>2024 年 7 月深圳中院与 11 月“法信法律基座大模型”、百度智能云合作及 2026 年 CPM for Legal 官网上线均有公开记录。<sup class="src" data-e="E10">[E10]</sup><sup class="src" data-e="E1">[E1]</sup></p>
+    <p class="kn"><span class="k2">未确认：</span>政法与企业级客户实际签约数、单项目合同额、验收回款周期未公开披露（36氪深度稿明确指出 PilotDeck 未披露客户数量与收入贡献）。<sup class="src" data-e="E22">[E22]</sup></p>
+    <p class="evi">相关信号：信号一与财务缺口（三条商业化管线均未披露实际收入）。<sup class="src" data-e="E22">[E22]</sup></p>
+  </div>
+  <div class="mech" id="mech5">
+    <h4>机制五：端侧具身 VLA 模型与产业联合研发机制</h4>
+    <table class="t">
+      <tr><th>业务任务</th><td>研发端侧视觉-语言-动作（VLA）模型与具身智能体框架，面向仓储分拣、移动操作等机器人任务<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E17">[E17]</sup></td></tr>
+      <tr><th>业务系统</th><td>MiniCPM-RobotManip（1.5B）、MiniCPM-RobotTrack、SimpleMemVLA、RoboHarness 框架及底层 EmbodiedClaw<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E18">[E18]</sup></td></tr>
+      <tr><th>功能需求</th><td>视觉历史上下文记忆（SimpleMemVLA 不加专用记忆模块）、低参数端侧推理、长程操作任务规划与闭环控制<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E22">[E22]</sup></td></tr>
+      <tr><th>负载特性</th><td>机器人实时控制对端侧推理时延敏感；1.5B 参数设计明显瞄准边缘算力盒或本体嵌入式芯片<sup class="src" data-e="E22">[E22]</sup></td></tr>
+      <tr><th>运行方式</th><td>开源模型发布＋与头部产业方联合发布框架（如 7 月 19 日与吉利在 WAIC 联合发布）→ 仓储等真实场景探索验证<sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E17">[E17]</sup></td></tr>
+      <tr><th>对业务结果的影响</th><td>借助吉利等制造/物流场景方获取真实数据与验证环境，降低纯实验室 Demo 失真；但商业闭环尚处早期<sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E22">[E22]</sup></td></tr>
+      <tr><th>关联的 IT 能力</th><td>仿真到真机（Sim2Real）训练环境、机器人本体接口中间件、视觉数据采集与回放标注平台<sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E22">[E22]</sup></td></tr>
+    </table>
+    <p class="kn"><span class="k1">已确认：</span>与吉利联合发布 RoboHarness 及 1.5B RobotManip 模型参数/RMBench 自评成绩均有公开报道。<sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+    <p class="kn"><span class="k2">未确认：</span>具身业务付费客户数量、机器人本体合作伙伴出货量及单项目部署成本未公开披露；仓储常态化作业的实际ROI未披露。<sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+    <p class="evi">相关信号：信号五（具身密集发布与早期商业属性）。<sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E21">[E21]</sup></p>
+  </div>
+  <div class="export-row"><button class="export-btn" data-sec="p3" data-name="3.0业务及技术解析" title="导出为 Markdown 文件">导出 MD</button></div>
+</section>
+
+<section class="page" id="p4">
+  <div class="page-title"><span class="no">4.0</span><span>IT关注方向及跟进</span></div>
+  <div class="page-lead">关注方向按证据强度与商业确定性分为 s1（重点跟进）、s2（积极跟踪）、s3（谨慎观察）。所有建议均基于公开信息推断，非公司承诺。</div>
+  <div class="dir">
+    <div class="dir-head"><span class="tag s1">优先跟进</span><h4>D1｜端侧模型工程化能力与开源社区资产（确定性最高的底层资产）</h4></div>
+    <div class="basis">依据：MiniCPM5-2B 权重与参数公开可下载（Apache 2.0）、Nature Machine Intelligence 开放获取论文、GitHub API 实时核验过万 Star 仓库，技术资产真实性远高于商业估值宣传。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E13">[E13]</sup><sup class="src" data-e="E14">[E14]</sup><sup class="src" data-e="E15">[E15]</sup></div>
+    <p><span class="lbl">尽调切入：</span>直接拉取 MiniCPM5-2B 与 MiniCPM-V 4.7 在目标硬件（特定手机 SoC 或车机芯片）上的真实推理基准，绕开官方自选评测集局限（推断建议）。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E1">[E1]</sup></p>
+    <p><span class="lbl">生态验证：</span>核查 Hugging Face 第三方衍生微调模型数与实际企业二次开发案例，区分“开发者试用下载”与“商业授权采用”。<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E14">[E14]</sup></p>
+  </div>
+  <div class="dir">
+    <div class="dir-head"><span class="tag s2">值得研究</span><h4>D2｜汽车智能座舱量产收入核实（从“定点故事”走向“财务兑现”的关键）</h4></div>
+    <div class="basis">依据：多车型搭载已被多源交叉确认，但 30 万辆是年度目标而非已交付量，且公司从未披露单车授权费与收入。按 v2.4 规范对关键未证实项提出核查方向。<sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E22">[E22]</sup></div>
+    <p><span class="lbl">合同与装车核验：</span>建议调取前五大车企客户的定点通知书、已结算装车清单与单车授权合同，核对“预计 2026 年底 30 万辆”目标的季度实际达成率（推断建议）。单车授权费单价未公开披露是本方向最大的定价盲区。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E5">[E5]</sup></p>
+    <p><span class="lbl">供应链合作跟踪：</span>跟踪与安波福战略合作框架协议是否转化为具体主机厂项目定点，以及英特尔 AI Box 在北汽等车企的实际装车进度。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E19">[E19]</sup></p>
+  </div>
+  <div class="dir">
+    <div class="dir-head"><span class="tag s2">值得研究</span><h4>D3｜IPO 辅导与资本化路径（政策窗口打开，但需穿透估值泡沫与股权口径）</h4></div>
+    <div class="basis">依据：2026 年 8 月启动中信证券辅导、科创板第五套标准扩容至 AI；同时注册资本多时点口径（154.5833 万 vs 36,000 万元）与 200 亿估值信源集中问题并存。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E21">[E21]</sup></div>
+    <p><span class="lbl">工商与备案穿透：</span>向公司或辅导机构索取 2026 年股改验资报告与最新章程，核实注册资本从 154.5833 万元级到 36,000 万元的变动路径（股改折股/资本公积转增或工商平台字段异常），并核对港澳台投资属性对 A 股审核的影响（推断建议）。<sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E5">[E5]</sup></p>
+    <p><span class="lbl">估值锚重置：</span>将“超 200 亿估值”仅视为一级市场意向性报价区间参考，结合后续公开披露的营收审计数再评估 PS 倍数合理性。<sup class="src" data-e="E21">[E21]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+  </div>
+  <div class="dir">
+    <div class="dir-head"><span class="tag s3">持续观察</span><h4>D4｜具身智能与消费级 C 端助手（高热度、低可见收入的观察仓位）</h4></div>
+    <div class="basis">依据：具身方向与吉利合作属实但仅见早期场景探索；消费端 Luca 面对豆包月活 3.82 亿、千问 1.67 亿的碾压级入口劣势。<sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E22">[E22]</sup></div>
+    <p><span class="lbl">具身里程碑门槛：</span>设定观察门槛：只有当具身业务披露可复现的付费仓储/工厂批量订单（非联合实验室或框架协议）时再上调评级；同时注意 1.5B 模型 RMBench 53 分仅代表特定记忆任务基准（推断建议）。<sup class="src" data-e="E22">[E22]</sup></p>
+    <p><span class="lbl">C 端投入边界：</span>谨慎评估 Luca 等 C 端助手的获客成本，除非公司披露差异化硬件绑定渠道，否则不宜按消费级互联网独角兽给估值权重（观点/推断）。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E21">[E21]</sup></p>
+  </div>
+  <div class="export-row"><button class="export-btn" data-sec="p4" data-name="4.0IT关注方向及跟进" title="导出为 Markdown 文件">导出 MD</button></div>
+</section>
+
+<section class="page" id="p5">
+  <div class="page-title"><span class="no">5.0</span><span>来源索引与证据链</span></div>
+  <div class="page-lead">本报告共收录 24 个独立来源条目，全部于 2026-12-23 完成归档与 URL 复核：第一层来源包括公司官网、学术期刊官网与 GitHub 官方 API（企业自述与论文结论标“来源说法”，GitHub API 实时元数据标“已核实事实”）；第二层来源包括工商聚合快照（爱企查、企查查、天眼查）、融资与产业媒体报道、技术解析与行业横评；另有 1 篇估值质疑评论稿单独标注身份为“观点”。全部条目均具备 tier、origin_group、access_path 与经 sync_excerpts.py 从 fact-cards.json 机械同步的原文 excerpt。</div>
+  <h3 class="block-title">身份怎么读</h3>
+  <div class="legend">
+    <span>已核实事实：有官方一手资料直接支持（官方公告/披露原文、官方 API 实时元数据或官方归档文件）</span>
+    <span>来源说法：企业自述、学术论文结论、媒体转载或第三方聚合平台口径，已标明归因</span>
+    <span>推断：基于事实与行业机制的推理判断，待验证</span>
+    <span>观点：价值判断、评论性评价或跟进建议</span>
+    <span>存疑：单一聚合线索或口径未决，不作正式判断依据</span>
+  </div>
+  <h3 class="block-title">来源记录（点击正文 [E#] 可跳到此表对应行）</h3>
+  <table class="t" id="src-table">
+    <tr><th>编号</th><th>主体</th><th>时间</th><th>口径</th><th>来源与层级</th><th>链接</th><th>获取日期</th><th>身份</th></tr>
+    <tr id="E1"><td class="eid">E1</td><td>面壁智能</td><td>2026-12-23 读取</td><td>公司官网产品与模型矩阵自述（MiniCPM-V 4.7、ForgeTrain、CPM for Legal 等）</td><td>面壁智能官网 / OpenBMB</td><td class="url"><a href="https://modelbest.cn/" target="_blank">modelbest.cn/</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E2"><td class="eid">E2</td><td>北京面壁智能科技股份有限公司</td><td>2026-12-23 读取（页面标注更新时间 2026-12-15）</td><td>百度爱企查工商注册信息聚合页（非 GSXT 直查）</td><td>爱企查（工商聚合平台）</td><td class="url"><a href="https://aiqicha.baidu.com/company_basic_87276828112101" target="_blank">aiqicha.baidu.com/company_basic_87276828112101</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E3"><td class="eid">E3</td><td>北京面壁智能科技股份有限公司</td><td>快照检索 2026-12-23（参保口径 2025 年报）</td><td>企查查工商快照（参保 205 人、曾用名变更截止 2026-08-05、实缴字段）</td><td>企查查（工商聚合平台，WebSearch 快照）</td><td class="url"><a href="https://www.qcc.com/firm/aa794a7a33ef63357d7db38adac06d34.html" target="_blank">www.qcc.com/firm/aa794a7a33ef63357d7db38adac06d34.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E4"><td class="eid">E4</td><td>北京面壁智能科技股份有限公司</td><td>快照检索 2026-12-23（核准日期 2026-09-29）</td><td>天眼查企业备案信息快照（核准日期 2026-09-29，注册资本 36,000 万元）</td><td>天眼查备案页（WebSearch 快照）</td><td class="url"><a href="https://beian.tianyancha.com/i83bb1705663605211688" target="_blank">beian.tianyancha.com/i83bb1705663605211688</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E5"><td class="eid">E5</td><td>面壁智能</td><td>2026-08（上市辅导备案报道）/ 2026-12-23 读取</td><td>南方都市报报道（凤凰网转载）：辅导备案注册资本 154.5833 万元、无控股股东、清语启航 16.45%、三星折叠屏与 4300 万下载量</td><td>南方都市报（凤凰网转载）</td><td class="url"><a href="https://finance.ifeng.com/c/8vXIDS8R9G7" target="_blank">finance.ifeng.com/c/8vXIDS8R9G7</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E6"><td class="eid">E6</td><td>面壁智能</td><td>2026 年（辅导期团队与融资梳理稿）/ 2026-12-23 读取</td><td>搜狐时间线深度稿：创始团队持股、高管履历与 2023—2026 融资节点</td><td>搜狐时间线</td><td class="url"><a href="https://timeline.sohu.com/news/45QU2yE7Nc" target="_blank">timeline.sohu.com/news/45QU2yE7Nc</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E7"><td class="eid">E7</td><td>面壁智能</td><td>2026-07-15 / 2026-12-23 读取</td><td>投资界（清科）首发融资报道（新浪科技转载）：2026 上半年融资超 50 亿元、估值超 200 亿元、3800 万下载与汽车量产</td><td>投资界（新浪科技转载）</td><td class="url"><a href="https://finance.sina.com.cn/tech/roll/2026-07-15/doc-inihvumk8139680.shtml" target="_blank">finance.sina.com.cn/tech/roll/2026-07-15/doc-inihvumk8139680.shtml</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E8"><td class="eid">E8</td><td>面壁智能</td><td>2025-05-21 / 2026-12-23 读取</td><td>2025 年 5 月融资报道（凤凰网）：洪泰基金、国中资本、清控金信、茅台基金投资与 1000 万下载量</td><td>凤凰网财经（融资稿）</td><td class="url"><a href="https://finance.ifeng.com/c/8jX7AtfWEhI" target="_blank">finance.ifeng.com/c/8jX7AtfWEhI</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E9"><td class="eid">E9</td><td>面壁智能</td><td>2025-12-23 / 2026-12-23 读取</td><td>证券时报报道（新浪转载）：2025 年 12 月 C 轮数亿元融资与 EZ-60、银河 M9 落地节点</td><td>证券时报（新浪财经转载）</td><td class="url"><a href="https://finance.sina.cn/stock/jdts/2025-12-23/detail-inhcuqen0794542.d.html" target="_blank">finance.sina.cn/stock/jdts/2025-12-23/detail-inhcuqen0794542.d.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E10"><td class="eid">E10</td><td>面壁智能</td><td>2024-12-13 / 2026-12-23 读取</td><td>爱集微报道：2024 年 12 月融资（龙芯创投等）及深圳中院、法信法律基座大模型落地</td><td>爱集微（集微网）</td><td class="url"><a href="https://laoyaoba.com/n/926586" target="_blank">laoyaoba.com/n/926586</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E11"><td class="eid">E11</td><td>面壁智能</td><td>2026-10（CNCC 2026 论坛报道）/ 2026-12-23 读取</td><td>CNCC 2026 端侧大模型论坛报道（转述厂商口径）：累计下载超 6000 万次、17 次登顶 Hugging Face 及多位首席科学家分工</td><td>通信产业网 / 中国信息产业网（CNCC 报道）</td><td class="url"><a href="https://www.citnews.com.cn/news/223201" target="_blank">www.citnews.com.cn/news/223201</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E12"><td class="eid">E12</td><td>面壁智能</td><td>2026-09（MiniCPM5-2B 开源解析）/ 2026-12-23 读取</td><td>七牛云资讯技术解析稿：MiniCPM5-2B 参数规格、Apache 2.0、官方评测集与第三方复测边界提示</td><td>七牛云资讯（技术解析）</td><td class="url"><a href="https://news.qiniu.com/archives/1788928518154" target="_blank">news.qiniu.com/archives/1788928518154</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E13"><td class="eid">E13</td><td>面壁智能 / 清华大学等</td><td>2025-11-06 在线发表 / 2026-12-23 读取</td><td>《Nature Machine Intelligence》开放获取论文 Densing law of LLMs 原文（作者团队研究结论）</td><td>Nature Machine Intelligence（期刊官网）</td><td class="url"><a href="https://www.nature.com/articles/s42256-025-01137-0" target="_blank">www.nature.com/articles/s42256-025-01137-0</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E14"><td class="eid">E14</td><td>OpenBMB / MiniCPM</td><td>2026-12-23 实时 API 读取</td><td>GitHub 官方 REST API 返回 OpenBMB/MiniCPM 仓库元数据（Star/Fork 实时值）</td><td>GitHub 官方 REST API</td><td class="url"><a href="https://api.github.com/repos/OpenBMB/MiniCPM" target="_blank">api.github.com/repos/OpenBMB/MiniCPM</a></td><td>2026-12-23</td><td>已核实事实</td></tr>
+    <tr id="E15"><td class="eid">E15</td><td>OpenBMB / MiniCPM-o</td><td>2026-12-23 实时 API 读取</td><td>GitHub 官方 REST API 按仓库 ID 返回 OpenBMB/MiniCPM-o 元数据（原 MiniCPM-V 接口重定向后的最终地址）</td><td>GitHub 官方 REST API</td><td class="url"><a href="https://api.github.com/repositories/749647889" target="_blank">api.github.com/repositories/749647889</a></td><td>2026-12-23</td><td>已核实事实</td></tr>
+    <tr id="E16"><td class="eid">E16</td><td>OpenBMB</td><td>2026-12-23 实时 API 读取</td><td>GitHub 官方 REST API 返回 OpenBMB 组织公开仓库数与关注者数</td><td>GitHub 官方 REST API</td><td class="url"><a href="https://api.github.com/orgs/OpenBMB" target="_blank">api.github.com/orgs/OpenBMB</a></td><td>2026-12-23</td><td>已核实事实</td></tr>
+    <tr id="E17"><td class="eid">E17</td><td>面壁智能</td><td>2026-07（WAIC 2026 报道，数据截至 2026-06-30）/ 2026-12-23 读取</td><td>WAIC 2026 端侧论坛报道：截至 2026-06-30 下载超 3800 万次、MiniCPM5-2B 发布与 AI For AI 标准</td><td>搜狐科技（WAIC 报道）</td><td class="url"><a href="https://www.sohu.com/a/1052260346_362225" target="_blank">www.sohu.com/a/1052260346_362225</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E18"><td class="eid">E18</td><td>面壁智能 / 吉利</td><td>2026-07-21 报道（事件日 2026-07-19）/ 2026-12-23 读取</td><td>国际在线汽车报道：面壁与吉利联合发布 RoboHarness 具身智能体框架及银河 M9 量产合作</td><td>国际在线汽车</td><td class="url"><a href="https://auto.cri.cn/20260721/0a08b7e9-d715-44f1-aa96-5c8fc503582c.html" target="_blank">auto.cri.cn/20260721/0a08b7e9-d715-44f1-aa96-5c8fc503582c.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E19"><td class="eid">E19</td><td>面壁智能 / 英特尔</td><td>第十九届北京车展期间（2026 年 4 月）/ 2026-12-23 读取</td><td>北京青年报报道（网易号转载）：与英特尔联合开发 AI Box、SuperMate 车载智能体与雷升涛职务表述</td><td>北京青年报（网易号转载）</td><td class="url"><a href="https://www.163.com/dy/article/KS1F1U5U0514R9KQ.html" target="_blank">www.163.com/dy/article/KS1F1U5U0514R9KQ.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E20"><td class="eid">E20</td><td>面壁智能 / 端侧行业</td><td>2026 年（端侧竞争与上市辅导分析稿）/ 2026-12-23 读取</td><td>36氪分析稿（欧盟镜像直连）：密度定律样本解释、苹果 AFM 3 与谷歌端侧布局、30 万辆年度目标</td><td>36氪（eu.36kr.com 直连）</td><td class="url"><a href="https://eu.36kr.com/zh/p/3937838647416706" target="_blank">eu.36kr.com/zh/p/3937838647416706</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E21"><td class="eid">E21</td><td>面壁智能</td><td>2026-08 / 2026-12-23 读取</td><td>OFweek 评论稿《面壁智能200亿估值疑云》：估值信源集中度、独立第三方定价缺失与估值泡沫质疑（观点性内容）</td><td>OFweek 云计算网（评论稿）</td><td class="url"><a href="https://cloud.ofweek.com/news/2026-08/ART-178805-12001-30698201.html" target="_blank">cloud.ofweek.com/news/2026-08/ART-178805-12001-30698201.html</a></td><td>2026-12-23</td><td>观点</td></tr>
+    <tr id="E22"><td class="eid">E22</td><td>面壁智能 / 端侧行业</td><td>2026 年下半年（端侧壁垒深度分析稿）/ 2026-12-23 读取</td><td>36氪转载“强调Next”深度稿：商业化管线未披露收入、30 万辆目标非已交付、密度口径演变、Llama3-V 事件与巨头竞争</td><td>36氪（eu.36kr.com 直连，原作者“强调Next”）</td><td class="url"><a href="https://eu.36kr.com/zh/p/3907575932147076" target="_blank">eu.36kr.com/zh/p/3907575932147076</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E23"><td class="eid">E23</td><td>端侧模型行业</td><td>2026 年（端侧模型横评稿）/ 2026-12-23 读取</td><td>ChatExcel 官方博客端侧方案横评：MiniCPM-V 移动端部署边界、Qwen MNN 与 GLM 端云分工对比</td><td>ChatExcel 官方博客</td><td class="url"><a href="https://chatexcel.com/blog/2026%E5%9B%BD%E5%86%85%E7%AB%AF%E4%BE%A7%E6%A8%A1%E5%9E%8B%E7%9B%98%E7%82%B9%EF%BC%9A%E5%85%83%E7%A9%BAai-boxer%E3%80%81minicpm%E3%80%81glm%E4%B8%8Eqwen%E6%80%8E%E4%B9%88%E9%80%89%EF%BC%9F/" target="_blank">chatexcel.com/blog/2026%E5%9B%BD%E5%86%85%E7%AB%AF%E4%BE%A7%E6%A8%A1%E5%9E%8B%E7%9B%9...</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E24"><td class="eid">E24</td><td>面壁智能</td><td>快照检索 2026-12-23（招聘页历史口径）</td><td>BOSS 直聘招聘公司简介快照：研发城市布局、论文数量与“3.3 个月减半”招聘页口径</td><td>BOSS 直聘企业招聘页（WebSearch 快照）</td><td class="url"><a href="https://www.zhipin.com/job_detail/66ea5f28ec3745461Hx_29y4GFdX.html" target="_blank">www.zhipin.com/job_detail/66ea5f28ec3745461Hx_29y4GFdX.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+  </table>
+  <h3 class="block-title">同源关系说明</h3>
+  <p class="note">24 个来源的 URL 页面与底层文件各自独立成组（origin_group 均为 og-mb-e# 唯一值），无同篇转载重复计源（如南都稿、证券时报稿只保留一个可读全文入口）。但“独立页面”不等于“独立事实信源”：融资超 50 亿与估值超 200 亿的底层消息源头多为投资方或知情人士，已在正文与表1 中专门提示同源交叉局限；下载量各时点亦均为官方单方宣传口径。</p>
+  <div class="export-row"><button class="export-btn" data-sec="p5" data-name="5.0来源索引与证据链" title="导出为 Markdown 文件">导出 MD</button></div>
+</section>
+</div>
+
+<footer>本报告基于公开信息整理，锚点日期 2026-12-23。</footer>
+
+<script>
+(function(){
+  /* 来源锚点跳转；跳转前记下原位置：浏览器"返回"或点来源表编号格即回到引用处
+     （手机上来源表在页尾，一次跳转常达上万像素，此前无路可回） */
+  var srcBack=[], srcPushed=false;
+  document.querySelectorAll("sup.src").forEach(function(s){
+    s.addEventListener("click", function(){
+      var t=document.getElementById(s.getAttribute("data-e"));
+      if(t){ srcBack.push(window.pageYOffset);
+        try{ history.pushState({esrSrc:srcBack.length}, ""); srcPushed=true; }catch(e){ srcPushed=false; }
+        t.scrollIntoView({behavior:"smooth", block:"center"});
+        t.classList.remove("hl"); void t.offsetWidth; t.classList.add("hl"); }
+    });
+  });
+  window.addEventListener("popstate", function(e){
+    /* 只处理"从本次引用跳转条目退回"：退回后的条目序号应比栈深少 1（目录锚点等其他条目不受影响） */
+    var k=(e.state&&e.state.esrSrc)||0;
+    if(!srcBack.length || k!==srcBack.length-1) return;
+    var y=srcBack.pop();   /* 等浏览器自身的滚动恢复跑完再定位，否则会被覆盖 */
+    setTimeout(function(){ window.scrollTo(0, y); }, 60);
+  });
+  document.querySelectorAll("#src-table td.eid").forEach(function(td){
+    td.title="返回引用处";
+    td.addEventListener("click", function(){
+      if(!srcBack.length) return;
+      if(srcPushed) history.back(); else window.scrollTo(0, srcBack.pop());
+    });
+  });
+
+  /* 文档搜索：定位正文匹配位置，高亮＋上一个/下一个 */
+  var content=document.getElementById("content"),
+      q=document.getElementById("q"),
+      form=document.getElementById("searchform"),
+      status=document.getElementById("status"),
+      statusText=document.getElementById("status-text"),
+      hits=[], cur=-1;
+
+  function clearHits(){
+    content.querySelectorAll("mark.hit, tspan.hit").forEach(function(m){
+      var p=m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m);
+      p.normalize();
+    });
+    hits=[]; cur=-1; status.classList.remove("show");
+  }
+  function jump(){
+    hits.forEach(function(m){ m.classList.remove("cur"); });
+    var m=hits[cur]; m.classList.add("cur");
+    m.scrollIntoView({behavior:"smooth", block:"center"});
+    statusText.textContent="第 "+(cur+1)+" / "+hits.length+" 处";
+  }
+  function doSearch(){
+    clearHits();
+    var k=q.value.trim();
+    if(!k){ return; }
+    var lower=k.toLowerCase();
+    var walker=document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
+      acceptNode:function(n){
+        if(!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if(n.parentElement.closest("script,style,mark,tspan.hit")) return NodeFilter.FILTER_REJECT;
+        return n.nodeValue.toLowerCase().indexOf(lower)>=0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }});
+    var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function(n){
+      var el=n.parentNode, txt=n.nodeValue, ltxt=txt.toLowerCase(),
+          inSvg=(el.namespaceURI==="http://www.w3.org/2000/svg");
+      var frag=document.createDocumentFragment(), idx=0, pos;
+      while((pos=ltxt.indexOf(lower, idx))>=0){
+        frag.appendChild(document.createTextNode(txt.slice(idx, pos)));
+        var m=inSvg?document.createElementNS("http://www.w3.org/2000/svg","tspan"):document.createElement("mark");
+        m.setAttribute("class","hit"); m.textContent=txt.slice(pos, pos+k.length);
+        frag.appendChild(m); hits.push(m); idx=pos+k.length;
+      }
+      frag.appendChild(document.createTextNode(txt.slice(idx)));
+      el.replaceChild(frag, n);
+    });
+    if(hits.length){ cur=0; status.classList.add("show"); jump(); }
+    else { status.classList.add("show"); statusText.textContent="未找到「"+k+"」"; }
+  }
+  form.addEventListener("submit", function(e){ e.preventDefault(); doSearch(); });
+  document.getElementById("next").addEventListener("click", function(){ if(hits.length){ cur=(cur+1)%hits.length; jump(); } });
+  document.getElementById("prev").addEventListener("click", function(){ if(hits.length){ cur=(cur-1+hits.length)%hits.length; jump(); } });
+  document.getElementById("clear").addEventListener("click", function(){ q.value=""; clearHits(); });
+
+
+  /* ===== HTML→Markdown 导出 ===== */
+  /* 红队 M4 A9：畸形 DOM 桩纵深防御——缺 childNodes/children/querySelectorAll、
+     循环引用（深度护栏 40）、SVGAnimatedString 类 className 均不抛裸错；
+     真实 DOM 路径与加固前输出逐字一致（stub 测试锁定） */
+  function inline(el, depth){
+    if(!el) return "";
+    depth=depth||0;
+    if(depth>40) return ""; /* 循环引用护栏 */
+    var out="";
+    [].slice.call(el.childNodes||[]).forEach(function(n){
+      if(n.nodeType===3){ out+=(n.nodeValue||""); return; }
+      var t=(n.tagName||"").toLowerCase();
+      if(t==="b"||t==="strong") out+="**"+inline(n, depth+1)+"**";
+      else if(t==="a") out+="["+inline(n, depth+1)+"]("+(n.getAttribute?n.getAttribute("href"):"")+")";
+      else if(t==="br") out+=" ";
+      else out+=inline(n, depth+1);
+    });
+    return out.replace(/\s+/g," ").trim();
+  }
+  function tableToMd(tbl){
+    var q=(tbl&&tbl.querySelectorAll)?tbl.querySelectorAll("tr"):[];
+    var rows=[].slice.call(q).map(function(tr){
+      return [].slice.call((tr&&tr.children)||[]).map(function(c){ return inline(c).replace(/\|/g,"\\|"); });
+    });
+    if(!rows.length) return "";
+    var out="| "+rows[0].join(" | ")+" |\n| "+"--- | ".repeat(rows[0].length)+"\n";
+    rows.slice(1).forEach(function(r){ out+="| "+r.join(" | ")+" |\n"; });
+    return out+"\n";
+  }
+  function listToMd(ul){
+    var out="";
+    [].slice.call((ul&&ul.children)||[]).forEach(function(li){ out+="- "+inline(li)+"\n"; });
+    return out+"\n";
+  }
+  function timelineToMd(tl){
+    var out="";
+    var nodes=(tl&&tl.querySelectorAll)?[].slice.call(tl.querySelectorAll(".tl-node")):[];
+    nodes.forEach(function(n){
+      if(!n.querySelector) return;
+      var card=n.querySelector(".tl-card"); if(!card) return;
+      var b=card.querySelector("b"), who=card.querySelector(".who");
+      var sups=[].slice.call(card.querySelectorAll("sup")).map(inline).join("");
+      var date=""; [].slice.call(card.childNodes||[]).forEach(function(c){ if(c.nodeType===3) date+=(c.nodeValue||""); });
+      date=date.trim();
+      out+="- **"+inline(b)+"**（"+date+(who?"，"+inline(who):"")+"）"+sups+"\n";
+    });
+    return out+"\n";
+  }
+  function cardToMd(card, isDir){
+    var out="";
+    if(!card||!card.querySelector) return out;
+    if(isDir){
+      var tag=card.querySelector(".tag"), h=card.querySelector("h4");
+      out+="#### 【"+inline(tag)+"】"+inline(h)+"\n\n";
+    }else{
+      var h4=card.querySelector("h4"); if(h4) out+="### "+inline(h4)+"\n\n";
+    }
+    [].slice.call(card.children||[]).forEach(function(ch){
+      if(ch.nodeType!==1) return;
+      var cls=(typeof ch.className==="string"?ch.className:(ch.className&&ch.className.baseVal)||""), t=(ch.tagName||"").toLowerCase();
+      if(t==="h4") return;
+      if(t==="table") out+=tableToMd(ch);
+      else if(cls.indexOf("basis")>=0) out+="*"+inline(ch)+"*\n\n";
+      else if(cls.indexOf("kn")>=0){
+        var t2=inline(ch).replace(/^(已确认|未确认)：/,"**$1：**");
+        out+="- "+t2+"\n";
+      }
+      else if(cls.indexOf("evi")>=0) out+="\n*"+inline(ch)+"*\n\n";
+      else if(cls.indexOf("dir-head")>=0) return;
+      else if(t==="p") out+=inline(ch)+"\n\n";
+    });
+    return out;
+  }
+  function svgToMd(ch){
+    return "> 📊 "+(ch.getAttribute("aria-label")||"图表").replace(/\s+/g," ")+"（图形见网页版）\n\n"+(ch.getAttribute("data-md")?ch.getAttribute("data-md")+"\n\n":"");
+  }
+  function sectionToMd(sec){
+    var out="";
+    [].slice.call((sec&&sec.children)||[]).forEach(function(ch){
+      if(ch.nodeType!==1) return;
+      if((typeof ch.className==="string"?ch.className:(ch.className&&ch.className.baseVal)||"").indexOf("export-row")>=0) return;
+      var cls=(typeof ch.className==="string"?ch.className:(ch.className&&ch.className.baseVal)||""), t=(ch.tagName||"").toLowerCase();
+      if(cls.indexOf("page-title")>=0) out+="# "+inline(ch)+"\n\n";
+      else if(cls.indexOf("page-lead")>=0) out+="> "+inline(ch)+"\n\n";
+      else if(t==="h3") out+="## "+inline(ch)+"\n\n";
+      else if(cls.indexOf("signal")>=0) out+=cardToMd(ch,false);
+      else if(cls.indexOf("mech")>=0) out+=cardToMd(ch,false);
+      else if(cls.indexOf("dir")>=0) out+=cardToMd(ch,true);
+      else if(cls.indexOf("timeline")>=0) out+=timelineToMd(ch);
+      else if(t==="svg") out+=svgToMd(ch);
+      else if(cls.indexOf("chart-scroll")>=0){ var sv=ch.querySelector("svg"); if(sv) out+=svgToMd(sv); }
+      else if(cls.indexOf("missing")>=0) out+="> ⚠️ "+inline(ch)+"\n\n";
+      else if(cls.indexOf("legend")>=0){
+        [].slice.call(ch.children).forEach(function(s){ out+="- "+inline(s)+"\n"; });
+        out+="\n";
+      }
+      else if(t==="p") out+=inline(ch)+"\n\n";
+      else if(t==="table") out+=tableToMd(ch);
+      else if(t==="ul") out+=listToMd(ch);
+    });
+    return out;
+  }
+  function download(name, text){
+    var blob=new Blob(["﻿"+text],{type:"text/markdown;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },0);
+  }
+  document.querySelectorAll(".export-btn[data-sec]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      try{
+        var sec=document.getElementById(btn.getAttribute("data-sec"));
+        download("企业研究_面壁智能_"+btn.getAttribute("data-name")+".md", sectionToMd(sec));
+      }catch(e){ console.error("导出失败：", e); }
+    });
+  });
+  document.getElementById("export-all").addEventListener("click", function(){
+    try{
+      var out="# 企业研究报告：北京面壁智能科技股份有限公司\n\n> 锚点日期 2026-12-23；本报告基于公开信息整理。\n\n";
+      ["p1","p2","p3","p4","p5"].forEach(function(id){
+        out+=sectionToMd(document.getElementById(id))+"\n---\n\n";
+      });
+      download("企业研究_面壁智能_全文.md", out);
+    }catch(e){ console.error("导出失败：", e); }
+  });
+
+  /* 滚动高亮当前导航 */
+  var map=[];
+  document.querySelectorAll("#sidenav a").forEach(function(a){
+    var t=document.querySelector(a.getAttribute("href"));
+    if(t) map.push({a:a, t:t});
+  });
+  function spy(){
+    var cur2=map[0];
+    map.forEach(function(m){ if(m.t.getBoundingClientRect().top<140) cur2=m; });
+    map.forEach(function(m){ m.a.classList.toggle("active", m.a===cur2); });
+  }
+  window.addEventListener("scroll", spy); spy();
+})();
+</script>
+</body>
+</html>

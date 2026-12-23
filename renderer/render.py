@@ -320,6 +320,10 @@ def validate(d, strict=False):
                 req_item(it, ("text_html", "sources"), f"business.{k}[{i}]")
         for i, it in enumerate(lst(bu.get("chain"))):
             req_item(it, ("label", "label_bold", "text_html", "sources"), f"business.chain[{i}]")
+            # 红队 M3 fuzz（seed 1 case 295，锦浪升格样张基料）：label 置换为布尔时
+            # render_p1 的 (it["label"] or "").rstrip("：:") 裸崩 AttributeError，校验期拦截
+            if isd(it) and "label" in it and not iss(it["label"]):
+                errs.append(f"business.chain[{i}].label 非字符串")
         for i, it in enumerate(lst(bu.get("moat"))):
             req_item(it, ("label", "text_html", "sources"), f"business.moat[{i}]")
     if isd(sg):

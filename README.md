@@ -143,7 +143,7 @@ Each output is a single self-contained HTML file (~85–120 KB, zero external CD
 | Path | Description |
 |---|---|
 | `SKILL.md` | Agent skill entry point (two-stage workflow, path isolation, phase-based spec loading, delivery gates, and controlled user-JSON fallback) |
-| `research-discipline-spec.md` | Frozen v0.10 research-stage discipline, output formats, §10 dimension map, and §11 neutral defaults |
+| `research-discipline-spec.md` | Frozen v0.11 research-stage discipline, output formats, §10 dimension map, and §11 neutral defaults |
 | `skill.yml` | Machine-readable skill manifest, version, and multilingual triggers |
 | `MAINTAINING.md` | Maintainer release gates, equivalence testing, skeleton freezing rules, and regression-lock notes |
 | `data-contract/` | `report-data.schema.json` — JSON Schema (draft 2020-12) for `report.json` |
@@ -152,6 +152,13 @@ Each output is a single self-contained HTML file (~85–120 KB, zero external CD
 | `examples/` | Four contract-conformant, full-gate v2.4 example datasets (Midea Group / Ginlong / ModelBest / Koala Youran) using the §7.1 five-word identity vocabulary and complete `excerpt` fields |
 | `samples/` | Finished single-file offline HTML reports generated from `examples/` |
 | `benchmarks/` | Release mechanical baselines and runner script |
+
+---
+
+## What's New in v2.5.1
+
+- **Spec v0.11 — neutral analysis and direction-priority baseline**: adds §10.3, covering one-business-question mechanisms, bounded seven-row causal reasoning, separation of product / usage / operations / procurement-acceptance responsibilities, exclusion-first `s4 → s1 → s2 → s3` rating, evidence requirements, and non-IT due-diligence safeguards.
+- **Example contract fixes**: corrects all 16 out-of-enum `directions.items[].points[].label` values in the Midea Group and ModelBest examples to the contract vocabulary and re-renders both corresponding HTML samples.
 
 ---
 
@@ -186,7 +193,7 @@ For earlier versions (`v1.x`–`v2.3.12`), see [GitHub Releases](https://github.
 ## Scope, Maintainers & Roadmap
 
 - **Scope**: This skill covers **both stages** — the research stage (producing verifiable, contract-conformant datasets per [`research-discipline-spec.md`](research-discipline-spec.md)) and the report generation stage (validating and rendering `report.json` into a single-file offline HTML report).
-- **Public boundary**: This open-source repository ships the research discipline specification (v0.10), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
+- **Public boundary**: This open-source repository ships the research discipline specification (v0.11), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
 - **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (208-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
 - **Roadmap**: Non-IT manufacturing / consumer-sector listed-group example delivered (Midea Group, see the sample table above); cross-border multi-currency or financial-sector listed-company examples are planned next.
 

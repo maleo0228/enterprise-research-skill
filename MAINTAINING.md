@@ -43,7 +43,6 @@ Compares verbatim text, source sets per page, chart labels (not coordinates) and
 | `examples/` and `samples/` use the five-word identity vocabulary (已核实事实 / 来源说法 / 推断 / 观点 / 存疑) | Input contract |
 | Spec §8.1: `run-log.json` is required only for benchmark runs | Delivery item 6 |
 | `renderer/sync_excerpts.py` exists (exit 0 in sync, 1 missing or out of sync — never writes when any source lacks a usable card, 2 invalid input) | pitfall 7; Research rules; Delivery item 1 |
-| `check_urls.py` supports `--recheck`, `--fact-cards`, `--user-agent`, `--json`; verdicts OK / OK-DEGRADED / WARN / FAIL / SUSPECT-DEAD / SUSPECT-REDIRECT (exit 0 clean/WARN, 1 SUSPECT/fact-cards failure, 2 invalid input, 3 network-only FAIL) | Delivery item 2 |
 
 ## 6. Regression cases for `sync_excerpts.py`
 

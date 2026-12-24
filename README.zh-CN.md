@@ -143,7 +143,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 | 路径 | 内容说明 |
 |---|---|
 | `SKILL.md` | Skill 入口文件（两阶段工作流、路径隔离、分阶段规范加载、交付门禁与自带 JSON 受控通道） |
-| `research-discipline-spec.md` | 冻结版 v0.10 研究段纪律、三格式产物、§10 采集维度表与 §11 中立默认 |
+| `research-discipline-spec.md` | 冻结版 v0.11 研究段纪律、三格式产物、§10 采集维度表与 §11 中立默认 |
 | `skill.yml` | Skill 清单、版本号与中英文触发词配置 |
 | `MAINTAINING.md` | 维护者专用发版门禁、等价比对、骨架冻结规则与回归锁说明 |
 | `data-contract/` | `report-data.schema.json` —— `report.json` 数据契约（JSON Schema draft 2020-12） |
@@ -152,6 +152,13 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 | `examples/` | 四份通过契约校验、对齐 §7.1 五词表且含完整 `excerpt` 的 v2.4 满配示例数据（美的集团／锦浪科技／面壁智能／考拉悠然） |
 | `samples/` | 由 `examples/` 生成的成品单文件离线 HTML 样张 |
 | `benchmarks/` | 版本机械段跑批基线与执行脚本 |
+
+---
+
+## v2.5.1 核心更新
+
+- **规范 v0.11：中立分析与方向定级基线**：新增 §10.3，覆盖单一业务问题成机制、七行逐环因果限界、产品／使用／运营／采购验收职责分离、先排除再分档的 `s4 → s1 → s2 → s3` 定级顺序、证据要求与非 IT 通用尽调缓释。
+- **示例契约修复**：将美的集团与面壁智能示例中全部 16 处超出契约枚举的 `directions.items[].points[].label` 修正为四词表取值，并重新渲染对应两份 HTML 样张。
 
 ---
 
@@ -186,7 +193,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 ## 范围边界、维护与路线图
 
 - **适用范围**：本 Skill 覆盖**两个阶段**——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md) 产出可核验的数据集）与报告生成段（校验 `report.json` 并渲染为单文件离线 HTML 报告）。
-- **公开边界说明**：本公开仓库发布研究纪律规范（v0.10）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
+- **公开边界说明**：本公开仓库发布研究纪律规范（v0.11）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
 - **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（208 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
 - **路线图**：非 IT 制造业／消费类上市集团完整真实研究示例已落地（美的集团，见上方样张表）；后续计划补充跨国多币种主体或金融行业上市公司示例。
 

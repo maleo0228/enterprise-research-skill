@@ -1965,7 +1965,7 @@ console.log("MD_OK");
         if (ws / "企业研究Skill_进度看板.md").is_file():
             cands += [("工作区根目录", ws / "report-data.schema.json"),
                       ("发布暂存", ws / "_发布_GitHub_v2.0" / "data-contract" / "report-data.schema.json"),
-                      ("仓库克隆", ws / "_build" / "github-v2" / "data-contract" / "report-data.schema.json")]
+                      ("仓库克隆", ws / "_build" / "release-v241" / "data-contract" / "report-data.schema.json")]
             break
     copies = [(l, p) for l, p in cands if p.is_file()]
     json_ok, json_err = None, ""
@@ -2012,7 +2012,7 @@ console.log("MD_OK");
     if (ws / "企业研究Skill_进度看板.md").is_file():
         spec_cands += [("工作区根目录", ws / "research-discipline-spec.md"),
                        ("发布暂存", ws / "_发布_GitHub_v2.0" / "research-discipline-spec.md"),
-                       ("仓库克隆", ws / "_build" / "github-v2" / "research-discipline-spec.md")]
+                       ("仓库克隆", ws / "_build" / "release-v241" / "research-discipline-spec.md")]
     spec_uniq = {p.resolve(): l for l, p in spec_cands if p.is_file()}
     if len(spec_uniq) >= 2:
         payloads = {p.read_bytes() for p in spec_uniq}

@@ -1200,9 +1200,10 @@ document.body.setAttribute('data-r18',bad.length?('压字 '+bad.length+' 处 '+b
     t = copy.deepcopy(base_data); dirs = t["directions"]["items"]
     dirs[0]["state"] = "s4"; dirs[0].pop("basis_sources", None)
     for pt in dirs[0]["points"]: pt.pop("sources", None)
-    # v2.3.11：--strict 会把全量来源缺 excerpt 升级为失败；本例只测 s4 豁免，先排除无关警告。
+    # v2.3.11 / v2.5.0-P0：--strict 要求 excerpt 与已核实事实 tier；本例只测 s4 豁免，先排除无关警告。
     for i, it in enumerate(t["sources"]["items"]):
         it["excerpt"] = f"来源 E{i+1} 的研究段原文摘录，长度超过三十字，用于隔离 s4 零结果方向的豁免语义。"
+        it.setdefault("tier", "first")
     a, b = _both(t)
     t2 = copy.deepcopy(base_data); d2 = t2["directions"]["items"][0]; d2["state"] = "s2"; d2.pop("basis_sources", None)
     for pt in d2["points"]: pt.pop("sources", None)
@@ -1486,6 +1487,7 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
     _orphan_rep = copy.deepcopy(_gate_rep)
     for _it in _orphan_rep["sources"]["items"]:
         _it["excerpt"] = "这是一段超过三十个字符的真实原文摘录片段，用于隔离测试 render.py --gap-list 的缺口警告行为。"
+        _it.setdefault("tier", "first")
     _orphan_rep["overview"]["financial"]["blocks"].append(
         {"type": "missing", "note": "未认领的第二条缺项块用于触发孤儿缺口警告"})
     with tempfile.TemporaryDirectory() as td:
@@ -1630,6 +1632,7 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
         t_clean = copy.deepcopy(base_data)
         for _idx, _sit in enumerate(t_clean["sources"]["items"]):
             _sit["excerpt"] = "真实研究原文摘录片段，长度超过三十个字符且不与口径说明重复，编号 " + str(_idx)
+            _sit.setdefault("tier", "first")
         return t_clean
 
     _t_bad_id = _clean_strict_base()
@@ -1715,6 +1718,175 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
           and "rows[6].th" in _m_err
           and "是否应为 chart_note" in _m_err,
           _m_err[-240:])
+
+    # R36（v2.5.0-P0）：跨平台编码免疫、禁网退出码归一、回源实页比对、防偷懒硬门禁与跨平台冒烟
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        # R36a: gap_lib UTF-8 BOM 容错 + basic_info 未认领缺口行告警（--strict 阻断）
+        _bom_gp = td_p / "bom-gap.json"
+        _bom_gp.write_text(json.dumps([
+            {"id": "G1", "item": "财务", "reason": "非上市不披露", "impact": "收窄", "carrier": "financial.blocks[0]"}
+        ], ensure_ascii=False), encoding="utf-8-sig")
+        _bi_rep = copy.deepcopy(base_data)
+        _bi_rep["overview"]["financial"]["blocks"] = [{"type": "missing", "note": "未公开披露"}]
+        _bi_rep["overview"]["basic_info"][6]["value_html"] = "未公开披露"
+        _bi_rp = td_p / "bi-rep.json"
+        _bi_rp.write_text(json.dumps(_bi_rep, ensure_ascii=False), encoding="utf-8")
+        _r36a_ns = subprocess.run([sys.executable, str(ROOT / "gap_fidelity_check.py"), str(_bom_gp), str(_bi_rp)],
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
+        _r36a_st = subprocess.run([sys.executable, str(ROOT / "gap_fidelity_check.py"), str(_bom_gp), str(_bi_rp), "--strict"],
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("R36a gap_lib：UTF-8 BOM 合法解析；basic_info 未认领缺口行默认警告、--strict 阻断",
+          _r36a_ns.returncode == 0 and "basic_info:员工规模" in (_r36a_ns.stdout or "")
+          and _r36a_st.returncode != 0,
+          f"ns={_r36a_ns.returncode} st={_r36a_st.returncode} out={(_r36a_ns.stdout or '')[-160:]}")
+
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td); (td_p / "raw").mkdir()
+        _txt36 = "公司2025年营业收入为10亿元，同比增长12%，主要来自工业自动化设备销售业务板块。"
+        _cases36 = [
+            ("gbk.html", _txt36.encode("gbk"), _txt36),
+            ("u16.txt", _txt36.encode("utf-16"), _txt36),
+            ("md.md", _txt36.replace("10亿元", "**10亿元**").replace("工业自动化设备", "[工业自动化设备](https://e.com/p)").encode("utf-8"),
+             _txt36.replace("，", ",")),
+        ]
+        _off_ok = True
+        _off_msg = ""
+        for _fn, _rawb, _ex36 in _cases36:
+            (td_p / "raw" / _fn).write_bytes(_rawb)
+            _fc36 = td_p / "fc.json"; _rp36 = td_p / "rp.json"
+            _fc36.write_text(json.dumps([{"id": "C1", "source_ids": ["E1"], "url": "https://a.example/1",
+                                          "excerpt": _ex36, "raw_path": "raw/" + _fn}], ensure_ascii=False), encoding="utf-8")
+            _rp36.write_text(json.dumps({"sources": {"items": [
+                {"id": "E1", "url": "https://a.example/1", "excerpt": _ex36}
+            ]}}, ensure_ascii=False), encoding="utf-8")
+            _ro = subprocess.run([sys.executable, str(ROOT / "check_urls.py"), str(_rp36),
+                                  "--fact-cards", str(_fc36), "--offline"],
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if _ro.returncode != 0:
+                _off_ok = False; _off_msg = f"{_fn}: rc={_ro.returncode} {(_ro.stdout + _ro.stderr)[-120:]}"
+                break
+    check("R36b check_urls --offline：GBK／UTF-16／Markdown 行内标记／全半角标点 NFKC 子串匹配全通过",
+          _off_ok, _off_msg)
+
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        _cp_rp = td_p / "net.json"
+        _cp_rp.write_text(json.dumps({"sources": {"items": [{"id": "E1", "url": "http://127.0.0.1:9/"}]}}), encoding="utf-8")
+        _cp_env = os.environ.copy(); _cp_env["PYTHONUTF8"] = "0"; _cp_env["PYTHONIOENCODING"] = "cp1252"
+        _r_cp = subprocess.run([sys.executable, str(ROOT / "check_urls.py"), str(_cp_rp), "--timeout", "1"],
+                               capture_output=True, env=_cp_env)
+        _cp_err = (_r_cp.stderr or b"").decode("utf-8", "replace")
+        # 进程内打桩验证全量 TIMEOUT/TLS-EOF 退出码为 3、软 404 判 SUSPECT-SOFT404
+        _stub_code = "\n".join([
+            "import sys, socket, ssl, io, contextlib, urllib.error",
+            f"sys.path.insert(0, {str(ROOT)!r})",
+            "import check_urls",
+            "assert check_urls.classify({'status': 200, 'redirect': False, 'soft_404': True}) == 'SUSPECT-SOFT404'",
+            "codes = []",
+            "for exc in (urllib.error.URLError(socket.timeout('timed out')), urllib.error.URLError(ssl.SSLError('EOF occurred'))):",
+            "    def _boom(*a, _e=exc, **k): raise _e",
+            "    check_urls.urllib.request.urlopen = _boom",
+            f"    sys.argv = ['check_urls.py', {str(_cp_rp)!r}, '--recheck']",
+            "    buf = io.StringIO()",
+            "    try:",
+            "        with contextlib.redirect_stdout(buf): check_urls.main()",
+            "    except SystemExit as e:",
+            "        codes.append((e.code, 'ENV-ZERO-ONLINE-VERIFIED' in buf.getvalue()))",
+            "assert codes == [(3, True), (3, True)], codes",
+        ])
+        _r_st3 = subprocess.run([sys.executable, "-c", _stub_code], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("R36c check_urls：cp1252 控制台无 UnicodeEncodeError；全量 TIMEOUT/TLS-EOF 返 exit 3；软 404 判 SUSPECT-SOFT404",
+          "Traceback" not in _cp_err and _r_st3.returncode == 0,
+          (_cp_err + " " + (_r_st3.stderr or ""))[-180:])
+
+    # R36d: --strict 反偷懒三件套（省略 tier、s1 无一手/已核实事实、全篇无来源 s4）
+    _t36_notier = _clean_strict_base()
+    _t36_notier["sources"]["items"][0].pop("tier", None)
+    _t36_notier["sources"]["items"][0]["identity"] = "已核实事实"
+    _, _r36_nt = _both(_t36_notier)
+
+    _t36_s1weak = _clean_strict_base()
+    for _sit in _t36_s1weak["sources"]["items"]:
+        _sit["tier"] = "second"; _sit["identity"] = "来源说法"
+    _t36_s1weak["directions"]["items"][0]["state"] = "s1"
+    _, _r36_s1 = _both(_t36_s1weak)
+
+    _t36_alls4 = _clean_strict_base()
+    _t36_alls4["directions"]["items"] = [{
+        "id": "dir1", "state": "s4", "title": "D1｜暂缓",
+        "basis": "公开资料有限，暂缓跟进。",
+        "points": [{"label": "说明", "text_html": "暂缓说明正文内容。"}]
+    }]
+    _, _r36_s4 = _both(_t36_alls4)
+    check("R36d --strict 反偷懒门禁：已核实事实缺 tier、s1 无一手/已核实支撑、全篇无来源 s4 均阻断",
+          _r36_nt.returncode != 0 and "缺 tier" in (_r36_nt.stderr or "")
+          and _r36_s1.returncode != 0 and "s1 优先跟进" in (_r36_s1.stderr or "")
+          and _r36_s4.returncode != 0 and "全部方向均为无来源 s4" in (_r36_s4.stderr or ""),
+          f"nt={_r36_nt.returncode} s1={_r36_s1.returncode} s4={_r36_s4.returncode}")
+
+    # R36e: render.py --smoke 跨平台冒烟测试
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        _ok_html = td_p / "ok.html"
+        _ok_html.write_bytes((ROOT.parent / "samples" / "ginlong-solis_2026-12-23.html").read_bytes().replace(b"\r\n", b"\n"))
+        _bad_html = td_p / "bad.html"
+        _bad_html.write_bytes(b"<html><body>{{BODY}}</body></html>")
+        _sm_ok = subprocess.run([sys.executable, str(RENDER), "--smoke", str(_ok_html)],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace")
+        _sm_bad = subprocess.run([sys.executable, str(RENDER), "--smoke", str(_bad_html)],
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("R36e render.py --smoke：合规 HTML 返回 SMOKE-OK(exit 0)，残余令牌返回 SMOKE-FAIL(exit 1)",
+          _sm_ok.returncode == 0 and "SMOKE-OK:" in (_sm_ok.stdout or "")
+          and _sm_bad.returncode == 1 and "SMOKE-FAIL:" in (_sm_bad.stderr or ""),
+          f"ok={_sm_ok.returncode} bad={_sm_bad.returncode}")
+
+    # R36f: check_urls 回源实页比对（MATCH/MISMATCH）与 404 假镜像 URL 拒绝降级（打桩不依赖端口监听）
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        _r36f_rp = td_p / "r36f.json"
+        _real_ex = "示例科技有限公司 2025 年实现营业收入 12.8 亿元，同比增长 18.5%，核心业务保持稳健扩张。"
+        _fake_ex = "这是完全编造的一段话，网页正文中从未出现过任何相关字样，用于测试回源实页失配检测。"
+        _r36f_rp.write_text(json.dumps({"sources": {"items": [
+            {"id": "E1", "url": "https://ok.example/match", "excerpt": _real_ex},
+            {"id": "E2", "url": "https://ok.example/mismatch", "excerpt": _fake_ex},
+            {"id": "E3", "url": "https://dead.example/404", "excerpt": _real_ex,
+             "recheck_evidence": {"method": "mirror", "result": "https://nowhere.invalid/x", "date": "2026-12-24"}},
+        ]}}, ensure_ascii=False), encoding="utf-8")
+        _stub_f = "\n".join([
+            "import sys, json, io, contextlib, urllib.error, socket",
+            f"sys.path.insert(0, {str(ROOT)!r})",
+            "import check_urls",
+            f"body = ('<html><head><title>公告</title></head><body>' + {_real_ex!r} + ' 补充经营说明' * 20 + '</body></html>').encode('utf-8')",
+            "class FakeResp:",
+            "    def __init__(self, u, b):",
+            "        self.status = 200; self._u = u; self._b = b",
+            "        self.headers = {'Content-Type': 'text/html; charset=utf-8'}",
+            "    def geturl(self): return self._u",
+            "    def read(self, n=-1): return self._b[:n] if n > 0 else self._b",
+            "    def __enter__(self): return self",
+            "    def __exit__(self, *a): return False",
+            "def fake_open(req, timeout=12, context=None):",
+            "    u = req.full_url",
+            "    if 'dead.example' in u: raise urllib.error.HTTPError(u, 404, 'Not Found', {}, None)",
+            "    if 'nowhere.invalid' in u: raise urllib.error.URLError(socket.gaierror(-2, 'NXDOMAIN'))",
+            "    return FakeResp(u, body)",
+            "check_urls.urllib.request.urlopen = fake_open",
+            f"sys.argv = ['check_urls.py', {str(_r36f_rp)!r}, '--json']",
+            "buf = io.StringIO()",
+            "rc = 0",
+            "try:",
+            "    with contextlib.redirect_stdout(buf): check_urls.main()",
+            "except SystemExit as e:",
+            "    rc = e.code",
+            "out = json.loads(buf.getvalue())",
+            "rm = {x['id']: x for x in out['results']}",
+            "assert rc == 1 and rm['E1']['content_check'] == 'MATCH' and rm['E2']['content_check'] == 'MISMATCH' "
+            "and rm['E3']['verdict'] == 'SUSPECT-DEAD' and '拒绝降级' in rm['E3']['reason'], (rc, rm)",
+        ])
+        _r_36f = subprocess.run([sys.executable, "-c", _stub_f], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("R36f check_urls：在线回源比对区分 MATCH/MISMATCH；404 附假镜像 URL 实测不可达时拒绝降级（H3）",
+          _r_36f.returncode == 0, (_r_36f.stderr or _r_36f.stdout or "")[-200:])
 
     print("\n== 结构自检（完整渲染） ==")
     r, html, raw = run_render(base_data, return_raw=True)

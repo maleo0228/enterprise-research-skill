@@ -79,6 +79,12 @@ def ok(msg):
 
 
 def main(argv):
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            try:
+                _stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
     args = [a for a in argv[1:] if a != "--strict"]
     strict = "--strict" in argv[1:]
     if len(args) != 2:

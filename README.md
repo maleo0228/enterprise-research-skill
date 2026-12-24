@@ -2,7 +2,7 @@
 
 **Evidence-grounded company research → a validated, single-file, offline interactive HTML report.**
 
-**Current version: v2.4.1** · [中文版 README](README.zh-CN.md) · [Releases & Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT License](LICENSE)
+**Current version: v2.5.0** · [中文版 README](README.zh-CN.md) · [Releases & Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT License](LICENSE)
 
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B%20stdlib%20only-3776ab?logo=python&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-2ea44f)
@@ -27,7 +27,7 @@ This skill replaces "please be careful" prompting with **mechanically enforced g
 | Uncited claims or dangling footnotes | **Bidirectional source closure**: every body `[E#]` citation is generated from `sources` arrays (hand-written `[E#]` rejected tree-wide), and `render.py` enforces HTML-level equality between cited markers and declared source rows. |
 | Mixing FY annual data with H1/Q3/TTM columns | `render.py` detects annual/interim period mixing across both columns and rows (§5.2.1) and blocks delivery under `--strict`. |
 | Silently omitting missing disclosures | Every unresolved research gap in `gap-list.json` must map to a concrete report carrier (`missing` block, annotated `basic_info` row, or unique on-report declaration), enforced pre-render via `--gap-list --strict`. |
-| Fragile HTML/JS output or broken mobile views | Single-file HTML generated from a frozen `skeleton.html` using Python 3.8+ standard library only; hardened by a 202-item regression suite and 8,000-case seeded fuzzing. |
+| Fragile HTML/JS output or broken mobile views | Single-file HTML generated from a frozen `skeleton.html` using Python 3.8+ standard library only; hardened by a 208-item regression suite and 8,000-case seeded fuzzing. |
 
 ---
 
@@ -148,10 +148,19 @@ Each output is a single self-contained HTML file (~85–120 KB, zero external CD
 | `MAINTAINING.md` | Maintainer release gates, equivalence testing, skeleton freezing rules, and regression-lock notes |
 | `data-contract/` | `report-data.schema.json` — JSON Schema (draft 2020-12) for `report.json` |
 | `templates/` | Starter skeletons (`report-skeleton.json`, `fact-cards-skeleton.json`, `gap-list-skeleton.json`) and regression fixture |
-| `renderer/` | `render.py` (v0.14), `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, `fuzz_renderer.py`, and maintainer-only `make_skeleton.py` |
+| `renderer/` | `render.py` (v0.15), `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, `fuzz_renderer.py`, and maintainer-only `make_skeleton.py` |
 | `examples/` | Four contract-conformant, full-gate v2.4 example datasets (Midea Group / Ginlong / ModelBest / Koala Youran) using the §7.1 five-word identity vocabulary and complete `excerpt` fields |
 | `samples/` | Finished single-file offline HTML reports generated from `examples/` |
 | `benchmarks/` | Release mechanical baselines and runner script |
+
+---
+
+## What's New in v2.5.0
+
+- **Windows & cross-host encoding immunity (`render.py` v0.15, `check_urls.py`, `gap_lib.py`, etc.)**: `gap_lib.load_json()` accepts UTF-8 BOM (`utf-8-sig`); all four entry scripts reconfigure `stdout/stderr` to UTF-8 with `errors="replace"`, eliminating `cp1252` console `UnicodeEncodeError`; `check_urls.fact_check()` reads `raw/` archives via ordered encoding detection (`UTF-16 BOM → UTF-8 BOM → HTML meta charset → UTF-8 → GB18030`), with NFKC width normalization and Markdown inline-syntax stripping in `_norm()`; `SKILL.md` standardizes on cross-platform `python -X utf8`, and browser-less smoke checks now use `render.py --smoke <report.html>`.
+- **Live source-content verification & unified offline exit codes in `check_urls.py`**: 200 text responses read the first 128 KB and `<title>`; soft-404 pages are flagged `SUSPECT-SOFT404` (`exit 1`); static pages get an online `excerpt` content comparison (`content_check: MATCH / MISMATCH / UNCHECKABLE`, reported as `[LIVE-MISMATCH]` only, no false kills this stage); mirror URLs inside `recheck_evidence` are actually probed and rejected when unreachable/soft-404 (stays `SUSPECT-DEAD`); `OK + OK-DEGRADED == 0` uniformly returns `exit 3` with `ENV-ZERO-ONLINE-VERIFIED` no-retry guidance, multi-domain ≥80% network failure auto-circuit-breaks, and `--offline` enables instant mid-writing provenance checks.
+- **Anti-"test-passing lazy agent" hard gates (no rigid source-count quotas)**: under `--strict`, (1) sources labeled `已核实事实` must explicitly declare `tier`; (2) every `state=s1` direction must cite at least one `tier=first` or `已核实事实` source; (3) an all-sourceless-`s4` direction set warns and blocks; `gap_lib.py` adds reverse orphan claiming for `basic_info` rows carrying gap markers (warns by default, blocks under `--strict`). Two `s1` directions in the Ginlong and Midea samples were accordingly re-anchored to their first-tier annual-report sources.
+- **Tests & docs sync**: 6 new cross-platform regression locks `R36a–R36f` (208-item suite), `tier` fields completed in `R11/R29b/R34` isolation fixtures, `MAINTAINING.md` updated, and `skill.yml` plus both READMEs bumped to `2.5.0`.
 
 ---
 
@@ -178,7 +187,7 @@ For earlier versions (`v1.x`–`v2.3.12`), see [GitHub Releases](https://github.
 
 - **Scope**: This skill covers **both stages** — the research stage (producing verifiable, contract-conformant datasets per [`research-discipline-spec.md`](research-discipline-spec.md)) and the report generation stage (validating and rendering `report.json` into a single-file offline HTML report).
 - **Public boundary**: This open-source repository ships the research discipline specification (v0.10), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
-- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (202-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
+- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (208-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
 - **Roadmap**: Non-IT manufacturing / consumer-sector listed-group example delivered (Midea Group, see the sample table above); cross-border multi-currency or financial-sector listed-company examples are planned next.
 
 ## License

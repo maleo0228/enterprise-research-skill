@@ -24,7 +24,7 @@ BASIC_INFO_GAP_MARKERS = ("未公开披露", "环境限制不可达", "未公开
 
 def load_json(path, label, errors):
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             return json.load(f)
     except Exception as e:  # noqa: BLE001 - gate reports any read/parse error
         errors.append("%s unreadable/invalid: %s" % (label, e))
@@ -159,6 +159,7 @@ def run_gap_check(raw, report, strict=False):
     blocks = report.get("overview", {}).get("financial", {}).get("blocks", [])
 
     claimed_blocks = set()
+    claimed_basic_info = set()
     for i, g in enumerate(gaps):
         if not isinstance(g, dict):
             continue
@@ -171,6 +172,9 @@ def run_gap_check(raw, report, strict=False):
             errors.extend(errs)
             if claimed is not None:
                 claimed_blocks.add(claimed)
+            _cstr = str(g.get("carrier", "")).strip()
+            if _cstr.startswith("basic_info:") and not errs:
+                claimed_basic_info.add(_cstr.split(":", 1)[1])
             if not errs:
                 oks.append("gap %s carried at %s" % (gid, g.get("carrier")))
         else:  # resolved
@@ -199,11 +203,20 @@ def run_gap_check(raw, report, strict=False):
         # P1-4 (v2.3.8): optional structured evidence — present means strict format
         check_zero_result_evidence(g, gid, errors)
 
-    # check 4: bidirectional, financial scope — orphan missing blocks
+        # check 4: bidirectional — orphan missing financial blocks AND orphan basic_info gap rows
     for idx, b in enumerate(blocks):
         if b.get("type") == "missing" and idx not in claimed_blocks:
             warnings.append("financial.blocks[%d] (missing) is not claimed by any "
                             "open gap — add it to the §7.3 gap list or keep the "
                             "on-site note self-contained" % idx)
+    for row in report.get("overview", {}).get("basic_info", []):
+        if not isinstance(row, dict):
+            continue
+        lbl = row.get("label")
+        val = str(row.get("value_html", ""))
+        if lbl and any(mk in val for mk in BASIC_INFO_GAP_MARKERS) and lbl not in claimed_basic_info:
+            warnings.append("basic_info:%s carries a gap marker (%s) but is not claimed "
+                            "by any open gap — add an entry with carrier 'basic_info:%s' "
+                            "to gap-list.json (§7.3)" % (lbl, val[:24], lbl))
 
     return errors, warnings, oks, len(gaps)

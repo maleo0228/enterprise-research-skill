@@ -38,7 +38,8 @@ Compares verbatim text, source sets per page, chart labels (not coordinates) and
 |---|---|
 | `gap_lib.py`: a `basic_info:<label>` carrier accepts "未公开披露", "环境限制不可达", "未公开" or "未查到" in `value_html` (exact 4-marker set; bare "未披露" is not accepted) | pitfall 5 (environment-limited wording; no `text:` workaround) |
 | `render.py --gap-list` prints gap warnings and, under `--strict`, fails on them | "How to render" single entry point; Delivery item 3 |
-| `render.py` enforces §7.1 five-word `identity` vocabulary (warns on legacy/unknown values; fails under `--strict`) and rejects unreplaced `占位` tokens or empty required prose fields under `--strict` | Input contract; Delivery items 1 & 3 |
+| `render.py` enforces §7.1 five-word `identity` vocabulary (warns on legacy/unknown values; fails under `--strict`), rejects unreplaced `占位` tokens / empty required prose / missing `tier` on `已核实事实` / unsupported `s1` / all-bare-`s4` under `--strict`, and provides `--smoke <report.html>` for cross-platform smoke checks | Input contract; Delivery items 1, 3 & 4 |
+| `check_urls.py` supports `--recheck`, `--fact-cards`, `--offline`, `--user-agent`, `--json`; reads up to 128 KB body for `SUSPECT-SOFT404` and live `content_check`, verifies mirror URLs in `recheck_evidence`, decodes UTF-8/UTF-16/GB18030 + NFKC/Markdown archives, and exits `3` when zero URLs verify online (`ENV-ZERO-ONLINE-VERIFIED`) | Delivery item 2 |
 | `examples/` and `samples/` use the five-word identity vocabulary (已核实事实 / 来源说法 / 推断 / 观点 / 存疑) | Input contract |
 | Spec §8.1: `run-log.json` is required only for benchmark runs | Delivery item 6 |
 | `renderer/sync_excerpts.py` exists (exit 0 in sync, 1 missing or out of sync — never writes when any source lacks a usable card, 2 invalid input) | pitfall 7; Research rules; Delivery item 1 |

@@ -1,8 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-G5 渲染器 v0.14（无第三方依赖，Python 3.8+ 标准库）
-用法: python render.py <report.json> <skeleton.html> <输出.html> [--check-only | --gap-list <file> | --no-gap-list] [--strict]
+G5 渲染器 v0.15（无第三方依赖，Python 3.8+ 标准库）
+用法: python -X utf8 render.py <report.json> <skeleton.html> <输出.html> [--check-only | --gap-list <file> | --no-gap-list] [--strict]
+      python -X utf8 render.py --smoke <report.html>
 规则依据：《企业研究Skill_G4数据契约与模板规格 v0.1（含增补）》§四/§五
+v0.15 变更（2026-12-24，v2.5.0-P0 跨平台加固与反偷懒硬门禁）：
+- 跨平台输出自愈：入口自动将 stdout/stderr 重设为 UTF-8（errors=replace），避免 Windows cp1252 控制台裸崩
+- 新增 --smoke <report.html>：零依赖跨平台无浏览器冒烟测试（替代 Unix grep），检查残余模板令牌、
+  五模块锚点、引用双向闭环与 UTF-8/LF 编码，并输出证据体检摘要（来源数/缺项数/引用数）
+- --strict 下反偷懒加固：① 标「已核实事实」的来源必须显式声明 tier（first/second），防省略 tier 绕过二层警告；
+  ② 4.0 方向 state=s1 必须关联 ≥1 条第一层或「已核实事实」来源；③ 全篇所有方向均为 s4 且 0 引用时警告阻断
 v0.14 变更（2026-12-23，v2.4.1 交付门禁收口与诊断精度升级）：
 - P0-1a 来源身份词表门禁：sources.items[].identity 不在规范 §7.1 五词表时发校验警告
   （--strict 下阻断）；历史旧称（企业事实/待核线索）给出迁移映射警告（兼容非 strict 历史渲染）
@@ -688,9 +695,13 @@ def validate(d, strict=False):
                              "已核实事实/来源说法/推断/观点/存疑")
         # 证据强度检查（v2.3.10，schema 可选字段 tier）：标「已核实事实」却只挂第二层来源 → 警告。
         # 合法例外（媒体全文转载公告原文、官方原文经聚合站快照等）在 caliber 注明即可——不要为消警告改 identity。
+        # v0.15：--strict 下标「已核实事实」必须显式声明 tier（first/second），防省略 tier 绕过二层门禁（H6）。
         if it.get("tier") == "second" and it.get("identity") == "已核实事实":
             warns.append(f"sources.items[{i}]（{it.get('id')}）标「已核实事实」但 tier=second（第二层）："
                          f"按规范 §2.1 该身份需第一层来源支撑；若为合法例外请在 caliber 注明，不要改 identity")
+        elif strict and it.get("identity") == "已核实事实" and it.get("tier") not in ("first", "second"):
+            warns.append(f"sources.items[{i}]（{it.get('id')}）标「已核实事实」但缺 tier（first/second）："
+                         f"--strict 交付须显式标注来源层级，防绕过二层核验（规范 §2.1）")
         # 原文摘录检查（v2.3.11，schema 可选字段 excerpt）：全量来源要求 ≥30 字且不与 caliber 重复。
         # 摘录是研究段真实打开该 URL 的证据——防推导占位链接与 SPA 伪 200（200 ≠ 内容正确）。
         # 合法形态：直接引语或原文数据片段；反爬/JS 页可摘录搜索快照原文（规范 §7.2）。
@@ -709,12 +720,14 @@ def validate(d, strict=False):
     warns += schema_key_check(d)
     # 4.0 引用覆盖（schema：basis_sources「建议尽调场景必挂」、points.sources「建议必挂」）：
     # 不阻断——方向可以是推断——但逐方向汇总未挂来源的条目，提醒补挂或在措辞中标明推断
-    for it in lst(d["directions"].get("items")) if isd(d.get("directions")) else []:
-        if not isd(it):
-            continue
+    _src_by_id = {it["id"]: it for it in lst(d["sources"].get("items")) if isd(it) and iss(it.get("id"))}
+    _dir_items = [it for it in lst(d["directions"].get("items")) if isd(it)]
+    _bare_s4_cnt = 0
+    for it in _dir_items:
         pts = [p for p in lst(it.get("points")) if isd(p)]
         bare = sum(1 for p in pts if not p.get("sources"))
         if it.get("state") == "s4" and not it.get("basis_sources") and bare == len(pts):
+            _bare_s4_cnt += 1
             # s4（暂缓/零结果）整条无来源是规范允许的形态（规范 §1.5：零结果须附渠道/动作/时间三要素），
             # 不按"推断未挂来源"处理，也不在 --strict 下阻断；只给针对性提示
             soft.append(f"4.0 {it.get('id')}（s4）：整条未挂来源——若为零结果判定，请在 basis 写明"
@@ -723,6 +736,19 @@ def validate(d, strict=False):
         if not it.get("basis_sources") or bare:
             warns.append(f"4.0 {it.get('id')}：basis {'未' if not it.get('basis_sources') else '已'}挂来源，"
                          f"{bare}/{len(pts)} 条要点未挂来源（属推断请在措辞中标明并给依据）")
+        # v0.15（D-24 护栏）：s1 优先跟进须至少引用 1 条一手（tier=first）或「已核实事实」来源
+        if strict and it.get("state") == "s1":
+            _drefs = list(lst(it.get("basis_sources")))
+            for _pt in pts:
+                _drefs.extend(lst(_pt.get("sources")))
+            _has_hard = any((_src_by_id.get(r, {}).get("tier") == "first"
+                             or _src_by_id.get(r, {}).get("identity") == "已核实事实")
+                            for r in _drefs if iss(r))
+            if not _has_hard:
+                warns.append(f"4.0 {it.get('id')}（s1 优先跟进）未关联任何第一层或「已核实事实」来源："
+                             "高优先级方向须有一手/已核实事实支撑，否则请降为 s2 值得研究")
+    if strict and _dir_items and _bare_s4_cnt == len(_dir_items):
+        warns.append("4.0 全部方向均为无来源 s4（暂缓）：请至少为有事实支撑的方向挂来源，或在非零结果场景补齐研究证据")
     # 期间口径混排（R19，规则见 spec「年度与最新报告期分开展示」）：同一张表的列头或同一张图的类目里，
     # 既有完整会计年度（2025、FY2025、2025年）又有中期/累计/滚动期间（2026H1、Q3、前三季度、1–9月、TTM……），
     # 读者会把半年或九个月累计数当成全年来比——默认警告，--strict 阻断。中期数据请单列"最新报告期"表。
@@ -1132,8 +1158,57 @@ def render_sidenav(d):
     L.append('    <a class="grp" href="#p5" data-t="来源索引与证据链">来源索引与证据链</a>')
     return "\n".join(L)
 
+# ---------- 跨平台无浏览器冒烟测试（v0.15，替代 Unix grep -n '{{'） ----------
+_RENDER_TOKEN_RE = re.compile(r"\{\{(?:COMPANY_NAME|SAMPLE_VERSION|SHORT|ANCHOR_DATE|SEARCH_HINT|SIDENAV|BODY)\}\}")
+
+
+def smoke_check_html(html_path):
+    """跨平台 HTML 产物冒烟检查：零第三方依赖，可在 Windows/macOS/Linux 直接运行。"""
+    p = pathlib.Path(html_path)
+    try:
+        raw = p.read_bytes()
+    except OSError as e:
+        print(f"render.py --smoke: 无法读取 HTML 文件 '{html_path}': {e}", file=sys.stderr)
+        return 2
+    try:
+        txt = raw.decode("utf-8")
+    except UnicodeDecodeError as e:
+        print(f"render.py --smoke: 非合法 UTF-8 文件 '{html_path}': {e}", file=sys.stderr)
+        return 1
+    errs = []
+    _crlf = raw.count(b"\r\n")
+    if _crlf:
+        errs.append(f"含 CRLF 换行（{_crlf} 处），应为纯 LF")
+    res_toks = _RENDER_TOKEN_RE.findall(txt)
+    if res_toks:
+        errs.append(f"存在未替换的渲染器令牌：{sorted(set(res_toks))}")
+    miss_p = [f"p{i}" for i in range(1, 6) if f'id="p{i}"' not in txt]
+    if miss_p:
+        errs.append(f"缺少模块容器：{miss_p}")
+    sup_refs = set(re.findall(r'<sup class="src" data-e="(E\d+)"', txt))
+    row_ids = set(re.findall(r'<tr id="(E\d+)">', txt))
+    if not row_ids:
+        errs.append("来源表无任何来源行（<tr id=\"E#\">）")
+    if sup_refs != row_ids:
+        errs.append(f"引用闭环失配：缺来源行={sorted(sup_refs - row_ids)}，未引用来源={sorted(row_ids - sup_refs)}")
+    missing_cnt = txt.count('class="missing"')
+    cite_marks = len(re.findall(r'<sup class="src" data-e="E\d+"', txt))
+    if errs:
+        print("SMOKE-FAIL:\n" + "\n".join(" - " + e for e in errs), file=sys.stderr)
+        return 1
+    print(f"SMOKE-OK: {html_path}（{len(raw)} 字节，UTF-8/LF，五模块完整，"
+          f"来源 {len(row_ids)} 条，正文引用标记 {cite_marks} 处，缺项块 {missing_cnt} 个）")
+    return 0
+
+
 # ---------- 主流程 ----------
 def main():
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            try:
+                _stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
     # v2.3.8（P0-2/R3）：argparse 显式解析——取值型参数消费其值，旗标与位置参数
     # 顺序无关。旧「过滤旗标＋按位索引」写法会把 --gap-list 的值当位置参数打开，
     # 重演 v2.0.0 审计的裸 KeyError 类缺陷。组合矩阵（v3.5 定稿）：
@@ -1142,18 +1217,24 @@ def main():
     #   --no-gap-list             显式跳过，正常渲染，无 WARN
     #   --gap-list + --no-gap-list 冲突，exit 2
     #   无 gap 参数（纯渲染）      正常渲染，stderr 打 GAP-GATE-SKIPPED（--check-only 除外）
+    #   --smoke <report.html>     跨平台无浏览器冒烟自检（v0.15，替代 grep）
     # 挂载点：validate 之后、渲染之前；两类错误并存时 validate 先报（其 SystemExit 在先）。
     import argparse
     ap = argparse.ArgumentParser(prog="render.py")
-    ap.add_argument("in_json")
+    ap.add_argument("in_json", nargs="?")
     ap.add_argument("skeleton", nargs="?")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--check-only", action="store_true", help="只跑校验、不渲染")
+    ap.add_argument("--smoke", metavar="HTML_FILE", help="跨平台无浏览器 HTML 冒烟自检（替代 grep）")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--gap-list", metavar="FILE")
     g.add_argument("--no-gap-list", action="store_true")
     a = ap.parse_args()
+    if a.smoke:
+        sys.exit(smoke_check_html(a.smoke))
+    if not a.in_json:
+        ap.error("请提供输入数据 <report.json>（或使用 --smoke <report.html> 做产物冒烟自检）")
     if not a.check_only and (not a.skeleton or not a.out):
         ap.error("渲染需要三个位置参数：<report.json> <skeleton.html> <out.html>"
                  "（写作前预检用 --check-only，只需 report.json）")

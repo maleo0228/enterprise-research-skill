@@ -2,7 +2,7 @@
 
 **基于公开证据的企业研究 → 经机械校验的单文件离线交互式 HTML 报告。**
 
-**当前版本：v2.4.1** · [English README](README.md) · [版本与更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT 协议](LICENSE)
+**当前版本：v2.5.0** · [English README](README.md) · [版本与更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT 协议](LICENSE)
 
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B%20%E4%BB%85%E6%A0%87%E5%87%86%E5%BA%93-3776ab?logo=python&logoColor=white)
 ![零第三方依赖](https://img.shields.io/badge/%E4%BE%9D%E8%B5%96-%E9%9B%B6%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93-2ea44f)
@@ -27,7 +27,7 @@
 | 结论无出处或来源表有孤儿行 | **产物层双向引用闭环**：严禁在正文手写 `[E#]`，所有上标由 `sources` 数组统一生成；`render.py` 强制校验引用挂载槽位合法性，并在落盘前断言 HTML 正文 `<sup data-e>` 集合与来源表行集合完全相等。 |
 | 年度数据与中期/累计期间混排 | `render.py` 同时扫描表格列头、首列及柱图类目（规范 §5.2.1），混排在 `--strict` 下直接阻断。 |
 | 缺失数据静默省略或把断网写成“未披露” | `gap-list.json` 中每条未闭合缺口须精准映射到报告承载位（财务 `missing` 块、`basic_info` 标注行或正文唯一声明），渲染时通过 `--gap-list --strict` 统一把关；环境受限强制标注「环境限制不可达」。 |
-| 成品网页排版错乱、手机不可读或依赖外网 | 基于冻结骨架 `skeleton.html` 与纯 Python 3.8+ 标准库生成离线单文件 HTML，经 202 项回归测试与 8,000 例种子化模糊测试零缺陷验证。 |
+| 成品网页排版错乱、手机不可读或依赖外网 | 基于冻结骨架 `skeleton.html` 与纯 Python 3.8+ 标准库生成离线单文件 HTML，经 208 项回归测试与 8,000 例种子化模糊测试零缺陷验证。 |
 
 ---
 
@@ -148,10 +148,19 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 | `MAINTAINING.md` | 维护者专用发版门禁、等价比对、骨架冻结规则与回归锁说明 |
 | `data-contract/` | `report-data.schema.json` —— `report.json` 数据契约（JSON Schema draft 2020-12） |
 | `templates/` | 起手占位骨架（`report-skeleton.json`、`fact-cards-skeleton.json`、`gap-list-skeleton.json`）与回归夹具 |
-| `renderer/` | `render.py`（v0.14）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py`、`fuzz_renderer.py` 及维护者专用 `make_skeleton.py` |
+| `renderer/` | `render.py`（v0.15）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py`、`fuzz_renderer.py` 及维护者专用 `make_skeleton.py` |
 | `examples/` | 四份通过契约校验、对齐 §7.1 五词表且含完整 `excerpt` 的 v2.4 满配示例数据（美的集团／锦浪科技／面壁智能／考拉悠然） |
 | `samples/` | 由 `examples/` 生成的成品单文件离线 HTML 样张 |
 | `benchmarks/` | 版本机械段跑批基线与执行脚本 |
+
+---
+
+## v2.5.0 核心更新
+
+- **Windows 与跨宿主编码彻底免疫（`render.py` v0.15、`check_urls.py`、`gap_lib.py` 等）**：`gap_lib.load_json()` 支持 UTF-8 BOM（`utf-8-sig`）；四个入口脚本统一将 `stdout/stderr` 重设为 UTF-8（`errors="replace"`），根除 `cp1252` 控制台 `UnicodeEncodeError`；`check_urls.fact_check()` 读取 `raw/` 按 `UTF-16 BOM → UTF-8 BOM → HTML meta charset → UTF-8 → GB18030` 多编码探测，`_norm()` 加入 NFKC 全半角归一与 Markdown 行内语法剥离；`SKILL.md` 统一改用跨平台 `python -X utf8`，无浏览器冒烟改用 `render.py --smoke <report.html>`。
+- **`check_urls.py` 在线回源比对与禁网退出码统一**：200 文本响应读取前 128 KB 与 `<title>`，软 404 死页判 `SUSPECT-SOFT404`（`exit 1`）；静态正文执行 `excerpt` 在线回源比对（`content_check: MATCH / MISMATCH / UNCHECKABLE`，本阶段仅报告 `[LIVE-MISMATCH]` 不误杀）；`recheck_evidence` 附镜像 URL 时实测不可达/软 404 拒绝降级（保持 `SUSPECT-DEAD`）；`OK + OK-DEGRADED == 0` 时统一 `exit 3` 并输出 `ENV-ZERO-ONLINE-VERIFIED` 不重试指引，多域名 ≥80% 网络失败自动熔断；新增 `--offline` 供写作中途秒检底稿。
+- **反“应试型偷懒”硬门禁（不设来源数配额）**：`--strict` 下① 标「已核实事实」的来源必须显式声明 `tier`；② `state=s1` 方向须至少关联 1 条 `tier=first` 或「已核实事实」来源；③ 全篇所有方向均为无来源 `s4` 时告警阻断；`gap_lib.py` 补齐 `basic_info` 缺口标记词行的反向孤儿认领检查（默认告警、`--strict` 阻断）。配套将锦浪、美的样张中两个 `s1` 方向漏挂的一手来源（年报原件）补齐。
+- **回归与文档同步**：新增 `R36a–R36f` 6 条跨平台回归锁（共 208 项套件），`R11/R29b/R34` 隔离夹具补全 `tier` 字段，`MAINTAINING.md` 假设表同步；`skill.yml` 与双语 README 版本号升至 `2.5.0`。
 
 ---
 
@@ -178,7 +187,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 
 - **适用范围**：本 Skill 覆盖**两个阶段**——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md) 产出可核验的数据集）与报告生成段（校验 `report.json` 并渲染为单文件离线 HTML 报告）。
 - **公开边界说明**：本公开仓库发布研究纪律规范（v0.10）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
-- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（202 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
+- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（208 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
 - **路线图**：非 IT 制造业／消费类上市集团完整真实研究示例已落地（美的集团，见上方样张表）；后续计划补充跨国多币种主体或金融行业上市公司示例。
 
 ## 协议

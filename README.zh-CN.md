@@ -2,15 +2,15 @@
 
 **基于公开证据的企业研究 → 经机械校验的单文件离线交互式 HTML 报告。**
 
-**当前版本：v2.5.1** · [English README](README.md) · [版本与更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT 协议](LICENSE)
+**当前版本：v2.5.2** · [English README](README.md) · [版本与更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT 协议](LICENSE)
 
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B%20%E4%BB%85%E6%A0%87%E5%87%86%E5%BA%93-3776ab?logo=python&logoColor=white)
 ![零第三方依赖](https://img.shields.io/badge/%E4%BE%9D%E8%B5%96-%E9%9B%B6%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93-2ea44f)
 ![离线 HTML](https://img.shields.io/badge/%E4%BA%A4%E4%BB%98%E7%89%A9-%E5%8D%95%E6%96%87%E4%BB%B6%E7%A6%BB%E7%BA%BF%20HTML-1a56a0)
-![规范 v0.10](https://img.shields.io/badge/%E7%A0%94%E7%A9%B6%E8%A7%84%E8%8C%83-v0.10%20%E5%B7%B2%E5%86%BB%E7%BB%93-6b7280)
+![规范 v0.12](https://img.shields.io/badge/%E7%A0%94%E7%A9%B6%E8%A7%84%E8%8C%83-v0.12%20%E5%B7%B2%E5%86%BB%E7%BB%93-6b7280)
 
 本仓库是一套面向 AI Agent 的标准 Skill 包与零依赖确定性校验管线，完整覆盖企业公开研究的**两个阶段**：
-1. **研究段**——遵循冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)（v0.10），将公开检索、事实核验与缺口记录固化为可审计的结构化产物（`raw/`、`fact-cards.json`、`gap-list.json`、`report.json`）；
+1. **研究段**——遵循冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)（v0.12），将公开检索、事实核验与缺口记录固化为可审计的结构化产物（`raw/`、`fact-cards.json`、`gap-list.json`、`report.json`）；
 2. **渲染段**——先执行严格的契约与闭环门禁（不通过直接中止，绝不出半成品），再编译为**单个可离线打开、可导航搜索、全链路可溯源的交互式 HTML 报告**，可直接邮件/IM 原样转发。
 
 ---
@@ -41,7 +41,7 @@
 |---|---|---|---|
 | **美的集团（Midea Group）** | 千亿级 A+H 上市集团（家电与商业及工业解决方案，2025 营收 4,564.52 亿元） | 2026-12-23 v2.4 中立视角全新研究（24 源）：2023–2025 年度表与 2026 前三季度最新报告期严格分表、分产品毛利率表、营业总收入 vs 营业收入与汇率会计口径辨析、反方证据与商誉风险并列、2 个 `missing` 块 | [在线预览](https://maleo0228.github.io/enterprise-research-skill/samples/midea-group_2026-12-23.html) · [JSON 源码](examples/midea-group_report-data.json) |
 | **锦浪科技（Ginlong/Solis）** | A 股创业板上市（光伏逆变器与储能，2025 营收 69.52 亿元） | v2.4 满配升格版（2026-12-23 重归档核验，31 源）：保留 2026H1 最新报告期分表锚点，补齐 `excerpt`、`tier`、`origin_group`、`access_path` 与缺口保真门禁（URL 复核 31/31 全 OK） | [在线预览](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-12-23.html) · [JSON 源码](examples/ginlong-solis_report-data_v0.1.json) |
-| **面壁智能（ModelBest）** | 未上市端侧大模型初创（已股改并启动 A 股辅导备案，高融资高估值） | 2026-12-23 v2.4 全新研究（24 源，替换原鸣石席位）：融资时间线＋分轮次表＋下载量柱状图，注册资本多时点与密度口径并列、「30 万辆目标≠已交付」纠偏、200 亿估值信源集中与反方观点、8 条 open 缺口锚定 | [在线预览](https://maleo0228.github.io/enterprise-research-skill/samples/modelbest_2026-12-23.html) · [JSON 源码](examples/modelbest_report-data.json) |
+| **面壁智能（ModelBest）** | 未上市端侧大模型初创（已股改并启动 A 股辅导备案，高融资高估值） | 2026-12-23 v2.4 全新研究（24 源）：融资时间线＋分轮次表＋下载量柱状图，注册资本多时点与密度口径并列、「30 万辆目标≠已交付」纠偏、200 亿估值信源集中与反方观点、8 条 open 缺口锚定 | [在线预览](https://maleo0228.github.io/enterprise-research-skill/samples/modelbest_2026-12-23.html) · [JSON 源码](examples/modelbest_report-data.json) |
 | **成都考拉悠然（Koala Youran）** | 未上市低披露中小企业（多模态大模型／世界模型） | v2.4.0 原研低披露样张（2026-12-22 锚点，32 源）：年度表＋营收柱状图、融资时间线、2 个显式 `missing` 块，低信息密度下的显式缺口标注与 §7.1 五词身份词表 | [在线预览](https://maleo0228.github.io/enterprise-research-skill/samples/kaolauyr-youran_2026-12-22.html) · [JSON 源码](examples/kaolauyr-youran_report-data_v0.1.json) |
 
 > 数据时点说明：美的集团、锦浪科技升格版与面壁智能均于 **2026-12-23 按 v2.4.0 满配门禁**完成或重归档核验；考拉悠然为 **v2.4.0 于 2026-12-22 原研样张**。四份数据集均收录于 `examples/` 并全部纳入等价比对回归测试；内部 `gap-list.json` 与 `raw/` 底稿按仓库边界保留在研究侧，不随公开仓库发布。
@@ -143,15 +143,23 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 | 路径 | 内容说明 |
 |---|---|
 | `SKILL.md` | Skill 入口文件（两阶段工作流、路径隔离、分阶段规范加载、交付门禁与自带 JSON 受控通道） |
-| `research-discipline-spec.md` | 冻结版 v0.11 研究段纪律、三格式产物、§10 采集维度表与 §11 中立默认 |
+| `research-discipline-spec.md` | 冻结版 v0.12 研究段纪律、三格式产物、§10 采集维度表与 §10.3 中立推导基线、§11 中立默认 |
 | `skill.yml` | Skill 清单、版本号与中英文触发词配置 |
 | `MAINTAINING.md` | 维护者专用发版门禁、等价比对、骨架冻结规则与回归锁说明 |
 | `data-contract/` | `report-data.schema.json` —— `report.json` 数据契约（JSON Schema draft 2020-12） |
 | `templates/` | 起手占位骨架（`report-skeleton.json`、`fact-cards-skeleton.json`、`gap-list-skeleton.json`）与回归夹具 |
-| `renderer/` | `render.py`（v0.15）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py`、`fuzz_renderer.py` 及维护者专用 `make_skeleton.py` |
-| `examples/` | 四份通过契约校验、对齐 §7.1 五词表且含完整 `excerpt` 的 v2.4 满配示例数据（美的集团／锦浪科技／面壁智能／考拉悠然） |
-| `samples/` | 由 `examples/` 生成的成品单文件离线 HTML 样张 |
+| `renderer/` | `render.py`（v0.16）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py` 及 `fuzz_renderer.py` |
+| `examples/` | 四份通过契约校验、对齐 §7.1 五词表与 §10.3 推理边界且含完整 `excerpt` 的示例数据（美的集团／锦浪科技／面壁智能／考拉悠然） |
+| `samples/` | 由 `examples/` 生成的成品单文件离线 HTML 样张（含 5.0 折叠原文摘录） |
 | `benchmarks/` | 版本机械段跑批基线与执行脚本 |
+
+---
+
+## v2.5.2 核心更新
+
+- **去“左右互搏”三层文风门禁与规范 v0.12（`render.py` v0.16、`research-discipline-spec.md`）**：强制校验 `points[].label` 四词枚举及 `--strict` 必填标签组合（`s1–s3` 必含 `{怎么跟进, 改变条件}`，`s4` 必含 `改变条件＋(说明|为什么值得关注)`）；作者口吻字段同段内「无归因裸采购断言 ∧ 免责补丁」共现在 `--strict` 下直接阻断；全篇作者口吻字段扫描面向供应方推进话术，并将全部软复核统一迁入独立 `REVIEW:` 前缀（与阻断级 `校验警告：` 彻底分离）。
+- **`s1` 硬证据谓词、未来日期与中英加权摘录**：修复 `s1` 硬证据判定为「`已核实事实` 或 `第一层＋来源说法`」（封堵 `第一层＋存疑` 穿透，并在硬来源均未命中目标主体名／简称时输出 `REVIEW:`）；新增未来日期拦截（`≤ today+1d`、纯事件日期 `≤ anchor_date`）；三处摘录长度统一为中日韩加权计数（`CJK=1, 其他=0.5`，英文等效 ≥60 字符）；`check_urls.py` 限制仅探测 `http(s)` 协议。
+- **5.0 原文摘录展开可见与骨架／全仓脱敏净身**：在 5.0 来源表口径栏原生渲染 `<details class="src-excerpt">` 折叠原文摘录（页内搜索跳至命中项自动展开、Markdown 导出行内分隔不破表）；`skeleton.html` `<title>` 中性化（6 令牌契约由 LF 归一化 SHA-256 `R20` 锁死）并移除公开仓不可运行的 `make_skeleton.py`；按 §10.3 清理 4 份公开示例与样张，并在 `test_renderer.py` 与 `.gitignore` 内置 Python 3.8 禁用 API 扫描及密钥／路径／哈希敏感词防泄密门禁。
 
 ---
 
@@ -193,8 +201,8 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 ## 范围边界、维护与路线图
 
 - **适用范围**：本 Skill 覆盖**两个阶段**——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md) 产出可核验的数据集）与报告生成段（校验 `report.json` 并渲染为单文件离线 HTML 报告）。
-- **公开边界说明**：本公开仓库发布研究纪律规范（v0.11）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
-- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python renderer/test_renderer.py`（208 项套件）与 `python renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
+- **公开边界说明**：本公开仓库发布研究纪律规范（v0.12）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
+- **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python -X utf8 renderer/test_renderer.py` 与 `python -X utf8 renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
 - **路线图**：非 IT 制造业／消费类上市集团完整真实研究示例已落地（美的集团，见上方样张表）；后续计划补充跨国多币种主体或金融行业上市公司示例。
 
 ## 协议

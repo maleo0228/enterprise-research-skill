@@ -2,15 +2,15 @@
 
 **Evidence-grounded company research → a validated, single-file, offline interactive HTML report.**
 
-**Current version: v2.5.1** · [中文版 README](README.zh-CN.md) · [Releases & Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT License](LICENSE)
+**Current version: v2.5.2** · [中文版 README](README.zh-CN.md) · [Releases & Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT License](LICENSE)
 
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B%20stdlib%20only-3776ab?logo=python&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-2ea44f)
 ![Offline HTML](https://img.shields.io/badge/Output-Single--File%20Offline%20HTML-1a56a0)
-![Spec v0.10](https://img.shields.io/badge/Discipline%20Spec-v0.10%20Frozen-6b7280)
+![Spec v0.12](https://img.shields.io/badge/Discipline%20Spec-v0.12%20Frozen-6b7280)
 
 An agent skill and zero-dependency verification pipeline covering **both stages** of public-source company research:
-1. **Research stage** — governed by [`research-discipline-spec.md`](research-discipline-spec.md) (frozen v0.10), turning web investigation into structured, auditable artifacts (`raw/`, `fact-cards.json`, `gap-list.json`, `report.json`).
+1. **Research stage** — governed by [`research-discipline-spec.md`](research-discipline-spec.md) (frozen v0.12), turning web investigation into structured, auditable artifacts (`raw/`, `fact-cards.json`, `gap-list.json`, `report.json`).
 2. **Rendering stage** — fail-closed contract validation and deterministic compilation into one self-contained HTML report that opens in any browser, works completely offline, and can be shared as-is.
 
 ---
@@ -41,7 +41,7 @@ All four samples are generated from the same frozen specification and zero-depen
 |---|---|---|---|
 | **Midea Group 美的集团** | A+H listed group with RMB 100B+ revenue (home appliances & commercial/industrial solutions; 2025 revenue RMB 456.452B) | Brand-new neutral v2.4 research on 2026-12-23 (24 sources): strict separation of FY2023–2025 annual tables and 2026 9M latest-period tables, segment gross-margin table, operating revenue vs. total operating revenue & FX accounting caliber analysis, counter-evidence and goodwill risk side by side, 2 `missing` blocks | [Live HTML](https://maleo0228.github.io/enterprise-research-skill/samples/midea-group_2026-12-23.html) · [JSON](examples/midea-group_report-data.json) |
 | **Ginlong (Solis) 锦浪科技** | ChiNext-listed (solar inverters & energy storage; 2025 revenue RMB 6.952B) | Full-gate v2.4 upgrade (re-verified 2026-12-23, 31 sources): retains 2026H1 latest-period table separation and adds `excerpt`, `tier`, `origin_group`, `access_path`, and gap-fidelity gating (31/31 URLs OK on recheck) | [Live HTML](https://maleo0228.github.io/enterprise-research-skill/samples/ginlong-solis_2026-12-23.html) · [JSON](examples/ginlong-solis_report-data_v0.1.json) |
-| **ModelBest 面壁智能** | Unlisted on-device LLM startup (joint-stock reform completed, A-share IPO tutoring filed; high-valuation financings) | Brand-new v2.4 research on 2026-12-23 (24 sources, replaces former Mingshi slot): financing timeline + round-by-round table + downloads bar chart, multi-date registered-capital and burn-rate calibers, "300k-vehicle target ≠ delivered" correction, RMB 20B valuation source-concentration and counter-views, 8 open gaps anchored | [Live HTML](https://maleo0228.github.io/enterprise-research-skill/samples/modelbest_2026-12-23.html) · [JSON](examples/modelbest_report-data.json) |
+| **ModelBest 面壁智能** | Unlisted on-device LLM startup (joint-stock reform completed, A-share IPO tutoring filed; high-valuation financings) | Brand-new v2.4 research on 2026-12-23 (24 sources): financing timeline + round-by-round table + downloads bar chart, multi-date registered-capital and burn-rate calibers, "300k-vehicle target ≠ delivered" correction, RMB 20B valuation source-concentration and counter-views, 8 open gaps anchored | [Live HTML](https://maleo0228.github.io/enterprise-research-skill/samples/modelbest_2026-12-23.html) · [JSON](examples/modelbest_report-data.json) |
 | **Koala Youran 成都考拉悠然** | Unlisted low-disclosure SME (multimodal LLMs / world models) | Original low-disclosure v2.4.0 sample (2026-12-22 anchor, 32 sources): annual table + revenue bar chart, financing timeline, 2 explicit `missing` blocks, explicit gap labeling under low information density and §7.1 five-word identity vocabulary | [Live HTML](https://maleo0228.github.io/enterprise-research-skill/samples/kaolauyr-youran_2026-12-22.html) · [JSON](examples/kaolauyr-youran_report-data_v0.1.json) |
 
 > Provenance note: **Midea Group**, the upgraded **Ginlong** version, and **ModelBest** were completed or re-verified under the full **v2.4.0** gate on **2026-12-23**; **Koala Youran** is an original **v2.4.0** sample researched end-to-end on **2026-12-22**. All four datasets ship in `examples/` and are covered by equivalence regression tests; internal `gap-list.json` and `raw/` archives stay on the research side and are not published to the repository.
@@ -143,15 +143,23 @@ Each output is a single self-contained HTML file (~85–120 KB, zero external CD
 | Path | Description |
 |---|---|
 | `SKILL.md` | Agent skill entry point (two-stage workflow, path isolation, phase-based spec loading, delivery gates, and controlled user-JSON fallback) |
-| `research-discipline-spec.md` | Frozen v0.11 research-stage discipline, output formats, §10 dimension map, and §11 neutral defaults |
+| `research-discipline-spec.md` | Frozen v0.12 research-stage discipline, output formats, §10 dimension map & §10.3 neutral baseline, and §11 neutral defaults |
 | `skill.yml` | Machine-readable skill manifest, version, and multilingual triggers |
 | `MAINTAINING.md` | Maintainer release gates, equivalence testing, skeleton freezing rules, and regression-lock notes |
 | `data-contract/` | `report-data.schema.json` — JSON Schema (draft 2020-12) for `report.json` |
 | `templates/` | Starter skeletons (`report-skeleton.json`, `fact-cards-skeleton.json`, `gap-list-skeleton.json`) and regression fixture |
-| `renderer/` | `render.py` (v0.15), `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, `fuzz_renderer.py`, and maintainer-only `make_skeleton.py` |
-| `examples/` | Four contract-conformant, full-gate v2.4 example datasets (Midea Group / Ginlong / ModelBest / Koala Youran) using the §7.1 five-word identity vocabulary and complete `excerpt` fields |
-| `samples/` | Finished single-file offline HTML reports generated from `examples/` |
+| `renderer/` | `render.py` (v0.16), `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, and `fuzz_renderer.py` |
+| `examples/` | Four contract-conformant example datasets (Midea Group / Ginlong / ModelBest / Koala Youran) aligned with §7.1 five-word identities, §10.3 claim boundaries, and complete `excerpt` fields |
+| `samples/` | Finished single-file offline HTML reports generated from `examples/` (with expandable `<details>` source excerpts) |
 | `benchmarks/` | Release mechanical baselines and runner script |
+
+---
+
+## What's New in v2.5.2
+
+- **Anti-"claim-then-disclaim" gates & Spec v0.12 (`render.py` v0.16, `research-discipline-spec.md`)**: enforces `points[].label` four-word enum and `--strict` required label pairs (`s1–s3`: `{怎么跟进, 改变条件}`; `s4`: `改变条件 + (说明|为什么值得关注)`); blocks paragraph-level co-occurrence of unattributed purchase/expansion assertions and disclaimer patches under `--strict`; scans author-voice fields for vendor-pitch framing via a distinct non-blocking `REVIEW:` prefix (migrating `soft` prompts out of `校验警告：`).
+- **Tightened `s1`, date & multilingual excerpt checks**: fixes `s1` hard-evidence predicate to require `已核实事实` or `tier=first + 来源说法` (blocking `tier=first + 存疑` and flagging `REVIEW:` when no hard source names the target entity); adds future-date validation (`≤ today+1d`, event `time ≤ anchor_date`); unifies excerpt length across `render.py`, `sync_excerpts.py` and `check_urls.py` using CJK-weighted counting (`CJK=1, non-CJK=0.5`, i.e. ≥60 ASCII chars for English sources); restricts `check_urls.py` to `http(s)` schemes.
+- **In-report collapsible excerpts & neutral template**: renders verbatim `excerpt` inside a native `<details class="src-excerpt">` toggle in Module 5.0 (auto-expanding on in-page search hits and exporting cleanly to Markdown); neutralizes `<title>` in `skeleton.html` (6-token contract locked by LF-normalized SHA-256 `R20`), removes legacy `make_skeleton.py` from the public repo, cleans all 4 showcase datasets/samples under §10.3, and adds Python 3.8 stdlib-API and secret/path hygiene gates in `test_renderer.py` + `.gitignore`.
 
 ---
 
@@ -193,8 +201,8 @@ For earlier versions (`v1.x`–`v2.3.12`), see [GitHub Releases](https://github.
 ## Scope, Maintainers & Roadmap
 
 - **Scope**: This skill covers **both stages** — the research stage (producing verifiable, contract-conformant datasets per [`research-discipline-spec.md`](research-discipline-spec.md)) and the report generation stage (validating and rendering `report.json` into a single-file offline HTML report).
-- **Public boundary**: This open-source repository ships the research discipline specification (v0.11), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
-- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python renderer/test_renderer.py` (208-item suite) and `python renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
+- **Public boundary**: This open-source repository ships the research discipline specification (v0.12), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
+- **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python -X utf8 renderer/test_renderer.py` and `python -X utf8 renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
 - **Roadmap**: Non-IT manufacturing / consumer-sector listed-group example delivered (Midea Group, see the sample table above); cross-border multi-currency or financial-sector listed-company examples are planned next.
 
 ## License

@@ -20,6 +20,36 @@ SOURCE_ID_RE = re.compile(r"^E\d+$")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ZERO_RESULT_HINTS = ("检索未见", "公开渠道", "零结果", "not indexed", "no public", "zero-result")
 BASIC_INFO_GAP_MARKERS = ("未公开披露", "环境限制不可达", "未公开", "未查到")
+_LATIN_WORD_RE = re.compile(r"[A-Za-z]{2,}")
+
+
+def excerpt_length_ok(s):
+    """Shared excerpt length check (spec §7.1/§7.2 v0.12):
+    - At least 30 non-whitespace characters overall (prevents space-padded stubs);
+    - For predominantly non-CJK multi-word Latin/English prose (<10 CJK chars and >=3 Latin words),
+      require >=60 characters (or >=55 non-whitespace chars) so a 5-word English stub cannot pass.
+    Returns (ok: bool, reason: str).
+    """
+    if not isinstance(s, str):
+        return False, "非字符串"
+    clean = s.strip()
+    non_ws = sum(1 for ch in clean if not ch.isspace())
+    if non_ws < 30:
+        return False, "去空白后仅 %d 字符（<30）" % non_ws
+    cjk = 0
+    for ch in clean:
+        cp = ord(ch)
+        if (0x2E80 <= cp <= 0x9FFF
+                or 0xAC00 <= cp <= 0xD7AF
+                or 0xF900 <= cp <= 0xFAFF
+                or 0xFE30 <= cp <= 0xFE4F
+                or 0xFF00 <= cp <= 0xFFEF
+                or 0x20000 <= cp <= 0x2FA1F):
+            cjk += 1
+    latin_words = _LATIN_WORD_RE.findall(clean)
+    if cjk < 10 and len(latin_words) >= 3 and len(clean) < 60 and non_ws < 55:
+        return False, "外文自然语言摘录仅 %d 字符（<60）" % len(clean)
+    return True, ""
 
 
 def load_json(path, label, errors):

@@ -76,7 +76,11 @@
     "lead": "",
     "items": [
       {"id": "dir1", "state": "s1", "title": "D1｜占位", "basis": "",
-       "points": [{"label": "为什么值得关注", "text_html": "", "sources": []}]}
+       "points": [
+         {"label": "为什么值得关注", "text_html": "", "sources": []},
+         {"label": "怎么跟进", "text_html": "", "sources": []},
+         {"label": "改变条件", "text_html": "", "sources": []}
+       ]}
     ]
   },
   "sources": {

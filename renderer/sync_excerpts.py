@@ -34,6 +34,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gap_lib import excerpt_length_ok  # noqa: E402
+
 MIN_LEN = 30
 
 
@@ -137,11 +140,13 @@ def main():
         usable = []
         for c in hits:
             ex = text(c.get("excerpt"))
-            if len(ex.strip()) >= MIN_LEN and ex.strip() != caliber:
+            ok_len, _ = excerpt_length_ok(ex)
+            if ok_len and ex.strip() != caliber:
                 usable.append(c)
         if not usable:
-            problems.append(f"{sid}: card(s) found but excerpt is <{MIN_LEN} chars "
-                            "(after strip), missing, or equal to the source's caliber")
+            problems.append(f"{sid}: card(s) found but excerpt fails length check "
+                            "(need >=30 non-whitespace chars, or >=60 chars for English prose), "
+                            "missing, or equal to the source's caliber")
             continue
         urls = {u for u in (s.get("url"), s.get("url2")) if isinstance(u, str) and u}
         usable.sort(key=lambda c: text(c.get("url")) not in urls)  # stable

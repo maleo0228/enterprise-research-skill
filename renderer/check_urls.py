@@ -82,6 +82,8 @@ def _decode_bytes(raw_b, header_charset=None):
 
 def _reason(e):
     r = getattr(e, "reason", e)
+    if "UNSUPPORTED-REDIRECT-SCHEME" in str(r):
+        return "UNSUPPORTED-REDIRECT-SCHEME"
     if isinstance(r, socket.timeout) or isinstance(e, socket.timeout) or "timed out" in str(r):
         return "TIMEOUT"
     if isinstance(r, ssl.SSLCertVerificationError) or isinstance(e, ssl.SSLCertVerificationError):
@@ -97,11 +99,35 @@ def _reason(e):
 UA = "Mozilla/5.0"
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+_ORIG_URLOPEN = urllib.request.urlopen
 
-def fetch(url, timeout, ctx, ua=None, read_body=True):
+
+class _HttpOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Restrict redirects strictly to http/https schemes (blocks 302 -> file:// or ftp://)."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl).scheme.lower() not in ("http", "https"):
+            raise urllib.error.URLError("UNSUPPORTED-REDIRECT-SCHEME")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch(url, timeout, ctx=None, ua=None, read_body=True):
+    if not isinstance(url, str) or urllib.parse.urlsplit(url).scheme.lower() not in ("http", "https"):
+        return "FAIL", str(url), "UNSUPPORTED-SCHEME", "", ""
     req = urllib.request.Request(url, method="GET", headers={"User-Agent": ua or UA})
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+        if urllib.request.urlopen is not _ORIG_URLOPEN:
+            ctx_mgr = urllib.request.urlopen(req, timeout=timeout, context=ctx)
+        else:
+            opener = urllib.request.build_opener(
+                urllib.request.HTTPHandler(),
+                urllib.request.HTTPSHandler(context=ctx),
+                _HttpOnlyRedirectHandler(),
+            )
+            ctx_mgr = opener.open(req, timeout=timeout)
+        with ctx_mgr as r:
+            final_url = r.geturl()
+            if urllib.parse.urlsplit(final_url).scheme.lower() not in ("http", "https"):
+                return "FAIL", str(final_url), "UNSUPPORTED-REDIRECT-SCHEME", "", ""
             body_text, ctype = "", ""
             if read_body and r.status == 200:
                 try:
@@ -118,7 +144,7 @@ def fetch(url, timeout, ctx, ua=None, read_body=True):
                             body_text = _decode_bytes(raw_b, header_charset=ch)
                 except Exception:
                     body_text = ""
-            return r.status, r.geturl(), "", body_text, ctype
+            return r.status, final_url, "", body_text, ctype
     except urllib.error.HTTPError as e:
         return e.code, url, "", "", ""
     except Exception as e:  # noqa: BLE001 — 网络层异常全部归类，不裸崩
@@ -280,10 +306,16 @@ def fact_check(report_items, cards_path):
             errors.append(f"卡片 {cid} raw 归档不存在或为空：{rp}")
             continue
         raw = _decode_bytes(f.read_bytes())
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from gap_lib import excerpt_length_ok
         if not ex or not str(ex).strip():
             errors.append(f"卡片 {cid} 缺 excerpt")
-        elif not _excerpt_in_text(ex, raw):
-            errors.append(f"卡片 {cid} excerpt 不是 raw 归档内容的子串（{rp}）：摘录须逐字来自归档原文")
+        else:
+            ok_len, why_len = excerpt_length_ok(str(ex))
+            if not ok_len:
+                errors.append(f"卡片 {cid} excerpt 过短（{why_len}）")
+            elif not _excerpt_in_text(ex, raw):
+                errors.append(f"卡片 {cid} excerpt 不是 raw 归档内容的子串（{rp}）：摘录须逐字来自归档原文")
     return errors
 
 def _github_api(url):

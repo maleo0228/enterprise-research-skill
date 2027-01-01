@@ -1,9 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-G5 渲染器 v0.15（无第三方依赖，Python 3.8+ 标准库）
+渲染器 v0.16（无第三方依赖，Python 3.8+ 标准库）
 用法: python -X utf8 render.py <report.json> <skeleton.html> <输出.html> [--check-only | --gap-list <file> | --no-gap-list] [--strict]
       python -X utf8 render.py --smoke <report.html>
-规则依据：《企业研究Skill_G4数据契约与模板规格 v0.1（含增补）》§四/§五
+规则依据：data-contract/report-data.schema.json 与 research-discipline-spec.md（v0.12）
+v0.16 变更（2027-01-01，v2.5.2 去左右互搏门禁、摘录可见与脱敏加固）：
+- 强制校验 directions.items[].points[].label 四词枚举与非空 points；--strict 要求 s1–s3 含 {怎么跟进, 改变条件}、s4 含 改变条件+(说明|为什么值得关注)
+- 三层文风门禁：作者口吻字段同段「无归因裸采购/扩容断言 ∧ 免责补丁」共现 → --strict 阻断；面向供应方框架语及软复核统一迁入独立 REVIEW: 前缀（exit 0，消除前缀疲劳）
+- s1 硬证据谓词收紧为「已核实事实 ∨ (tier=first ∧ 来源说法)」，硬来源均未命中目标主体名/简称时输出 REVIEW:
+- 新增未来日期与日历合法性校验（fetched/anchor_date ≤ today+1d，纯事件 time ≤ anchor_date）；共享中英加权摘录长度（英文自然语言 ≥60 字符）
+- 5.0 来源表口径栏原生输出 <details class="src-excerpt"> 折叠原文摘录（搜索自动展开、MD 导出行内分隔）
 v0.15 变更（2026-12-24，v2.5.0-P0 跨平台加固与反偷懒硬门禁）：
 - 跨平台输出自愈：入口自动将 stdout/stderr 重设为 UTF-8（errors=replace），避免 Windows cp1252 控制台裸崩
 - 新增 --smoke <report.html>：零依赖跨平台无浏览器冒烟测试（替代 Unix grep），检查残余模板令牌、
@@ -255,12 +261,66 @@ def schema_key_check(d):
     return out
 
 # ---------- 业务校验（不过即失败，不出 HTML） ----------
-WARNS = []  # 非阻断的契约警告（--strict 时升级为校验失败）
+WARNS = []    # 非阻断的契约警告（--strict 时升级为校验失败）
+REVIEWS = []  # 独立软复核提示（--strict 下亦保持非阻断，输出 REVIEW: 前缀，消除前缀疲劳）
+
+_ALLOWED_PT_LABELS = ("为什么值得关注", "怎么跟进", "说明", "改变条件")
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_SKIP_TIME_WORDS = ("读取", "快照", "归档", "复核")
+_PURE_TIME_RE = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
+_ATTR_MARKER_RE = re.compile(
+    r"据[^。！？!?；;\n]{0,28}(?:称|报道|公告|披露|表示|口径|显示|统计)"
+    r"|(?:年报|半年报|季报|招股书|募集说明书|问询回复|结果公告|公示|公告)(?:披露|显示|称|明确|记载|确认)"
+)
+_BARE_ASSERT_RE = re.compile(
+    r"扩容需求真实存在|窗口(?:已)?开放|进入可跟进窗口|已锁定采购|必然采购"
+    r"|(?:预计|必将|即将|下季度|半年内)[^。！？!?；;\n]{0,22}(?:启动|落地|招标|采购|扩容)"
+)
+_PATCH_DISCLAIMER_RE = re.compile(
+    r"不代表(?:公司|企业|本次)?(?:已|实际|真实)?采购"
+    r"|未经(?:官方|公司|公开)?(?:核实|审核|确认)"
+    r"|非(?:该|本)?公司已(?:公开)?(?:披露|采购|购买|购)"
+    r"|不构成(?:实际)?采购|仅为(?:行业)?(?:推测|猜测)"
+)
+_VENDOR_FRAME_RE = re.compile(
+    r"话题(?:切入|进入)|切入点(?:是|为)|(?:^|若)从[^。！？!?；;，,\n]{1,36}切入"
+    r"|可跟进窗口|窗口(?:已)?开放|分包机会|服务协同空间"
+    r"|对\s*IT\s*(?:供应商|合作方|厂商|服务商)而言"
+    r"|(?:升级为|转为|列为|形成|锁定)机会假设|破冰|销售话术|推动签单"
+)
+_QUOTED_SPEECH_RE = re.compile(
+    r"(?:称|表示|指出|写道|披露|记载|宣称|自述|原文)[：:，,\s]*[“「\"][^”」\"]{1,120}[”」\"]"
+)
+_NEG_GUARD_RE = re.compile(r"不得|禁止|切勿|严禁|不宜")
+_CONFIRMED_SPEC_RE = re.compile(r"预计|或许|推测|有望|或将")
+
+
+def _parse_iso_date(s):
+    import datetime
+    if not isinstance(s, str) or not _ISO_DATE_RE.match(s):
+        return None
+    try:
+        y, m, d = (int(x) for x in s.split("-"))
+        return datetime.date(y, m, d)
+    except ValueError:
+        return None
+
+
+def _clean_prose_text(val):
+    import unicodedata
+    s = re.sub(r"<br\s*/?>", "。", val, flags=re.I)
+    s = re.sub(r"</?(?:b|a)(?:\s+[^>]*)?>", "", s, flags=re.I)
+    return unicodedata.normalize("NFKC", html.unescape(s))
+
 
 def validate(d, strict=False):
+    import datetime
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from gap_lib import excerpt_length_ok
+
     errs = []
     warns = []
-    soft = []  # 仅提示：--strict 下也不升级为失败
+    reviews = []  # 独立 REVIEW: 复核提示：--strict 下也不升级为失败
 
     # ---- 结构完整性自查（F3，2026-10-22 第三轮审计）----
     # schema 无人执行，渲染器兜底自检全部直接索引路径；结构缺失统一"校验失败"干净报错，不裸 traceback。
@@ -396,8 +456,16 @@ def validate(d, strict=False):
             if isd(it) and (not isinstance(st, str) or st not in STATE_LABEL):
                 errs.append(f"directions.items[{i}].state 非法：{st!r}（合法：{'/'.join(STATE_LABEL)}）")
             if isd(it) and need_list(it, "points", f"directions.items[{i}]"):
-                for j, p in enumerate(lst(it.get("points"))):
+                pts_raw = lst(it.get("points"))
+                if not pts_raw:
+                    errs.append(f"directions.items[{i}].points 不能为空")
+                for j, p in enumerate(pts_raw):
                     req_item(p, ("label", "text_html"), f"directions.items[{i}].points[{j}]")
+                    if isd(p) and "label" in p:
+                        plab = p.get("label")
+                        if not iss(plab) or plab not in _ALLOWED_PT_LABELS:
+                            errs.append(f"directions.items[{i}].points[{j}].label {plab!r} 不在契约四词内"
+                                        f"（允许：{'/'.join(_ALLOWED_PT_LABELS)}）")
     if isd(so):
         # 红队 M3 fuzz：legend 被置换成标量时渲染期 TypeError 裸崩
         if "legend" in so and not isl(so["legend"]):
@@ -664,19 +732,46 @@ def validate(d, strict=False):
     scan_sup(d, "$")
     # 契约字段格式（schema 有、渲染器此前未执行；默认警告，--strict 阻断）：日期格式、获取日期不晚于锚点、URL 须 http(s)
     # ——非 http(s) URL 此前会静默降级为不可点击文本，读者无法溯源
-    _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+    _DATE = _ISO_DATE_RE
+    _today_cap = datetime.date.today() + datetime.timedelta(days=1)
     anchor = d["meta"].get("anchor_date") if isd(d.get("meta")) else None
-    if not (iss(anchor) and _DATE.match(anchor)):
+    anchor_dt = _parse_iso_date(anchor) if iss(anchor) else None
+    if not (iss(anchor) and anchor_dt):
         warns.append(f"meta.anchor_date 须为 YYYY-MM-DD：{anchor!r}")
         anchor = None
+    elif anchor_dt > _today_cap:
+        warns.append(f"meta.anchor_date {anchor} 晚于当前日期上限 {_today_cap.isoformat()}（疑似未来日期幻觉）")
     for i, it in enumerate(lst(d["sources"].get("items")) if isd(d.get("sources")) else []):
         if not isd(it):
             continue
         f = it.get("fetched")
-        if iss(f) and not _DATE.match(f):
+        f_dt = _parse_iso_date(f) if iss(f) else None
+        if iss(f) and not f_dt:
             warns.append(f"sources.items[{i}].fetched 须为 YYYY-MM-DD：{f!r}")
-        elif iss(f) and anchor and f > anchor:
-            warns.append(f"sources.items[{i}].fetched {f} 晚于锚点日期 {anchor}")
+        elif f_dt and f_dt > _today_cap:
+            warns.append(f"sources.items[{i}]（{it.get('id')}）fetched {f} 晚于当前日期上限 {_today_cap.isoformat()}（疑似未来日期幻觉）")
+        elif f_dt and anchor_dt and f_dt > anchor_dt:
+            reviews.append(f"sources.items[{i}]（{it.get('id')}）fetched {f} 晚于锚点日期 {anchor}（请确认是否为锚点后死链复核补抓）")
+        tm = it.get("time")
+        if iss(tm) and anchor:
+            tm_s = tm.strip()
+            if tm_s and not any(kw in tm_s for kw in _SKIP_TIME_WORDS):
+                m_tm = _PURE_TIME_RE.match(tm_s)
+                if m_tm:
+                    ty, tmo, tda = m_tm.group(1), m_tm.group(2), m_tm.group(3)
+                    if tda:
+                        tm_dt = _parse_iso_date(f"{ty}-{tmo}-{tda}")
+                        if not tm_dt:
+                            warns.append(f"sources.items[{i}]（{it.get('id')}）time 日期不合法：{tm!r}")
+                        elif anchor_dt and tm_dt > anchor_dt:
+                            warns.append(f"sources.items[{i}]（{it.get('id')}）time {tm!r} 晚于锚点日期 {anchor}")
+                    elif tmo:
+                        if not (1 <= int(tmo) <= 12):
+                            warns.append(f"sources.items[{i}]（{it.get('id')}）time 月份不合法：{tm!r}")
+                        elif f"{ty}-{tmo}" > anchor[:7]:
+                            warns.append(f"sources.items[{i}]（{it.get('id')}）time {tm!r} 晚于锚点月份 {anchor[:7]}")
+                    elif ty > anchor[:4]:
+                        warns.append(f"sources.items[{i}]（{it.get('id')}）time {tm!r} 晚于锚点年份 {anchor[:4]}")
         for uk in ("url", "url2"):
             u = it.get(uk)
             if uk in it and not (iss(u) and re.match(r"^https?://\S+$", u, re.I)):
@@ -709,46 +804,122 @@ def validate(d, strict=False):
         ex, cal = it.get("excerpt"), it.get("caliber")
         if ex is None:
             warns.append(f"sources.items[{i}]（{it.get('id')}）缺 excerpt 原文摘录"
-                         f"（≥30字、取自研究段真实读到的原文；快照原文亦可，规范 §7.2）")
+                         f"（去空白 ≥30 字符、英文自然语言 ≥60 字符，取自研究段真实读到的原文，规范 §7.2）")
         elif iss(ex):
-            if len(ex.strip()) < 30:
+            ok_ex, why_ex = excerpt_length_ok(ex)
+            if not ok_ex:
                 warns.append(f"sources.items[{i}]（{it.get('id')}）excerpt 过短"
-                             f"（{len(ex.strip())}字<30）：摘录须为原文片段而非一句话转述")
+                             f"（{why_ex}）：摘录须为原文片段而非一句话转述")
             if iss(cal) and ex.strip() == cal.strip():
                 warns.append(f"sources.items[{i}]（{it.get('id')}）excerpt 与 caliber 重复："
                              f"摘录须为原文，不得复制转述口径")
     warns += schema_key_check(d)
-    # 4.0 引用覆盖（schema：basis_sources「建议尽调场景必挂」、points.sources「建议必挂」）：
-    # 不阻断——方向可以是推断——但逐方向汇总未挂来源的条目，提醒补挂或在措辞中标明推断
+    # 4.0 引用覆盖、标签组合与 s1 硬证据护栏：
     _src_by_id = {it["id"]: it for it in lst(d["sources"].get("items")) if isd(it) and iss(it.get("id"))}
     _dir_items = [it for it in lst(d["directions"].get("items")) if isd(it)]
     _bare_s4_cnt = 0
-    for it in _dir_items:
+    _c_name = d["meta"]["company_name"].strip() if isd(d.get("meta")) and iss(d["meta"].get("company_name")) else ""
+    _c_short = d["meta"]["company_short"].strip() if isd(d.get("meta")) and iss(d["meta"].get("company_short")) else ""
+    _ZERO_RES_WORDS = ("检索未见", "公开渠道", "零结果", "未查到", "不可得", "未见公开")
+    for idx_d, it in enumerate(_dir_items):
         pts = [p for p in lst(it.get("points")) if isd(p)]
+        pt_labels = {p["label"] for p in pts if iss(p.get("label")) and p["label"] in _ALLOWED_PT_LABELS}
+        st_d = it.get("state")
+        if strict and pts and len(pt_labels) > 0:
+            if st_d in ("s1", "s2", "s3") and not ({"怎么跟进", "改变条件"} <= pt_labels):
+                warns.append(f"4.0 {it.get('id')}（{st_d}）points 须同时包含「怎么跟进」与「改变条件」"
+                             f"（当前：{sorted(pt_labels)}，规范 §10.3）")
+            elif st_d == "s4" and ("改变条件" not in pt_labels or not (pt_labels & {"说明", "为什么值得关注"})):
+                warns.append(f"4.0 {it.get('id')}（s4）points 须包含「改变条件」及「说明／为什么值得关注」之一"
+                             f"（当前：{sorted(pt_labels)}，规范 §10.3）")
         bare = sum(1 for p in pts if not p.get("sources"))
-        if it.get("state") == "s4" and not it.get("basis_sources") and bare == len(pts):
+        if st_d == "s4" and not it.get("basis_sources") and bare == len(pts):
             _bare_s4_cnt += 1
-            # s4（暂缓/零结果）整条无来源是规范允许的形态（规范 §1.5：零结果须附渠道/动作/时间三要素），
-            # 不按"推断未挂来源"处理，也不在 --strict 下阻断；只给针对性提示
-            soft.append(f"4.0 {it.get('id')}（s4）：整条未挂来源——若为零结果判定，请在 basis 写明"
-                        f"渠道／动作／时间三要素（规范 §1.5），否则请补挂来源")
+            _basis_txt = it.get("basis") if iss(it.get("basis")) else ""
+            _extra_s4 = ("" if any(w in _basis_txt for w in _ZERO_RES_WORDS)
+                         else "；若为有证据排除型 s4 请挂 basis_sources")
+            reviews.append(f"4.0 {it.get('id')}（s4）：整条未挂来源——若为零结果判定，请在 basis 写明"
+                           f"渠道／动作／时间三要素（规范 §1.5）{_extra_s4}")
             continue
         if not it.get("basis_sources") or bare:
             warns.append(f"4.0 {it.get('id')}：basis {'未' if not it.get('basis_sources') else '已'}挂来源，"
                          f"{bare}/{len(pts)} 条要点未挂来源（属推断请在措辞中标明并给依据）")
-        # v0.15（D-24 护栏）：s1 优先跟进须至少引用 1 条一手（tier=first）或「已核实事实」来源
-        if strict and it.get("state") == "s1":
+        # v0.16（D-24 护栏收紧）：s1 优先跟进须至少引用 1 条「已核实事实」或「tier=first ∧ 来源说法」来源
+        if strict and st_d == "s1":
             _drefs = list(lst(it.get("basis_sources")))
             for _pt in pts:
                 _drefs.extend(lst(_pt.get("sources")))
-            _has_hard = any((_src_by_id.get(r, {}).get("tier") == "first"
-                             or _src_by_id.get(r, {}).get("identity") == "已核实事实")
-                            for r in _drefs if iss(r))
-            if not _has_hard:
-                warns.append(f"4.0 {it.get('id')}（s1 优先跟进）未关联任何第一层或「已核实事实」来源："
-                             "高优先级方向须有一手/已核实事实支撑，否则请降为 s2 值得研究")
+            _hard_srcs = []
+            for r in _drefs:
+                if not iss(r) or r not in _src_by_id:
+                    continue
+                _sobj = _src_by_id[r]
+                if (_sobj.get("identity") == "已核实事实"
+                        or (_sobj.get("tier") == "first" and _sobj.get("identity") == "来源说法")):
+                    _hard_srcs.append(_sobj)
+            if not _hard_srcs:
+                warns.append(f"4.0 {it.get('id')}（s1 优先跟进）未关联任何「已核实事实」或「第一层＋来源说法」来源："
+                             "高优先级方向须有合格硬证据支撑（tier=first 但身份为存疑/推断/观点不满足），否则请降为 s2 值得研究")
+            else:
+                _anchors = [x for x in (_c_name, _c_short) if len(x) >= 2]
+                if _anchors:
+                    _ent_hit = any(
+                        any(a in " ".join(str(_s.get(k) or "") for k in ("entity", "caliber", "excerpt"))
+                            for a in _anchors)
+                        for _s in _hard_srcs
+                    )
+                    if not _ent_hit:
+                        reviews.append(f"4.0 {it.get('id')}（s1）：支撑硬来源均未出现目标主体名/简称（{_anchors[-1]}），"
+                                       "请复核是否为甲方/监管公示或误引竞争对手材料")
     if strict and _dir_items and _bare_s4_cnt == len(_dir_items):
         warns.append("4.0 全部方向均为无来源 s4（暂缓）：请至少为有事实支撑的方向挂来源，或在非零结果场景补齐研究证据")
+
+    # 三层文风门禁（v0.16，规范 §10.3）：仅扫描「作者口吻字段」，不扫 3.0 单元格/基础信息/财务表/来源摘录。
+    # L2：同段内「无归因裸采购/扩容断言 ∧ 免责补丁」共现 → 默认警告、--strict 硬阻断；
+    # L3：面向我方推进话术/框架语 → 独立 REVIEW: 软复核。
+    _author_fields = []
+    for _mname in ("overview", "signals", "mechanisms", "directions"):
+        _mobj = d.get(_mname)
+        if isd(_mobj) and iss(_mobj.get("lead")):
+            _author_fields.append((f"{_mname}.lead", _mobj["lead"]))
+    for _si, _sig in enumerate(lst(d["signals"].get("key")) if isd(d.get("signals")) else []):
+        if not isd(_sig):
+            continue
+        for _sj, _sec in enumerate(lst(_sig.get("sections"))):
+            if isd(_sec) and _sec.get("label") in ("为什么重要", "对关注方向的影响") and iss(_sec.get("text_html")):
+                _author_fields.append((f"signals.key[{_si}].sections[{_sj}]({_sec.get('label')})", _sec["text_html"]))
+    for _di, _dit in enumerate(_dir_items):
+        for _dk in ("title", "basis"):
+            if iss(_dit.get(_dk)):
+                _author_fields.append((f"directions.items[{_di}].{_dk}", _dit[_dk]))
+        for _pj, _pt in enumerate(lst(_dit.get("points"))):
+            if isd(_pt) and iss(_pt.get("text_html")):
+                _author_fields.append((f"directions.items[{_di}].points[{_pj}]({_pt.get('label')})", _pt["text_html"]))
+    for _loc, _raw_val in _author_fields:
+        _clean = _clean_prose_text(_raw_val)
+        # 剔除明确引述动词后的引号内直接引语，防误伤引用媒体/公司原话，同时保留“未来工厂”类强调引号
+        _unquoted = _QUOTED_SPEECH_RE.sub(" ", _clean)
+        _sents = [s.strip() for s in re.split(r"[。！？!?；;\r\n]+", _unquoted) if s.strip()]
+        _has_bare_assert = False
+        _has_patch = bool(_PATCH_DISCLAIMER_RE.search(_unquoted))
+        for _st in _sents:
+            if _BARE_ASSERT_RE.search(_st) and not _ATTR_MARKER_RE.search(_st) and not _NEG_GUARD_RE.search(_st):
+                _has_bare_assert = True
+            if _VENDOR_FRAME_RE.search(_st) and not _NEG_GUARD_RE.search(_st):
+                reviews.append(f"面向供应方推进框架语 @ {_loc}：建议改为中立核查对象、公开文件字段与改判条件（规范 §10.3）")
+                break
+        if _has_bare_assert and _has_patch:
+            warns.append(f"左右互搏（无归因采购/扩容裸断言与免责补丁同段共现）@ {_loc}："
+                         "请删去缺乏证据的前半句确定性断言，仅保留待核查问题与边界（规范 §10.3）")
+    for _mi, _mit in enumerate(lst(d["mechanisms"].get("items")) if isd(d.get("mechanisms")) else []):
+        if not isd(_mit):
+            continue
+        _cf = _mit.get("confirmed")
+        _cf_txt = _cf.get("text") if isd(_cf) else (_cf if iss(_cf) else "")
+        if iss(_cf_txt):
+            _cf_uq = re.sub(r"[“「\"][^”」\"]{1,80}[”」\"]", " ", _clean_prose_text(_cf_txt))
+            if _CONFIRMED_SPEC_RE.search(_cf_uq) and not _ATTR_MARKER_RE.search(_cf_uq):
+                reviews.append(f"3.0 {_mit.get('id')}.confirmed（已确认档）含推测措辞，请确认是否应移入 unconfirmed")
     # 期间口径混排（R19，规则见 spec「年度与最新报告期分开展示」）：同一张表的列头或同一张图的类目里，
     # 既有完整会计年度（2025、FY2025、2025年）又有中期/累计/滚动期间（2026H1、Q3、前三季度、1–9月、TTM……），
     # 读者会把半年或九个月累计数当成全年来比——默认警告，--strict 阻断。中期数据请单列"最新报告期"表。
@@ -822,7 +993,7 @@ def validate(d, strict=False):
     if strict:
         errs += warns
         warns = []
-    warns += soft
+    REVIEWS[:] = reviews
     if errs:
         raise SystemExit("校验失败：\n" + "\n".join(" - " + e for e in errs))
     WARNS[:] = warns
@@ -1020,8 +1191,8 @@ def render_p1(d):
     if b.get("chain_heading"):
         L.append(f'  <h3 class="block-title">{esc(b["chain_heading"])}</h3>')
     for it in b["chain"]:
-        # P0-1（v2.3.8）：label_bold 分支原先无条件拼接全角冒号，label 自带冒号（鸣石
-        # 模式「核心业务：」）时叠加成「：：」。改为归一化：先剥尾冒号再补恰好一个；
+        # P0-1（v2.3.8）：label_bold 分支原先无条件拼接全角冒号，label 自带冒号（分组
+        # 标题模式「核心业务：」）时叠加成「：：」。改为归一化：先剥尾冒号再补恰好一个；
         # label_bold=True 但 label 为空串时回落无标签段渲染，不出孤独「：」；纯冒号
         # label（「：」「::」）归一后同样为空，v0.12 起判真条件改用归一后标签一并覆盖。
         # 非 label_bold 分支输出不动（既有样例该分支 label 自带冒号，逐字节基线保真）。
@@ -1127,8 +1298,15 @@ def render_p5(d):
         href = src_link(it["url"], it["url_display"], title)
         if it.get("url2"):
             href += src_link(it["url2"], it["url2_display"])
+        _ex = it.get("excerpt")
+        _details = ""
+        if isinstance(_ex, str) and _ex.strip():
+            _ex_safe = esc(_ex.strip().replace("\r\n", "\n").replace("\r", "\n"))
+            _ex_safe = _ex_safe.replace("{", "&#123;").replace("}", "&#125;")
+            _details = (f'<br><details class="src-excerpt"><summary>原文摘录</summary>'
+                        f'<span class="ex-body">{_ex_safe}</span></details>')
         L.append(f'    <tr id="{esc_attr(it["id"])}"><td class="eid">{it["id"]}</td><td>{esc(it["entity"])}</td>'
-                 f'<td>{esc(it["time"])}</td><td>{esc(it["caliber"])}</td><td>{esc(it["source"])}</td>'
+                 f'<td>{esc(it["time"])}</td><td>{esc(it["caliber"])}{_details}</td><td>{esc(it["source"])}</td>'
                  f'<td class="url">{href}</td>'
                  f'<td>{esc(it["fetched"])}</td><td>{esc(it["identity"])}</td></tr>')
     L += ["  </table>",
@@ -1249,6 +1427,8 @@ def main():
     warns = validate(d, strict=a.strict)
     for w in warns:
         print(f"校验警告：{w}", file=sys.stderr)
+    for rv in REVIEWS:
+        print(f"REVIEW: {rv}", file=sys.stderr)
 
     if a.check_only:
         # R3 写作前预检：秒级、不渲染。--check-only 无交付语义，不打 GAP-GATE-SKIPPED

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>企业研究报告：{{COMPANY_NAME}}（销售成品样张 {{SAMPLE_VERSION}}）</title>
+<title>企业研究报告 · {{COMPANY_NAME}}</title>
 <style>
   :root{
     --ink:#1f2733; --ink2:#5b6675; --line:#e3e8ef; --bg:#f6f8fa; --card:#ffffff;
@@ -43,6 +43,9 @@
   .searchform input[type=submit]:hover{background-color:var(--side-deep);}
   .search-status{margin:6px 20px 0; font-size:12px; color:var(--ink2); display:none; align-items:center; gap:8px; flex-wrap:wrap;}
   .search-status.show{display:flex;}
+  details.src-excerpt{margin-top:4px; font-size:12px; color:var(--ink2); line-height:1.55;}
+  details.src-excerpt>summary{cursor:pointer; user-select:none; color:var(--side); font-weight:600;}
+  details.src-excerpt>.ex-body{display:block; margin-top:3px; padding:4px 8px; background:var(--bg); border-left:2px solid var(--line); white-space:pre-wrap; overflow-wrap:anywhere;}
   .search-status button{border:1px solid var(--line); background:#fff; border-radius:4px; padding:1px 8px; font-size:12px; cursor:pointer; color:var(--side);}
   .search-status button:hover{background:var(--side-soft);}
 
@@ -262,6 +265,7 @@
   function jump(){
     hits.forEach(function(m){ m.classList.remove("cur"); });
     var m=hits[cur]; m.classList.add("cur");
+    var det=m.closest?m.closest("details"):null; if(det) det.open=true;
     m.scrollIntoView({behavior:"smooth", block:"center"});
     statusText.textContent="第 "+(cur+1)+" / "+hits.length+" 处";
   }
@@ -314,6 +318,11 @@
       if(t==="b"||t==="strong") out+="**"+inline(n, depth+1)+"**";
       else if(t==="a") out+="["+inline(n, depth+1)+"]("+(n.getAttribute?n.getAttribute("href"):"")+")";
       else if(t==="br") out+=" ";
+      else if(t==="details"){
+        var bEl=n.querySelector?n.querySelector(".ex-body"):null;
+        var bTxt=bEl?inline(bEl, depth+1):inline(n, depth+1);
+        if(bTxt) out+=" 【原文摘录："+bTxt+"】";
+      }
       else out+=inline(n, depth+1);
     });
     return out.replace(/\s+/g," ").trim();

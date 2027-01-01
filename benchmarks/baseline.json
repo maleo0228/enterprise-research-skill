@@ -2,8 +2,8 @@
   {
     "date": "2026-11-09",
     "label": "v2.3.7",
-    "env": "Windows 本机（WorkBuddy）",
-    "subject": "第四范式",
+    "env": "Windows 本机（桌面端宿主 A）",
+    "subject": "历史 AI 企业样本 A",
     "result": "ok",
     "segment": "研究+写作段（agent 侧）",
     "actions": 136,
@@ -12,12 +12,12 @@
     "gap_carrier_rate": null,
     "source_count": null,
     "closure": "100%",
-    "note": "批四验收 run1；墙钟/返工/缺口承载率以本地 run-log 为准（过程细节不公开）；来源数只记不评"
+    "note": "历史验收 run1；墙钟/返工/缺口承载率以本地 run-log 为准（过程细节不公开）；来源数只记不评"
   },
   {
     "date": "2026-11-10",
     "label": "v2.3.7",
-    "env": "Windows 本机（WorkBuddy）",
+    "env": "Windows 本机（桌面端宿主 A）",
     "subject": "面壁智能",
     "result": "ok",
     "segment": "研究+写作段（agent 侧）",
@@ -27,7 +27,7 @@
     "gap_carrier_rate": null,
     "source_count": null,
     "closure": "100%",
-    "note": "批四验收 run2；同上"
+    "note": "历史验收 run2；同上"
   },
   {
     "date": "2026-12-17",
@@ -44,7 +44,7 @@
     "date": "2026-12-17",
     "label": "v2.3.9",
     "env": "Windows 本机",
-    "subject": "鸣石投资（出厂示例，渲染校验段机械跑批）",
+    "subject": "历史非上市样本 B（渲染校验段机械跑批）",
     "result": "ok",
     "render_wall_s": 0.3,
     "source_count": 26,
@@ -65,7 +65,7 @@
   {
     "date": "2026-12-17",
     "label": "v2.3.9",
-    "env": "Windows 本机（Kimi）",
+    "env": "Windows 本机（桌面端宿主 B）",
     "subject": "成都考拉悠然科技有限公司",
     "result": "ok",
     "segment": "研究+写作段（agent 侧）",

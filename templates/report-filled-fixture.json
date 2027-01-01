@@ -324,6 +324,20 @@
             "sources": [
               "E1"
             ]
+          },
+          {
+            "label": "怎么跟进",
+            "text_html": "占位-text_html",
+            "sources": [
+              "E2"
+            ]
+          },
+          {
+            "label": "改变条件",
+            "text_html": "占位-text_html",
+            "sources": [
+              "E1"
+            ]
           }
         ],
         "basis_sources": [
@@ -345,6 +359,7 @@
         "url_display": "example.com/占位-路径",
         "fetched": "2026-01-01",
         "identity": "已核实事实",
+        "tier": "first",
         "url2": "https://example.com/占位-第二入口",
         "url2_display": "example.com/占位-第二入口",
         "excerpt": "占位-来源一原文摘录：这是虚构夹具中的原始表述片段，长度超过三十字，不对应任何真实企业或事实。"

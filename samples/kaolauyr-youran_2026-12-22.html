@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>企业研究报告：成都考拉悠然科技有限公司（销售成品样张 v2.4.0）</title>
+<title>企业研究报告 · 成都考拉悠然科技有限公司</title>
 <style>
   :root{
     --ink:#1f2733; --ink2:#5b6675; --line:#e3e8ef; --bg:#f6f8fa; --card:#ffffff;
@@ -43,6 +43,9 @@
   .searchform input[type=submit]:hover{background-color:var(--side-deep);}
   .search-status{margin:6px 20px 0; font-size:12px; color:var(--ink2); display:none; align-items:center; gap:8px; flex-wrap:wrap;}
   .search-status.show{display:flex;}
+  details.src-excerpt{margin-top:4px; font-size:12px; color:var(--ink2); line-height:1.55;}
+  details.src-excerpt>summary{cursor:pointer; user-select:none; color:var(--side); font-weight:600;}
+  details.src-excerpt>.ex-body{display:block; margin-top:3px; padding:4px 8px; background:var(--bg); border-left:2px solid var(--line); white-space:pre-wrap; overflow-wrap:anywhere;}
   .search-status button{border:1px solid var(--line); background:#fff; border-radius:4px; padding:1px 8px; font-size:12px; cursor:pointer; color:var(--side);}
   .search-status button:hover{background:var(--side-soft);}
 
@@ -313,7 +316,7 @@
   <div class="page-lead">本轮复核后，五条核心信号构成对公司叙事的实质性重定价：榜单成绩有真有伪（部分世界模型榜单成绩经底层数据复算属实，但动态第一名已易主、部分开源承诺已失效），财务扭亏未稳（2025 年微利 270.45 万元，2026H1 股东权益法再亏且原战略股东部分减持），股东协同偏弱而资本仍在加注（2026 年 10—12 月仍完成新一轮融资与增资核准）。</div>
   <div class="signal" id="sig1">
     <h4>重点信号 S1｜榜单宣传“半真半时移”：WorldArena 两项第一/第二今日仍成立，TriWorldBench 总榜第一已跌至第 9，BLM-1.0 开源三链接全 404</h4>
-    <p><span class="lbl">事实依据：</span>① TriWorldBench 官方榜单 2026-12-22 直查：BWM-Pro 总分仍为 70.42，但总榜排名为第 9（页面标注 Models (79)），榜首为 MoWorld（73.89）；三视角一致性 85.73（第 2）、任务对齐 87.48（第 2）。对照行业协会转载的此前通稿“55 个模型中总榜第一、三维度第一”，分数未变而名次与第一维度数均下滑（历史对比中 WorkBuddy 于 12-07 记录的名次为第 7，属外部历史记录口径）。② WorldArena 用官方底层 JSON 与官方 DataLoader/Leaderboard 脚本本地复算（默认 EWMScore）：1.0 Track 1 共 125 个模型，BLM（open_source 标记为 Open-source）EWMScore 68.60，开源子集第 1（13 个开源模型）、全榜第 43；BWM-Fast（Closed-source）72.71 列全榜第 3。2.0 Track 1 共 81 个模型（全部标记 Closed-source），BWM-Turbo 71.49 列全榜第 2，JEPA Similarity 与 Background Consistency 两项基础指标第一（15 项基础指标中 2 项第一、6 个维度指标中 0 个第一）。③ RoboTwin 官方 leaderboard JSON 共 39 条记录，全量检索考拉/悠然/koala/KLY/BLM/BWM/youran 七组关键词命中均为 0，官网首屏“RobotTwin 榜首”在该官方 JSON 中不可复现（不排除历史专项赛道未收录于该 JSON）。④ 开源兑现：2025-09 通稿称 BLM-1.0“正式全面开源”并给出 Project/Code/Model 三个地址，2026-12-22 直查三个地址均返回 HTTP 404（原始 404 响应已归档于本地底稿，404 链接不放入来源表）；GitHub 组织 boundless-large-model 公开仓库 API 仅返回 1 个仓库 boundless-world-model。BWM 仓库 README 已勾选推理代码、模型定义、模型权重与技术报告，但训练代码 Release training code 仍未勾选，而 arXiv 摘要自述包含 training and inference code。Hugging Face 模型 BLM-Lab/Boundless-World-Model 的 API 显示权重文件 step-12000.safetensors 存在（基座 Wan2.2-TI2V-5B），但 downloads 仅 41、likes 7，cardData 未标 license 许可证字段，且作者署名为 BLM-Lab 而非成都考拉公司法人。<sup class="src" data-e="E20">[E20]</sup><sup class="src" data-e="E21">[E21]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E23">[E23]</sup><sup class="src" data-e="E24">[E24]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E15">[E15]</sup><sup class="src" data-e="E16">[E16]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E19">[E19]</sup></p>
+    <p><span class="lbl">事实依据：</span>① TriWorldBench 官方榜单 2026-12-22 直查：BWM-Pro 总分仍为 70.42，但总榜排名为第 9（页面标注 Models (79)），榜首为 MoWorld（73.89）；三视角一致性 85.73（第 2）、任务对齐 87.48（第 2）。对照行业协会转载的此前通稿“55 个模型中总榜第一、三维度第一”，分数未变而名次与第一维度数均下滑（12-07 外部历史快照记录的名次为第 7，属历史观测口径）。② WorldArena 用官方底层 JSON 与官方 DataLoader/Leaderboard 脚本本地复算（默认 EWMScore）：1.0 Track 1 共 125 个模型，BLM（open_source 标记为 Open-source）EWMScore 68.60，开源子集第 1（13 个开源模型）、全榜第 43；BWM-Fast（Closed-source）72.71 列全榜第 3。2.0 Track 1 共 81 个模型（全部标记 Closed-source），BWM-Turbo 71.49 列全榜第 2，JEPA Similarity 与 Background Consistency 两项基础指标第一（15 项基础指标中 2 项第一、6 个维度指标中 0 个第一）。③ RoboTwin 官方 leaderboard JSON 共 39 条记录，全量检索考拉/悠然/koala/KLY/BLM/BWM/youran 七组关键词命中均为 0，官网首屏“RobotTwin 榜首”在该官方 JSON 中不可复现（不排除历史专项赛道未收录于该 JSON）。④ 开源兑现：2025-09 通稿称 BLM-1.0“正式全面开源”并给出 Project/Code/Model 三个地址，2026-12-22 直查三个地址均返回 HTTP 404（原始 404 响应已归档于本地底稿，404 链接不放入来源表）；GitHub 组织 boundless-large-model 公开仓库 API 仅返回 1 个仓库 boundless-world-model。BWM 仓库 README 已勾选推理代码、模型定义、模型权重与技术报告，但训练代码 Release training code 仍未勾选，而 arXiv 摘要自述包含 training and inference code。Hugging Face 模型 BLM-Lab/Boundless-World-Model 的 API 显示权重文件 step-12000.safetensors 存在（基座 Wan2.2-TI2V-5B），但 downloads 仅 41、likes 7，cardData 未标 license 许可证字段，且作者署名为 BLM-Lab 而非成都考拉公司法人。<sup class="src" data-e="E20">[E20]</sup><sup class="src" data-e="E21">[E21]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E23">[E23]</sup><sup class="src" data-e="E24">[E24]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E15">[E15]</sup><sup class="src" data-e="E16">[E16]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E19">[E19]</sup></p>
     <p><span class="lbl">为什么重要：</span>这解释了搜狐批评文章质疑“赛事冲榜”的部分合理性，也纠正了单向贬低的过度推断：公司的模型研发与冲榜能力有真实底层数据支撑（开源 BLM 确实仍为 WorldArena 1.0 开源子集第一），但官网把“过去特定时点的第一”长期静态挂在首屏（TriWorldBench 总榜第一、RobotTwin 榜首），且“开源”叙事在不同代际模型间发生断裂——宣传中曾“全面开源”的 BLM-1.0 权重与代码现已 404，今日模型卡上标记 Open-source 的 BLM 与当前仍可下载权重的 BWM 并非同一个可直接复现的开放训练栈。对尽调者而言，榜单名次必须带查询日期、赛道、筛选条件与模型数四个限定词才有意义。<sup class="src" data-e="E31">[E31]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E23">[E23]</sup><sup class="src" data-e="E15">[E15]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E20">[E20]</sup></p>
     <p><span class="lbl">对关注方向的影响：</span>将“世界模型技术领先性”从单纯采信宣传降级为“按模型代际与榜单快照逐项核验”：把开源仓库当前可获取性（代码/权重/训练脚本/license）、模型卡与公司主体权属、以及榜单复算名次作为后续跟踪硬指标；不再把 BLM-1.0“全面开源”作为有效技术资产事实引用。<sup class="src" data-e="E15">[E15]</sup><sup class="src" data-e="E16">[E16]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E22">[E22]</sup></p>
   </div>
@@ -367,7 +370,7 @@
       <tr><th>负载特性</th><td>官网自述“全市数万路视频统一分析、城市级万路视频并发接入”——属厂商自述量级，未披露实测并发路数、视频码率、峰值时段负载分布或可用性 SLA；推理侧强调云—边—端协同与一体机形态（推断：端侧/边缘推理承担前段检测，中心侧做汇聚复核）<sup class="src" data-e="E1">[E1]</sup></td></tr>
       <tr><th>运行方式</th><td>以项目制私有化部署为主（投资方官网亦称其深耕边端小参数模型及私有化工程部署），搭配云端或中心机房平台联动；单项目运维驻场人数、续费率与年度运维费占比未披露<sup class="src" data-e="E28">[E28]</sup><sup class="src" data-e="E1">[E1]</sup></td></tr>
       <tr><th>对业务结果的影响</th><td>决定政企安防/治理项目的验收通过率、人工成本节约与回款节奏；若算法泛化不足导致误报率高，将直接增加人工复核成本并侵蚀项目毛利（推断，结合股东披露的“毛利无法覆盖期间费用及研发支出”宏观约束理解）<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E5">[E5]</sup></td></tr>
-      <tr><th>关联的 IT 能力</th><td>多路视频流处理、边缘计算盒子/一体机部署、云边协同推理调度、视觉大模型蒸馏与私有化工程实施、与政务/城运平台 API 对接（前四项为基于产品形态的推断能力需求，非公司已购 IT 系统清单）<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E28">[E28]</sup></td></tr>
+      <tr><th>关联的 IT 能力</th><td>多路视频流处理、边缘计算盒子/一体机部署、云边协同推理调度、视觉大模型蒸馏与私有化工程实施、与政务/城运平台 API 对接（均属支撑该业务结果的关联能力推断，现有公开材料未披露公司内部系统明细）<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E28">[E28]</sup></td></tr>
     </table>
     <p class="kn"><span class="k1">已确认：</span>我们确认成都考拉具备城市治理与安全生产类 AI 软件项目交付记录（官网案例来源说法与贵州/铁塔官方招投标记录交叉印证其软件与算法项目交付主体身份）。<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E12">[E12]</sup></p>
     <p class="kn"><span class="k2">未确认：</span>未披露各项目毛利率与自有研发人员工时占比，亦未公开其实时并发视频路数的第三方压测报告，故内部系统吞吐与盈利贡献只能列为推断。<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E5">[E5]</sup></p>
@@ -397,7 +400,7 @@
       <tr><th>负载特性</th><td>端侧实时推理负载，官网自述 Geek Mind 边缘算力区间 100–300 TOPS、探测距离 40m+、测距精度 ≤2cm（厂商参数来源说法，未见第三方实验室测试报告）；延迟毫秒数、连续运行功耗与故障率为未公开指标<sup class="src" data-e="E1">[E1]</sup></td></tr>
       <tr><th>运行方式</th><td>采取“自研大脑模型＋外部/合作本体集成＋场景验证（如长虹导购机器人 7B 垂域模型成功率自述 &gt;85%）”模式；规模化量产出货台数、单台授权费或整机销售毛利未披露<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E31">[E31]</sup></td></tr>
       <tr><th>对业务结果的影响</th><td>决定公司能否从传统项目制软件收入切换到具身智能产品化收入；但目前股东体系内尚无任何具身采购（思特奇未使用其世界模型、2025 采购为 0），评论文章亦质疑其实质性具身收入尚小，商业化放量存在不确定性<sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E6">[E6]</sup><sup class="src" data-e="E31">[E31]</sup><sup class="src" data-e="E3">[E3]</sup></td></tr>
-      <tr><th>关联的 IT 能力</th><td>端侧 NPU/SoC 推理部署优化、多传感器时间同步与融合、仿真到现实（Sim2Real）训练管线（推断）、机器人数据闭环采集与远程运维平台（推断，非已披露自研系统清单）<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E31">[E31]</sup></td></tr>
+      <tr><th>关联的 IT 能力</th><td>端侧 NPU/SoC 推理部署优化、多传感器时间同步与融合、仿真到现实（Sim2Real）训练管线与机器人数据闭环采集能力（后两项为条件性技术依赖推断，公开资料未披露内部平台形态）<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E31">[E31]</sup></td></tr>
     </table>
     <p class="kn"><span class="k1">已确认：</span>我们确认公司官网将具身大脑 Geek Mind 列为三大标准产品之一，且媒体与协会通稿存在头部机器人厂商战略合作及 CTO 履新的报道（后两者为来源说法，未见合同金额披露）。<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E21">[E21]</sup><sup class="src" data-e="E25">[E25]</sup></p>
     <p class="kn"><span class="k2">未确认：</span>考拉一号 Koala01 的实际交付台数、外部付费客户名单、量产 BOM 成本与端侧芯片具体型号未公开披露，商业化规模属于未确认区间。<sup class="src" data-e="E1">[E1]</sup></p>
@@ -412,7 +415,7 @@
       <tr><th>负载特性</th><td>以项目节点驱动的研发、实施与验收峰值负载为主（推断，依据项目制软件交付属性）；招投标频次、平均项目周期与同时在建项目数量未公开披露<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E12">[E12]</sup></td></tr>
       <tr><th>运行方式</th><td>公开招标中标后按合同履约（金沙项目综合得分 98.43）；评论文章称金沙项目为三家候选人中以最低价中标、报价低于对手 23.2 万/44.6 万元（来源说法/观点，本轮未直查招标文件报价表原文）<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E31">[E31]</sup></td></tr>
       <tr><th>对业务结果的影响</th><td>短期可贡献千万级合同额与营收规模（2024 年合同额 3.2 亿元口径中包含何种比例此类集成项目未披露），但若外采硬件与实施成本高、报价竞争激烈，可能增收不增利，无法充分覆盖世界模型研发费用<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E31">[E31]</sup></td></tr>
-      <tr><th>关联的 IT 能力</th><td>行业业务系统定制开发、软件工程外包/分包管理、医院信息系统接口集成（推断）、项目成本核算与应收账款管理（推断，非公司披露 IT 系统现状）<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E31">[E31]</sup></td></tr>
+      <tr><th>关联的 IT 能力</th><td>行业业务系统定制开发、软件工程外包/分包管理、医院信息系统接口集成、项目成本核算与应收账款管理能力（后两项为项目制交付的一般管理依赖推断，具体内部系统未知）<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E31">[E31]</sup></td></tr>
     </table>
     <p class="kn"><span class="k1">已确认：</span>我们确认成都考拉法人自身于 2026 年中标 1,049 万元医共体 SPD 软件集成项目，并于 2025 年成为中国铁塔四川相关研究项目成交候选人。<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E12">[E12]</sup></p>
     <p class="kn"><span class="k2">未确认：</span>该类非主业软件集成项目在公司总营收中的精确占比、毛利率及回款逾期情况未公开披露；历史版本中曾混用的外地同名主体中标项目已按法人边界剔除、不作推算。<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E5">[E5]</sup></p>
@@ -423,19 +426,19 @@
 
 <section class="page" id="p4">
   <div class="page-title"><span class="no">4.0</span><span>IT关注方向及跟进</span></div>
-  <div class="page-lead">以下四个 IT 关注方向按证据强度与可跟进性排序：边缘视觉与私有化 AI 平台（s2 值得研究）、模型开源与数据工程底座核验（s2 值得研究）、具身大脑商业化跟踪（s3 持续观察）、非主业软件集成项目的分包与成本生态（s3 持续观察）。所有方向均区分已知事实与待验证假设。</div>
+  <div class="page-lead">以下四个核查方向按规范 §10.3 证据强度与可执行验证路径分档：2 个值得研究 s2（边缘视觉与私有化 AI 项目履约核查、世界模型开源许可证与法人权属核查）、2 个持续观察 s3（具身大脑与低空智能体商业化订单跟踪、非主业软件集成项目的收入结构与主体隔离观察）。所有方向均区分可核事实与待验证前提。</div>
   <div class="dir">
     <div class="dir-head"><span class="tag s2">值得研究</span><h4>方向一：工业/园区边缘视觉推理与私有化 AI 平台（Video Agent 与多模态感知引擎）</h4></div>
     <div class="basis">该方向是公司既有三条核心业务线（智能检测、安全生产、AI 平台）与可核招投标记录的重叠区，客户付费逻辑清晰于纯世界模型概念；世界模型侧的低算力边端蒸馏主张若属实，可降低客户现场 GPU 投入门槛。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E11">[E11]</sup></div>
     <p><span class="lbl">为什么值得关注：</span>客户已有摄像机和城运/安防平台存量资产，接入 AI 视觉算法的边际硬件投入相对可控；公司在边缘推理与多模态算法上有股东问询回复确认的“智能检测、安全生产、AI 平台”主营定位，且有央企算法项目成交候选人记录。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E1">[E1]</sup></p>
-    <p><span class="lbl">怎么跟进：</span>优先访谈 2—3 个已交付的城市治理或工业检测客户（如宜宾公共服务平台、中国铁塔四川合作部门），核实算法实际误报率、日均在线时长、算力配置（边缘盒子型号与数量）以及项目回款周期。<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E12">[E12]</sup></p>
+    <p><span class="lbl">怎么跟进：</span>核查中国铁塔四川项目（当前公示仅为成交候选人，需先确认后续中标结果与正式合同公示）及官网所列宜宾等城市治理案例对应的公开招投标与验收记录，进一步验证算法实际误报率、边缘算力配置形态与项目回款周期。<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E12">[E12]</sup></p>
     <p><span class="lbl">改变条件：</span>若客户侧反馈误报率与官网“误报减少 90%”宣传差距大、或项目回款逾期严重，则下调为纯软件项目外包观察；反之若出现跨年度标准产品复购合同，可升级为优先跟进。<sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E5">[E5]</sup></p>
   </div>
   <div class="dir">
     <div class="dir-head"><span class="tag s2">值得研究</span><h4>方向二：世界模型开源生态、训练代码开放与公司主体权属核验（BLM-1.0 训练代码与许可证未闭环）</h4></div>
     <div class="basis">公司技术估值高度绑定 BWM/BLM 系列开源影响力，但 2026-12-22 实测显示 BLM-1.0 历史开源三链接全部 404、BWM 训练代码未在 README 勾选、模型卡未标 license 字段，开源资产的实际可复用性与法人权属链条是本方向能否继续深入的关键前置问题。<sup class="src" data-e="E15">[E15]</sup><sup class="src" data-e="E16">[E16]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E19">[E19]</sup></div>
     <p><span class="lbl">为什么值得关注：</span>若开发者或合作方需要基于其权重二次训练或商业部署，许可证缺失与训练代码未开放将直接构成法律与技术障碍；同时 BLM 在官方数据中标记开源（open_source=yes）但对应历史仓库 404，造成“榜单开源第一”与“当前可获取开源物”之间的口径错位。<sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E15">[E15]</sup><sup class="src" data-e="E22">[E22]</sup></p>
-    <p><span class="lbl">怎么跟进：</span>直接向公司索取 BLM/BWM 软件著作权登记清单、开源许可证文本（LICENSE 文件）以及公司与同济大学、上海码极客之间的联合研发知识产权归属协议；对 BWM 权重在测试环境做离线推理复现并记录算力消耗。<sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E13">[E13]</sup></p>
+    <p><span class="lbl">怎么跟进：</span>持续检索 GitHub 组织 boundless-large-model 与 Hugging Face 仓库是否补齐开源许可证文本（LICENSE）及训练代码，并检索国家版权局/知识产权公开渠道中公司与同济大学、上海码极客的软件著作权或专利权属登记记录；在本地环境对已公开的 BWM 权重做离线推理复现并记录算力开销。<sup class="src" data-e="E19">[E19]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E13">[E13]</sup></p>
     <p><span class="lbl">改变条件：</span>若公司能补全官方有效仓库链接、公开 LICENSE 并重新开放训练代码或明确授权协议，则提升对开发者生态价值的评级；若核心权重再次下架或确认为纯个人/高校团队持有、公司无独占商用授权，则下调至持续观察。<sup class="src" data-e="E16">[E16]</sup><sup class="src" data-e="E17">[E17]</sup><sup class="src" data-e="E19">[E19]</sup></p>
   </div>
   <div class="dir">
@@ -448,7 +451,7 @@
   <div class="dir">
     <div class="dir-head"><span class="tag s3">持续观察</span><h4>方向四：非主业软件系统集成项目的分包生态、成本控制与主体隔离</h4></div>
     <div class="basis">1,049 万元医共体 SPD 中标证明成都考拉能承接非 AI 主业的大型信息化项目，但评论指出此类项目毛利低且技术协同弱；同时历史报告曾误用其他同名法人（如外地关联公司）的大额中标，主体与分包链核查不可省略。<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E31">[E31]</sup><sup class="src" data-e="E5">[E5]</sup></div>
-    <p><span class="lbl">为什么值得关注：</span>对公司而言，这类项目可能是支撑营收规模与现金流回款的“压舱石”，也是分摊固定研发费用的手段；对 IT 合作方而言，其中可能包含硬件采购、医疗信息化接口开发与本地实施分包机会。<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E31">[E31]</sup></p>
+    <p><span class="lbl">为什么值得关注：</span>对目标公司而言，此类项目可能是支撑账面营收规模与现金流回款的补充来源，也是分摊固定研发费用的手段；但低毛利定制集成与硬件外采占比若偏高，将直接影响整体毛利结构与主业研发资源分配。<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E31">[E31]</sup></p>
     <p><span class="lbl">怎么跟进：</span>核查金沙 SPD 项目的中标合同公告、联合体成员或分包公示，确认成都考拉在项目中承担自研软件还是总体集成分包角色；核对投标供应商报价明细与后续验收公告。所有中标核查必须以统一社会信用代码 91510100MA61R98877 对齐法人主体。<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E2">[E2]</sup></p>
     <p><span class="lbl">改变条件：</span>若此类低毛利集成收入占比持续上升并挤占主业研发资源、导致股东持续减持或人员规模进一步收缩，则应将其从“AI 产品公司”重新归类为“AI 概念加持的系统集成商”；若能证明主业 AI 软件毛利率同步回升，则维持业务组合观察。<sup class="src" data-e="E31">[E31]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E8">[E8]</sup><sup class="src" data-e="E2">[E2]</sup></p>
   </div>
@@ -457,7 +460,7 @@
 
 <section class="page" id="p5">
   <div class="page-title"><span class="no">5.0</span><span>来源索引与证据链</span></div>
-  <div class="page-lead">本表共收录 32 个来源条目，全部在 2026-12-22 经本地归档正文/JSON 与底稿卡片逐字校验，且均提供可定位的正文级原文摘录（excerpt 由 sync_excerpts.py 从对应事实卡片机械派生）。历史版本曾依赖但本次实测为登录墙、SPA 空壳、内容消失或列表页的链接已全部剔除。</div>
+  <div class="page-lead">本表共收录 32 个来源条目，全部在 2026-12-22 经本地归档正文/JSON 与底稿卡片逐字校验，且均提供可定位的正文级原文摘录（excerpt 由 sync_excerpts.py 从对应事实卡片机械派生）。历史版本曾依赖但本次实测为登录墙、SPA 空壳、内容消失或列表页的链接已全部剔除。 v2.5.2 按规范 §10.3 同步校准了 4.0 核查方向表述与候选人公示边界，未改动任何 E# 来源编号与原文摘录。</div>
   <h3 class="block-title">身份怎么读</h3>
   <div class="legend">
     <span>已核实事实：第一层官方公告、官方榜单底层数据复算、官方 API 或高校官网等直接证据支持的事实。</span>
@@ -469,38 +472,167 @@
   <h3 class="block-title">来源记录（点击正文 [E#] 可跳到此表对应行）</h3>
   <table class="t" id="src-table">
     <tr><th>编号</th><th>主体</th><th>时间</th><th>口径</th><th>来源与层级</th><th>链接</th><th>获取日期</th><th>身份</th></tr>
-    <tr id="E1"><td class="eid">E1</td><td>成都考拉悠然官网首页</td><td>2026-12-22 读取</td><td>公司官网自述（产品矩阵、榜单荣誉、团队与融资发展历程、客户与专利数均按来源说法处理，非独立审计或榜单官方核验）</td><td>第一层：公司官网（企业自述）</td><td class="url"><a href="https://www.kaolayouran.cn/" target="_blank">https://www.kaolayouran.cn/</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E2"><td class="eid">E2</td><td>水滴信用-成都考拉悠然工商聚合页</td><td>核准日期 2026-12-14（2026-12-22 读取）</td><td>商业聚合平台转述国家企业信用信息公示系统数据（非 GSXT 一手直查；本次 GSXT 返回 HTTP 521 环境限制不可达）；股东与开庭公告为该聚合页口径</td><td>第二层：商业工商数据聚合平台（水滴信用）</td><td class="url"><a href="https://m.shuidi.cn/company-4a7a5f40f3f1e2f56d6ee88c706e4839.html" target="_blank">https://m.shuidi.cn/company-4a7a5f40f3f1e2f56d6ee88c706e4839.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E3"><td class="eid">E3</td><td>思特奇《关于2026年度日常关联交易预计公告》（公告编号2026-015）</td><td>2026-04-15</td><td>上市公司法定公告全文（新浪财经公告全文库转载原文，与公告 PDF 核对一致）；财务与股东比例为披露时点口径</td><td>第一层：上市公司法定公告（新浪财经公告全文库收录原文）</td><td class="url"><a href="http://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&id=12090305" target="_blank">http://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&amp;id=12090305</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E4"><td class="eid">E4</td><td>思特奇《关于2024年度日常关联交易预计公告》（公告编号2024-041）</td><td>2024-04-09</td><td>上市公司公告 PDF 原文提取（2023 年度财务数据与 2023/2024 关联采购口径）</td><td>第一层：上市公司公告 PDF（公告附件全文）</td><td class="url"><a href="http://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESZ_STOCK/2024/2024-4/2024-04-09/9948922.PDF" target="_blank">http://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESZ_STOCK/2024/2024-4/2024-04-09/9948922.PDF</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E5"><td class="eid">E5</td><td>华创云信《关于2024年年度报告的信息披露监管问询函的回复公告》</td><td>2025-07-12</td><td>上市公司年报问询函回复（巨潮资讯法定披露 PDF）；披露对参股公司成都考拉的投资、经营、亏损原因与处置计划说明</td><td>第一层：上市公司法定披露文件（巨潮资讯网 PDF）</td><td class="url"><a href="https://static.cninfo.com.cn/finalpage/2025-07-12/1224145441.PDF" target="_blank">https://static.cninfo.com.cn/finalpage/2025-07-12/1224145441.PDF</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E6"><td class="eid">E6</td><td>思特奇《2025年年度报告》（公告编号2026-012）</td><td>2026-04-15</td><td>上市公司 2025 年年度报告全文（长期股权投资权益法变动与关联采购实际发生额）</td><td>第一层：上市公司年报（新浪财经公告全文库收录原文）</td><td class="url"><a href="https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&id=12102182" target="_blank">https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&amp;id=12102182</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E7"><td class="eid">E7</td><td>思特奇《2025年半年度报告》</td><td>2025-08-16</td><td>上市公司 2025 年半年报（长期股权投资表 PDF 文本跨行断字，已按列位与勾稽关系核验：期初 27,943,777.49 − 5,105,185.40 + 2,122,558.78 = 24,961,150.87 元）</td><td>第一层：上市公司半年报（巨潮资讯网 PDF）</td><td class="url"><a href="https://static.cninfo.com.cn/finalpage/2025-08-16/1224498218.pdf" target="_blank">https://static.cninfo.com.cn/finalpage/2025-08-16/1224498218.pdf</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E8"><td class="eid">E8</td><td>思特奇《2026年半年度报告》（公告编号2026-059）</td><td>2026-08-22</td><td>上市公司 2026 年半年报（HTML 原始 td 列位核验：减少投资 -6,983,918.56 元、权益法投资损益 -1,975,132.42 元、其他权益变动 +1,238,377.69 元、期末账面 22,608,540.14 元；附注明确部分股份被处置）</td><td>第一层：上市公司半年报（新浪财经公告全文库收录原文）</td><td class="url"><a href="http://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&id=12516076" target="_blank">http://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&amp;id=12516076</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E9"><td class="eid">E9</td><td>思特奇董秘答复：公司目前未使用考拉悠然无界大模型</td><td>2026-06-12</td><td>董秘在投资者互动平台公开答复（新浪财经“问董秘”栏目摘录转载）；属企业公开答复口径</td><td>第二层：互动平台董秘答复转载（新浪财经）</td><td class="url"><a href="https://finance.sina.com.cn/stock/relnews/dongmiqa/2026-06-12/doc-iniccspr3516817.shtml" target="_blank">https://finance.sina.com.cn/stock/relnews/dongmiqa/2026-06-12/doc-iniccspr3516817.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E10"><td class="eid">E10</td><td>人民网四川频道报道《这家公司的机器狗为何这么俏？》</td><td>2025-08-05</td><td>权威媒体报道及受访人（李佩芸）前瞻口径：2024 营收 1.83 亿元、2025 预计 2.5 亿元均为报道/受访人表述，非审计决算值</td><td>第二层：中央媒体地方频道报道（受访人观点与预测）</td><td class="url"><a href="https://sc.people.com.cn/n2/2025/0805/c345167-41312657.html" target="_blank">https://sc.people.com.cn/n2/2025/0805/c345167-41312657.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E11"><td class="eid">E11</td><td>金沙县医共体医疗物资精细化管理及集中配送项目SPD系统中标（成交）结果公告</td><td>2026-03-02（页面索引时间）</td><td>公共资源交易平台官方中标结果公告：中标供应商成都考拉悠然科技有限公司、中标金额 10490000.00 元、综合得分 98.43 分</td><td>第一层：公共资源交易平台中标结果公告</td><td class="url"><a href="https://ggzy.guizhou.gov.cn/tradeInfo/detailHtml?metaId=1188305331490738176" target="_blank">https://ggzy.guizhou.gov.cn/tradeInfo/detailHtml?metaId=1188305331490738176</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E12"><td class="eid">E12</td><td>中国铁塔四川省分公司2025年故障预警及SOX算力融合应用研究项目（第二次）成交候选人公示</td><td>2025-06-06</td><td>中国铁塔电子采购平台官方候选人公示：仅 1 名供应商应答，推荐成都考拉悠然为成交候选人（非最终合同履约金额披露）</td><td>第一层：央企电子采购平台成交候选人公示</td><td class="url"><a href="https://ebid.chinatowercom.cn/zgtt/gggs/003003/20250606/998e44b5-c39d-4bb5-9a78-f3b7a71c0956.html" target="_blank">https://ebid.chinatowercom.cn/zgtt/gggs/003003/20250606/998e44b5-c39d-4bb5-9a78-f3b7a71c0956.html</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E13"><td class="eid">E13</td><td>智联招聘-上海码极客人工智能科技有限公司企业详情页</td><td>2026-12-22 读取</td><td>招聘平台企业详情页（页面标注数据来源为国家企业信用信息公示系统）：上海码极客股东为成都考拉悠然、持股 100%</td><td>第二层：招聘平台企业信息页（标注工商数据来源）</td><td class="url"><a href="https://www.zhaopin.com/companydetail/9131F6IXHAIQX71A31.htm" target="_blank">https://www.zhaopin.com/companydetail/9131F6IXHAIQX71A31.htm</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E14"><td class="eid">E14</td><td>新浪财经 AI 快讯：上海码极客诉李某劳动合同纠纷案二审开庭（案号（2026）沪01民终21939号）</td><td>2026-12-04</td><td>AI 大模型基于开庭公告等公开信息生成的快讯（文末附 AI 生成声明），未经裁判文书原文核验；涉案金额未披露，结果未知</td><td>第二层：AI 聚合快讯（转述开庭公告与天眼查数据，附 AI 生成声明）</td><td class="url"><a href="https://finance.sina.com.cn/stock/aigc/bwdt/shkt/2026-12-04/doc-inkaxafr2008897.shtml" target="_blank">https://finance.sina.com.cn/stock/aigc/bwdt/shkt/2026-12-04/doc-inkaxafr2008897.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E15"><td class="eid">E15</td><td>投资界转载通稿：BLM-1.0 正式全面开源并给出三个链接</td><td>2025-09-29</td><td>企业大会通稿（投资界行业动态转载）：宣称 BLM-1.0 模型权重、训练代码与评测基准全部可用，并列出 Project/Code/Model 三个地址；三个地址 2026-12-22 直查均为 HTTP 404（原始响应归档于本地底稿，不列入可打开来源表）</td><td>第二层：行业媒体转载企业大会通稿</td><td class="url"><a href="https://news.pedaily.cn/20250929/115310.shtml" target="_blank">https://news.pedaily.cn/20250929/115310.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E16"><td class="eid">E16</td><td>GitHub 组织 boundless-large-model 公开仓库列表 API</td><td>2026-12-22 读取</td><td>GitHub 官方 API 返回该组织全部公开仓库列表（per_page=100），实测数组长度仅 1，即 boundless-world-model；BLM-Inference 不在公开仓库列表中</td><td>第一层：GitHub 官方 API（组织公开仓库元数据）</td><td class="url"><a href="https://api.github.com/orgs/boundless-large-model/repos?per_page=100" target="_blank">https://api.github.com/orgs/boundless-large-model/repos?per_page=100</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E17"><td class="eid">E17</td><td>boundless-world-model 仓库 README（TODO 清单）</td><td>2026-12-22 读取</td><td>官方 GitHub 仓库 README 原始文本：推理代码、模型定义、模型权重与技术报告已勾选发布，训练代码（Release training code）未勾选</td><td>第一层：官方开源仓库 README 原文</td><td class="url"><a href="https://raw.githubusercontent.com/boundless-large-model/boundless-world-model/main/README.md" target="_blank">https://raw.githubusercontent.com/boundless-large-model/boundless-world-model/main/README.md</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E18"><td class="eid">E18</td><td>arXiv:2607.29302 BWM 论文摘要</td><td>2026-12-22 读取</td><td>论文作者摘要自述（称开放模型权重、训练与推理代码生态），与仓库 README 训练代码 TODO 未勾选存在口径差异；同时涉及评测榜单主张</td><td>第一层：预印本平台论文摘要（作者自述）</td><td class="url"><a href="https://arxiv.org/abs/2607.29302" target="_blank">https://arxiv.org/abs/2607.29302</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E19"><td class="eid">E19</td><td>Hugging Face 模型仓库 BLM-Lab/Boundless-World-Model API（经 hf-mirror 镜像）</td><td>2026-12-22 读取</td><td>模型仓库 API 元数据：文件清单含 step-12000.safetensors/config.json/README.md，基座标签 Wan-AI/Wan2.2-TI2V-5B，downloads=41、likes=7、lastModified=2026-05-29，cardData 未标注 license 许可证字段；作者署名 BLM-Lab</td><td>第一层：模型托管平台官方 API（经 hf-mirror.com 镜像读取，因主站直连受限）</td><td class="url"><a href="https://hf-mirror.com/api/models/BLM-Lab/Boundless-World-Model" target="_blank">https://hf-mirror.com/api/models/BLM-Lab/Boundless-World-Model</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E20"><td class="eid">E20</td><td>TriWorldBench 官方榜单首页</td><td>2026-12-22 读取</td><td>榜单官方页面直查：BWM-Pro 总榜第 9、总分 70.42；三视角一致性 85.73（第 2）、任务对齐 87.48（第 2）；榜首 MoWorld 73.89；页面标注 Models (79)</td><td>第一层：评测基准官方榜单</td><td class="url"><a href="https://www.triworldbench.com/" target="_blank">https://www.triworldbench.com/</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E21"><td class="eid">E21</td><td>深圳市人工智能产业协会：考拉悠然通稿（TriWorldBench 共 55 个模型时称总榜第一）</td><td>2026-11（页面报道时点）</td><td>行业协会转载的企业通稿口径：当时 TriWorldBench 共 55 个模型、BWM-Pro 70.42 分总榜第一、5 项细分第一；用于与 12-22 官方榜单做时点对比</td><td>第二层：行业协会转载企业通稿</td><td class="url"><a href="https://szaicx.com/lshdt/26816.html" target="_blank">https://szaicx.com/lshdt/26816.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E22"><td class="eid">E22</td><td>WorldArena 1.0 Track 1 官方结果目录（本地按官方脚本复算）</td><td>2026-12-22 读取</td><td>底层结果 JSON 下载自官方 HF Space WorldArena/WorldArena（经 hf-mirror 镜像 API；本来源 excerpt 摘自本地复算输出文件），在本地调用官方 src/data_loader.py 与 leaderboard.py（默认 EWMScore 排序）复算；125 个模型中 13 个 Open-source、112 个 Closed-source</td><td>第一层：评测官方底层数据与官方代码（本地复算）</td><td class="url"><a href="https://hf-mirror.com/api/spaces/WorldArena/WorldArena/tree/main/worldarena-results" target="_blank">https://hf-mirror.com/api/spaces/WorldArena/WorldArena/tree/main/worldarena-results</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E23"><td class="eid">E23</td><td>WorldArena 2.0 Track 1 官方结果目录（本地按官方脚本复算）</td><td>2026-12-22 读取</td><td>底层 JSON 下载自官方 HF Space WorldArena/WorldArena2.0（经 hf-mirror 镜像 API），按官方 DataLoader/Leaderboard 默认 EWMScore 复算：81 个模型全部 Closed-source，BWM-Turbo 71.49 第 2，15 项基础指标中 2 项第一、6 个维度中 0 个第一（本来源 excerpt 摘自本地复算输出文件）</td><td>第一层：评测官方底层数据与官方代码（本地复算）</td><td class="url"><a href="https://hf-mirror.com/api/spaces/WorldArena/WorldArena2.0/tree/main/worldarena-results(track1)" target="_blank">https://hf-mirror.com/api/spaces/WorldArena/WorldArena2.0/tree/main/worldarena-results(track1)</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E24"><td class="eid">E24</td><td>RoboTwin 官方 leaderboard JSON</td><td>2026-12-22 读取</td><td>官方榜单底层 JSON 全量检索：entries 共 39 条记录，对考拉/悠然/koala/KLY/BLM/BWM/youran 七组关键词逐条序列化匹配命中数均为 0（本来源 excerpt 摘自本地检索核验记录，原始 JSON 同步归档）</td><td>第一层：评测平台官方榜单底层 JSON</td><td class="url"><a href="https://robotwin-platform.github.io/data/robotwin_leaderboard.json" target="_blank">https://robotwin-platform.github.io/data/robotwin_leaderboard.json</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E25"><td class="eid">E25</td><td>金融界报道：BWM-Pro 70.42 分宣传、B++ 轮融资与 CTO 顾舒航履历</td><td>2026-11-03</td><td>财经媒体报道（综合企业宣传与人物背景）：称今年夏天出任 CTO 的顾舒航此前为电子科技大学教授、博导、吴文俊人工智能科学技术奖自然科学一等奖获得者，并提及 B++ 轮投资方明文炜业</td><td>第二层：财经媒体报道</td><td class="url"><a href="https://finance.jrj.com.cn/2026/11/03084158982878.shtml" target="_blank">https://finance.jrj.com.cn/2026/11/03084158982878.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E26"><td class="eid">E26</td><td>央广网：考拉悠然完成 B++ 轮融资，投资方为明文炜业</td><td>2026-10-29</td><td>中央媒体报道：明文炜业投资 B++ 轮，金额未披露，资金用于世界模型基座与多模态大模型迭代、具身智能体产品化及人才引进</td><td>第二层：中央媒体报道（转述企业融资信息）</td><td class="url"><a href="https://www.cnr.cn/mspd/zhsh/20261029/t20261029_527856371.shtml" target="_blank">https://www.cnr.cn/mspd/zhsh/20261029/t20261029_527856371.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E27"><td class="eid">E27</td><td>投资界 VC 企业洞察页（考拉悠然轮次时间轴聚合口径）</td><td>2026-12-22 读取</td><td>模板化聚合企业库页面（轮次命名与官方公告/媒体不一致）：把 2025-07-14 四川协同振兴基金记为 B++、2026-10-29 明文炜业记为 Pre-C，另列 2024-04 A+、2024-08 B 轮等；自报累计披露 3.40 亿元（部分轮次金额未披露）</td><td>第二层：投融资数据库聚合页（模板化口径）</td><td class="url"><a href="https://vc.pedaily.cn/company/21735.html" target="_blank">https://vc.pedaily.cn/company/21735.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E28"><td class="eid">E28</td><td>四川产业基金集团官网动态（已投企业考拉悠然入选典型案例公示）</td><td>2026-07-08</td><td>直接投资方集团官网文章：称公司入选工信部 2025 年人工智能应用典型案例公示名单，并称其为国家级专精特新重点小巨人、省市人工智能产业链双链主企业（属投资方宣传口径，与 2024 年 45 家重点小巨人名单转载口径不一致，未直查到对应批次工信部原文）</td><td>第一层：投资方机构官网（对其被投企业的介绍与宣传口径）</td><td class="url"><a href="https://www.sccyzxjj.com/jtdt/7859.html" target="_blank">https://www.sccyzxjj.com/jtdt/7859.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
-    <tr id="E29"><td class="eid">E29</td><td>福布斯中国 2025 人工智能科技企业 Top50 相关榜单页</td><td>2025 年榜单页（2026-12-22 读取）</td><td>榜单发布方官网页面收录考拉悠然条目及介绍（对榜单收录事实的确认；评选方法论细节未展开）</td><td>第一层：榜单发布方官网</td><td class="url"><a href="https://forbeschina.com/youth/69848" target="_blank">https://forbeschina.com/youth/69848</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E30"><td class="eid">E30</td><td>同济大学计算机科学与技术学院师资页：申恒涛</td><td>2026-12-22 读取</td><td>高校学院官网师资介绍：申恒涛为 ACM Fellow、IEEE Fellow、OSA Fellow，担任同济大学计算机科学与技术学院院长</td><td>第一层：高校学院官网师资页</td><td class="url"><a href="https://cs.tongji.edu.cn/info/1065/3489.htm" target="_blank">https://cs.tongji.edu.cn/info/1065/3489.htm</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
-    <tr id="E31"><td class="eid">E31</td><td>搜狐号“天府商业洞察”评论文章《考拉悠然：赛事冲榜与外包副业，一家AI公司的初心与挣扎！》</td><td>2026-06-27</td><td>自媒体评论文章（identity 标为观点）：正文含对 SPD 主业关联度的批评、对 WorldArena 榜单口径的质疑及转述企查查参保数（2024 年 135 人、2025 年 104 人）与管理层变动说法；属作者观点与二手转述，不作为已核实硬事实</td><td>第二层：自媒体评论分析文章（观点与二手数据转述）</td><td class="url"><a href="https://www.sohu.com/a/1042088082_122712013" target="_blank">https://www.sohu.com/a/1042088082_122712013</a></td><td>2026-12-22</td><td>观点</td></tr>
-    <tr id="E32"><td class="eid">E32</td><td>网易号转载四川第六批专精特新小巨人与重点小巨人名单报道</td><td>2024-09（2026-12-22 读取）</td><td>媒体转载名单口径：考拉悠然出现在 81 家全国第六批专精特新小巨人名单文字中，未出现在同文列举的 45 家重点小巨人拟入选名单中（与投资方官网重点小巨人表述形成未决口径差异）</td><td>第二层：媒体转载名单（非工信部原始公示附件）</td><td class="url"><a href="https://m.163.com/dy/article/JB68JCE005566VTZ.html" target="_blank">https://m.163.com/dy/article/JB68JCE005566VTZ.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E1"><td class="eid">E1</td><td>成都考拉悠然官网首页</td><td>2026-12-22 读取</td><td>公司官网自述（产品矩阵、榜单荣誉、团队与融资发展历程、客户与专利数均按来源说法处理，非独立审计或榜单官方核验）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">WorldArena 三度登顶全球 · TriWorldBench 总榜第一 · RobotTwin 榜首
+以空间智能，
+重构物理世界的交互法则
+打造全球领先的世界模型基座与具身智能体产品</span></details></td><td>第一层：公司官网（企业自述）</td><td class="url"><a href="https://www.kaolayouran.cn/" target="_blank">https://www.kaolayouran.cn/</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E2"><td class="eid">E2</td><td>水滴信用-成都考拉悠然工商聚合页</td><td>核准日期 2026-12-14（2026-12-22 读取）</td><td>商业聚合平台转述国家企业信用信息公示系统数据（非 GSXT 一手直查；本次 GSXT 返回 HTTP 521 环境限制不可达）；股东与开庭公告为该聚合页口径<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">核准日期
+2026-12-14
+登记机关
+成都高新区市场监督管理局
+股东信息 19
+HENGTAO SHEN
+查看他所有的企业
+持股比例
+39.9271%
+股东类型
+自然人股东
+认缴出资额
+1786.275万元</span></details></td><td>第二层：商业工商数据聚合平台（水滴信用）</td><td class="url"><a href="https://m.shuidi.cn/company-4a7a5f40f3f1e2f56d6ee88c706e4839.html" target="_blank">https://m.shuidi.cn/company-4a7a5f40f3f1e2f56d6ee88c706e4839.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E3"><td class="eid">E3</td><td>思特奇《关于2026年度日常关联交易预计公告》（公告编号2026-015）</td><td>2026-04-15</td><td>上市公司法定公告全文（新浪财经公告全文库转载原文，与公告 PDF 核对一致）；财务与股东比例为披露时点口径<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">截至2025年12月31日，考拉悠然总资产为379,055,325.14元，净资产为168,241,188.16元。2025年度，考拉悠然营业收入为223,294,554.01元，净利润为2,704,497.42元。</span></details></td><td>第一层：上市公司法定公告（新浪财经公告全文库收录原文）</td><td class="url"><a href="http://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&id=12090305" target="_blank">http://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&amp;id=12090305</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E4"><td class="eid">E4</td><td>思特奇《关于2024年度日常关联交易预计公告》（公告编号2024-041）</td><td>2024-04-09</td><td>上市公司公告 PDF 原文提取（2023 年度财务数据与 2023/2024 关联采购口径）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">截至 2023 年 12 月 31 日，考拉悠然总资产为 207,507,589.14 元，净资产为
+107,172,375.69 元。2023 年度，考拉悠然营业收入为 123,377,861.78 元，净利润
+为-12,383,849.3 元。</span></details></td><td>第一层：上市公司公告 PDF（公告附件全文）</td><td class="url"><a href="http://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESZ_STOCK/2024/2024-4/2024-04-09/9948922.PDF" target="_blank">http://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESZ_STOCK/2024/2024-4/2024-04-09/9948922.PDF</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E5"><td class="eid">E5</td><td>华创云信《关于2024年年度报告的信息披露监管问询函的回复公告》</td><td>2025-07-12</td><td>上市公司年报问询函回复（巨潮资讯法定披露 PDF）；披露对参股公司成都考拉的投资、经营、亏损原因与处置计划说明<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">2024 年实现合同额 3.2 亿元，营收达到 1.8 亿元，回款 2 亿元。</span></details></td><td>第一层：上市公司法定披露文件（巨潮资讯网 PDF）</td><td class="url"><a href="https://static.cninfo.com.cn/finalpage/2025-07-12/1224145441.PDF" target="_blank">https://static.cninfo.com.cn/finalpage/2025-07-12/1224145441.PDF</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E6"><td class="eid">E6</td><td>思特奇《2025年年度报告》（公告编号2026-012）</td><td>2026-04-15</td><td>上市公司 2025 年年度报告全文（长期股权投资权益法变动与关联采购实际发生额）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">成都考拉悠然科技有限公司
+27,943,777.49
+262,877.16
+2,122,558.78
+30,329,213.43</span></details></td><td>第一层：上市公司年报（新浪财经公告全文库收录原文）</td><td class="url"><a href="https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&id=12102182" target="_blank">https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&amp;id=12102182</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E7"><td class="eid">E7</td><td>思特奇《2025年半年度报告》</td><td>2025-08-16</td><td>上市公司 2025 年半年报（长期股权投资表 PDF 文本跨行断字，已按列位与勾稽关系核验：期初 27,943,777.49 − 5,105,185.40 + 2,122,558.78 = 24,961,150.87 元）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">27,943
+,777.4
+9
+-
+5,105,
+185.40
+2,122,
+558.78
+24,961
+,150.8
+7</span></details></td><td>第一层：上市公司半年报（巨潮资讯网 PDF）</td><td class="url"><a href="https://static.cninfo.com.cn/finalpage/2025-08-16/1224498218.pdf" target="_blank">https://static.cninfo.com.cn/finalpage/2025-08-16/1224498218.pdf</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E8"><td class="eid">E8</td><td>思特奇《2026年半年度报告》（公告编号2026-059）</td><td>2026-08-22</td><td>上市公司 2026 年半年报（HTML 原始 td 列位核验：减少投资 -6,983,918.56 元、权益法投资损益 -1,975,132.42 元、其他权益变动 +1,238,377.69 元、期末账面 22,608,540.14 元；附注明确部分股份被处置）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">本公司联营企业成都考拉悠然科技有限公司存在其他股东增资的情形，本公司确认长期股权投资其他权益变动1,238,377.69元，对应增加其他资本公积。本公司处置对联营企业成都考拉悠然科技有限公司的部分股份，对应资本公积结转至投资收益中，对应减少其他资本公积3,121,091.85元。</span></details></td><td>第一层：上市公司半年报（新浪财经公告全文库收录原文）</td><td class="url"><a href="http://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&id=12516076" target="_blank">http://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300608&amp;id=12516076</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E9"><td class="eid">E9</td><td>思特奇董秘答复：公司目前未使用考拉悠然无界大模型</td><td>2026-06-12</td><td>董秘在投资者互动平台公开答复（新浪财经“问董秘”栏目摘录转载）；属企业公开答复口径<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">投资者提问：
+请问贵公司参股的考拉悠然发布的无界大模型世界模型，贵公司有在使用吗？
+董秘回答(
+思特奇
+SZ300608)：
+尊敬的投资者您好，公司目前未使用该大模型，感谢您对公司的关注！</span></details></td><td>第二层：互动平台董秘答复转载（新浪财经）</td><td class="url"><a href="https://finance.sina.com.cn/stock/relnews/dongmiqa/2026-06-12/doc-iniccspr3516817.shtml" target="_blank">https://finance.sina.com.cn/stock/relnews/dongmiqa/2026-06-12/doc-iniccspr3516817.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E10"><td class="eid">E10</td><td>人民网四川频道报道《这家公司的机器狗为何这么俏？》</td><td>2025-08-05</td><td>权威媒体报道及受访人（李佩芸）前瞻口径：2024 营收 1.83 亿元、2025 预计 2.5 亿元均为报道/受访人表述，非审计决算值<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">考拉悠然2017年在成都创立，其核心技术团队来自电子科技大学，去年实现营收1.83亿元，是四川人工智能产业链链主企业之一。今年该公司预计实现营收2.5亿元，其中新推出的空间智能产品线贡献显著。</span></details></td><td>第二层：中央媒体地方频道报道（受访人观点与预测）</td><td class="url"><a href="https://sc.people.com.cn/n2/2025/0805/c345167-41312657.html" target="_blank">https://sc.people.com.cn/n2/2025/0805/c345167-41312657.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E11"><td class="eid">E11</td><td>金沙县医共体医疗物资精细化管理及集中配送项目SPD系统中标（成交）结果公告</td><td>2026-03-02（页面索引时间）</td><td>公共资源交易平台官方中标结果公告：中标供应商成都考拉悠然科技有限公司、中标金额 10490000.00 元、综合得分 98.43 分<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">三、中标（成交）信息
+中标结果：
+序号
+中标（成交）金额（元）
+中标供应商名称
+中标供应商地址
+1
+10490000.00元
+成都考拉悠然科技有限公司</span></details></td><td>第一层：公共资源交易平台中标结果公告</td><td class="url"><a href="https://ggzy.guizhou.gov.cn/tradeInfo/detailHtml?metaId=1188305331490738176" target="_blank">https://ggzy.guizhou.gov.cn/tradeInfo/detailHtml?metaId=1188305331490738176</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E12"><td class="eid">E12</td><td>中国铁塔四川省分公司2025年故障预警及SOX算力融合应用研究项目（第二次）成交候选人公示</td><td>2025-06-06</td><td>中国铁塔电子采购平台官方候选人公示：仅 1 名供应商应答，推荐成都考拉悠然为成交候选人（非最终合同履约金额披露）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">经评审，【
+成都考拉悠然科技有限公司
+】被推荐为成交候选人。
+六、成交候选人：
+（
+1）单位名称：【
+成都考拉悠然科技有限公司
+】（信用代码：
+91510100MA61R98877</span></details></td><td>第一层：央企电子采购平台成交候选人公示</td><td class="url"><a href="https://ebid.chinatowercom.cn/zgtt/gggs/003003/20250606/998e44b5-c39d-4bb5-9a78-f3b7a71c0956.html" target="_blank">https://ebid.chinatowercom.cn/zgtt/gggs/003003/20250606/998e44b5-c39d-4bb5-9a78-f3b7a71c0956.html</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E13"><td class="eid">E13</td><td>智联招聘-上海码极客人工智能科技有限公司企业详情页</td><td>2026-12-22 读取</td><td>招聘平台企业详情页（页面标注数据来源为国家企业信用信息公示系统）：上海码极客股东为成都考拉悠然、持股 100%<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">经营状态
+存续
+注册资本
+1000万元人民币
+展开全部
+股东信息
+成都考拉悠然科技有限公司
+持股100%</span></details></td><td>第二层：招聘平台企业信息页（标注工商数据来源）</td><td class="url"><a href="https://www.zhaopin.com/companydetail/9131F6IXHAIQX71A31.htm" target="_blank">https://www.zhaopin.com/companydetail/9131F6IXHAIQX71A31.htm</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E14"><td class="eid">E14</td><td>新浪财经 AI 快讯：上海码极客诉李某劳动合同纠纷案二审开庭（案号（2026）沪01民终21939号）</td><td>2026-12-04</td><td>AI 大模型基于开庭公告等公开信息生成的快讯（文末附 AI 生成声明），未经裁判文书原文核验；涉案金额未披露，结果未知<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">原告/上诉人
+上海码极客人工智能科技有限公司
+被告/被上诉人
+李某
+案由
+劳动合同纠纷
+开庭时间
+2026-12-04 10:00:00
+法院
+上海市第一中级人民法院
+法庭
+在线法庭
+案号
+（2026）沪01民终21939号
+承办部门
+民事审判庭（环境资源审判庭、执行裁判庭）
+主审人
+郑某
+开庭类型
+其他
+本次涉诉主体为上海码极客人工智能科技有限公司，涉及的纠纷事项为劳动合同相关争议，目前公告暂未披露具体涉案金额</span></details></td><td>第二层：AI 聚合快讯（转述开庭公告与天眼查数据，附 AI 生成声明）</td><td class="url"><a href="https://finance.sina.com.cn/stock/aigc/bwdt/shkt/2026-12-04/doc-inkaxafr2008897.shtml" target="_blank">https://finance.sina.com.cn/stock/aigc/bwdt/shkt/2026-12-04/doc-inkaxafr2008897.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E15"><td class="eid">E15</td><td>投资界转载通稿：BLM-1.0 正式全面开源并给出三个链接</td><td>2025-09-29</td><td>企业大会通稿（投资界行业动态转载）：宣称 BLM-1.0 模型权重、训练代码与评测基准全部可用，并列出 Project/Code/Model 三个地址；三个地址 2026-12-22 直查均为 HTTP 404（原始响应归档于本地底稿，不列入可打开来源表）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">现在已全面开源，模型权重、训练代码与评测基准全部可用，欢迎全球开发者、科研机构与企业共同参与模型优化与应用创新，推动AI技术的开源生态建设。
+BLM-1.0:
+Project：https://boundless-large-model.github.io/
+Code：https://github.com/boundless-large-model/BLM-Inference
+Model：https://huggingface.co/BLM-Lab/BLM-Inference</span></details></td><td>第二层：行业媒体转载企业大会通稿</td><td class="url"><a href="https://news.pedaily.cn/20250929/115310.shtml" target="_blank">https://news.pedaily.cn/20250929/115310.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E16"><td class="eid">E16</td><td>GitHub 组织 boundless-large-model 公开仓库列表 API</td><td>2026-12-22 读取</td><td>GitHub 官方 API 返回该组织全部公开仓库列表（per_page=100），实测数组长度仅 1，即 boundless-world-model；BLM-Inference 不在公开仓库列表中<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">"name": "boundless-world-model",
+    "full_name": "boundless-large-model/boundless-world-model",
+    "private": false</span></details></td><td>第一层：GitHub 官方 API（组织公开仓库元数据）</td><td class="url"><a href="https://api.github.com/orgs/boundless-large-model/repos?per_page=100" target="_blank">https://api.github.com/orgs/boundless-large-model/repos?per_page=100</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E17"><td class="eid">E17</td><td>boundless-world-model 仓库 README（TODO 清单）</td><td>2026-12-22 读取</td><td>官方 GitHub 仓库 README 原始文本：推理代码、模型定义、模型权重与技术报告已勾选发布，训练代码（Release training code）未勾选<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">- [x] Release inference code
+- [x] Release model definition
+- [x] Release model weights
+- [ ] Release training code
+- [x] Release technical report</span></details></td><td>第一层：官方开源仓库 README 原文</td><td class="url"><a href="https://raw.githubusercontent.com/boundless-large-model/boundless-world-model/main/README.md" target="_blank">https://raw.githubusercontent.com/boundless-large-model/boundless-world-model/main/README.md</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E18"><td class="eid">E18</td><td>arXiv:2607.29302 BWM 论文摘要</td><td>2026-12-22 读取</td><td>论文作者摘要自述（称开放模型权重、训练与推理代码生态），与仓库 README 训练代码 TODO 未勾选存在口径差异；同时涉及评测榜单主张<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">We release the BWM open-source ecosystem, including model checkpoints, training and inference code</span></details></td><td>第一层：预印本平台论文摘要（作者自述）</td><td class="url"><a href="https://arxiv.org/abs/2607.29302" target="_blank">https://arxiv.org/abs/2607.29302</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E19"><td class="eid">E19</td><td>Hugging Face 模型仓库 BLM-Lab/Boundless-World-Model API（经 hf-mirror 镜像）</td><td>2026-12-22 读取</td><td>模型仓库 API 元数据：文件清单含 step-12000.safetensors/config.json/README.md，基座标签 Wan-AI/Wan2.2-TI2V-5B，downloads=41、likes=7、lastModified=2026-05-29，cardData 未标注 license 许可证字段；作者署名 BLM-Lab<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">"downloads":41,"likes":7,"modelId":"BLM-Lab/Boundless-World-Model","author":"BLM-Lab","sha":"738a8d3c008e637b8b1b18d5e98a82f6de9c04aa","lastModified":"2026-05-29T15:05:07.000Z","gated":false,"disabled":false,"model-index":null,"config":&#123;&#125;,"cardData":&#123;"language":["en"],"pipeline_tag":"image-to-video","tags":["video-generation","image-to-video","world-model","robotics","action-conditioned","pytorch"],"library_name":"pytorch","base_model":["Wan-AI/Wan2.2-TI2V-5B"]&#125;</span></details></td><td>第一层：模型托管平台官方 API（经 hf-mirror.com 镜像读取，因主站直连受限）</td><td class="url"><a href="https://hf-mirror.com/api/models/BLM-Lab/Boundless-World-Model" target="_blank">https://hf-mirror.com/api/models/BLM-Lab/Boundless-World-Model</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E20"><td class="eid">E20</td><td>TriWorldBench 官方榜单首页</td><td>2026-12-22 读取</td><td>榜单官方页面直查：BWM-Pro 总榜第 9、总分 70.42；三视角一致性 85.73（第 2）、任务对齐 87.48（第 2）；榜首 MoWorld 73.89；页面标注 Models (79)<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">BWM-Pro
+9
+#
+9
+70.42
+🥈
+#
+2
+85.73
+🥈
+#
+2
+87.48</span></details></td><td>第一层：评测基准官方榜单</td><td class="url"><a href="https://www.triworldbench.com/" target="_blank">https://www.triworldbench.com/</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E21"><td class="eid">E21</td><td>深圳市人工智能产业协会：考拉悠然通稿（TriWorldBench 共 55 个模型时称总榜第一）</td><td>2026-11（页面报道时点）</td><td>行业协会转载的企业通稿口径：当时 TriWorldBench 共 55 个模型、BWM-Pro 70.42 分总榜第一、5 项细分第一；用于与 12-22 官方榜单做时点对比<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">近日，三视角具身世界模型评测基准 TriWorldBench 榜单更新，考拉悠然联合同济大学研发的悠然无界多视角世界模型
+BWM-Pro 以 70.42 分斩获总榜第一
+，同时包揽
+三视角一致性、任务对齐、运动质量三大维度第一
+。在全部 19 项细分指标中，BWM-Pro 取得
+5 项第一、10 项前三。
+图 1：BWM-Pro 总分 70.42 位列 TriWorldBench 总榜第一（共 55 个模型）</span></details></td><td>第二层：行业协会转载企业通稿</td><td class="url"><a href="https://szaicx.com/lshdt/26816.html" target="_blank">https://szaicx.com/lshdt/26816.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E22"><td class="eid">E22</td><td>WorldArena 1.0 Track 1 官方结果目录（本地按官方脚本复算）</td><td>2026-12-22 读取</td><td>底层结果 JSON 下载自官方 HF Space WorldArena/WorldArena（经 hf-mirror 镜像 API；本来源 excerpt 摘自本地复算输出文件），在本地调用官方 src/data_loader.py 与 leaderboard.py（默认 EWMScore 排序）复算；125 个模型中 13 个 Open-source、112 个 Closed-source<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">核验对象 BLM：EWMScore=68.60，全榜第 43（共 125 个模型）；开源子集排名第 1（共 13 个开源模型）；官方 JSON 标记 open_source=Open-source。
+核验对象 BWM-Fast：EWMScore=72.71，全榜第 3（共 125 个模型）；官方 JSON 标记 open_source=Closed-source。</span></details></td><td>第一层：评测官方底层数据与官方代码（本地复算）</td><td class="url"><a href="https://hf-mirror.com/api/spaces/WorldArena/WorldArena/tree/main/worldarena-results" target="_blank">https://hf-mirror.com/api/spaces/WorldArena/WorldArena/tree/main/worldarena-results</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E23"><td class="eid">E23</td><td>WorldArena 2.0 Track 1 官方结果目录（本地按官方脚本复算）</td><td>2026-12-22 读取</td><td>底层 JSON 下载自官方 HF Space WorldArena/WorldArena2.0（经 hf-mirror 镜像 API），按官方 DataLoader/Leaderboard 默认 EWMScore 复算：81 个模型全部 Closed-source，BWM-Turbo 71.49 第 2，15 项基础指标中 2 项第一、6 个维度中 0 个第一（本来源 excerpt 摘自本地复算输出文件）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">核验对象 BWM-Turbo：EWMScore=71.49，全榜第 2（共 81 个模型，全部标记为 Closed-source）。
+BWM-Turbo 在 15 项基础指标中排名第 1 的共 2 项：JEPA Similarity、Background Consistency；在 6 个维度指标中排名第 1 的共 0 个。</span></details></td><td>第一层：评测官方底层数据与官方代码（本地复算）</td><td class="url"><a href="https://hf-mirror.com/api/spaces/WorldArena/WorldArena2.0/tree/main/worldarena-results(track1)" target="_blank">https://hf-mirror.com/api/spaces/WorldArena/WorldArena2.0/tree/main/worldarena-results(track1)</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E24"><td class="eid">E24</td><td>RoboTwin 官方 leaderboard JSON</td><td>2026-12-22 读取</td><td>官方榜单底层 JSON 全量检索：entries 共 39 条记录，对考拉/悠然/koala/KLY/BLM/BWM/youran 七组关键词逐条序列化匹配命中数均为 0（本来源 excerpt 摘自本地检索核验记录，原始 JSON 同步归档）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">JSON 顶层字段：['schema_version', 'board', 'tasks', 'entries', 'news']；entries 数组长度：39。
+检索方式：对每条 entry 的完整 JSON 序列化字符串做不区分大小写子串匹配。
+关键词 "考拉" 命中记录数：0。
+关键词 "悠然" 命中记录数：0。
+关键词 "koala" 命中记录数：0。
+关键词 "KLY" 命中记录数：0。
+关键词 "BLM" 命中记录数：0。
+关键词 "BWM" 命中记录数：0。</span></details></td><td>第一层：评测平台官方榜单底层 JSON</td><td class="url"><a href="https://robotwin-platform.github.io/data/robotwin_leaderboard.json" target="_blank">https://robotwin-platform.github.io/data/robotwin_leaderboard.json</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E25"><td class="eid">E25</td><td>金融界报道：BWM-Pro 70.42 分宣传、B++ 轮融资与 CTO 顾舒航履历</td><td>2026-11-03</td><td>财经媒体报道（综合企业宣传与人物背景）：称今年夏天出任 CTO 的顾舒航此前为电子科技大学教授、博导、吴文俊人工智能科学技术奖自然科学一等奖获得者，并提及 B++ 轮投资方明文炜业<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">今年夏天出任公司CTO的顾舒航，此前为电子科技大学教授、博导，从事计算机视觉研究，曾获吴文俊
+人工智能
+科学技术奖自然科学一等奖，在苏黎世联邦理工参与过华为手机影像研究，并出任哲库公司人工智能
+算法
+领域负责人，从零到一做过两代产品。</span></details></td><td>第二层：财经媒体报道</td><td class="url"><a href="https://finance.jrj.com.cn/2026/11/03084158982878.shtml" target="_blank">https://finance.jrj.com.cn/2026/11/03084158982878.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E26"><td class="eid">E26</td><td>央广网：考拉悠然完成 B++ 轮融资，投资方为明文炜业</td><td>2026-10-29</td><td>中央媒体报道：明文炜业投资 B++ 轮，金额未披露，资金用于世界模型基座与多模态大模型迭代、具身智能体产品化及人才引进<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">近日，考拉悠然完成B++轮融资，投资方为明文炜业。本轮资金将用于世界模型基座与多模态大模型纵深迭代、具身智能体产品化与规模化落地，以及高端研发人才的持续引进。</span></details></td><td>第二层：中央媒体报道（转述企业融资信息）</td><td class="url"><a href="https://www.cnr.cn/mspd/zhsh/20261029/t20261029_527856371.shtml" target="_blank">https://www.cnr.cn/mspd/zhsh/20261029/t20261029_527856371.shtml</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E27"><td class="eid">E27</td><td>投资界 VC 企业洞察页（考拉悠然轮次时间轴聚合口径）</td><td>2026-12-22 读取</td><td>模板化聚合企业库页面（轮次命名与官方公告/媒体不一致）：把 2025-07-14 四川协同振兴基金记为 B++、2026-10-29 明文炜业记为 Pre-C，另列 2024-04 A+、2024-08 B 轮等；自报累计披露 3.40 亿元（部分轮次金额未披露）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">最新融资：
+Pre-C轮
+，金额未披露，投资方明文炜业，日期2026-10-29；本轮资金将用于世界模型基座与多模态大模型的纵深迭代、具身智能体产品化与规模化落地、高端研发人才引进。
+2025-07-14：B++轮，金额未披露，投资方四川协同振兴基金，持续投入多模态大模型与AI应用研发。
+2024-11-11：B+轮，金额未披露，投资方天创投。
+2024-08-09：B轮，亿级人民币，投资方策源资本。</span></details></td><td>第二层：投融资数据库聚合页（模板化口径）</td><td class="url"><a href="https://vc.pedaily.cn/company/21735.html" target="_blank">https://vc.pedaily.cn/company/21735.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E28"><td class="eid">E28</td><td>四川产业基金集团官网动态（已投企业考拉悠然入选典型案例公示）</td><td>2026-07-08</td><td>直接投资方集团官网文章：称公司入选工信部 2025 年人工智能应用典型案例公示名单，并称其为国家级专精特新重点小巨人、省市人工智能产业链双链主企业（属投资方宣传口径，与 2024 年 45 家重点小巨人名单转载口径不一致，未直查到对应批次工信部原文）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">近日，工业和信息化部发布《关于2025年人工智能应用典型案例入选名单的公示》，四川产业基金旗下四川制造业协同发展基金、四川创新创业股权投资基金投资培育的成都考拉悠然科技有限公司成功入选。
+考拉悠然专注布局世界模型基座和具身智能体领域，坚持产学研协同发展，可自主研发底层基础模型，深耕边端小参数模型及私有化工程部署，持续聚焦具身智能赛道。公司是国家级专精特新重点“小巨人”、省市人工智能产业链双链主企业，入选2025福布斯中国人工智能科技企业Top50，累计拥有200余项人工智能核心专利与知识产权。</span></details></td><td>第一层：投资方机构官网（对其被投企业的介绍与宣传口径）</td><td class="url"><a href="https://www.sccyzxjj.com/jtdt/7859.html" target="_blank">https://www.sccyzxjj.com/jtdt/7859.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
+    <tr id="E29"><td class="eid">E29</td><td>福布斯中国 2025 人工智能科技企业 Top50 相关榜单页</td><td>2025 年榜单页（2026-12-22 读取）</td><td>榜单发布方官网页面收录考拉悠然条目及介绍（对榜单收录事实的确认；评选方法论细节未展开）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">考拉悠然
+由欧洲科学院外籍院士申恒涛教授于2017年创立，专注于空间智能多模态世界模型的研发及行业落地，构建了涵盖AI工具链、世界模型、智能体应用及行业AI硬件的全栈空间智能技术体系。2025年，考拉悠然打造了面向空间智能的多模态世界模型——悠然无界大模型，率先实现跨空间感知、推理与交互，驱动生产力变革。</span></details></td><td>第一层：榜单发布方官网</td><td class="url"><a href="https://forbeschina.com/youth/69848" target="_blank">https://forbeschina.com/youth/69848</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E30"><td class="eid">E30</td><td>同济大学计算机科学与技术学院师资页：申恒涛</td><td>2026-12-22 读取</td><td>高校学院官网师资介绍：申恒涛为 ACM Fellow、IEEE Fellow、OSA Fellow，担任同济大学计算机科学与技术学院院长<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">申恒涛教授，国际计算机学会会士（ACM Fellow）、国际电气与电子工程师协会会士（IEEE Fellow）、美国光学学会会士（OSA Fellow）、科睿唯安全球高被引科学家，是同济大学计算机科学与技术学院院长。</span></details></td><td>第一层：高校学院官网师资页</td><td class="url"><a href="https://cs.tongji.edu.cn/info/1065/3489.htm" target="_blank">https://cs.tongji.edu.cn/info/1065/3489.htm</a></td><td>2026-12-22</td><td>已核实事实</td></tr>
+    <tr id="E31"><td class="eid">E31</td><td>搜狐号“天府商业洞察”评论文章《考拉悠然：赛事冲榜与外包副业，一家AI公司的初心与挣扎！》</td><td>2026-06-27</td><td>自媒体评论文章（identity 标为观点）：正文含对 SPD 主业关联度的批评、对 WorldArena 榜单口径的质疑及转述企查查参保数（2024 年 135 人、2025 年 104 人）与管理层变动说法；属作者观点与二手转述，不作为已核实硬事实<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">根据招标文件，该项目主要涉及软件系统、硬件设备和配套服务，没有AI，没有AGV，甚至都不涉及计算机视觉，和考拉悠然主业的关联性几乎为零。
+值得注意的是，在该项目的三家候选人中，考拉悠然以1049万元最低价中标，比竞争对手的报价分别低了23.2万元和44.6万元。而另外两家均为医院信息化领域（HIS）的资深企业，并有大量相关中标业绩。</span></details></td><td>第二层：自媒体评论分析文章（观点与二手数据转述）</td><td class="url"><a href="https://www.sohu.com/a/1042088082_122712013" target="_blank">https://www.sohu.com/a/1042088082_122712013</a></td><td>2026-12-22</td><td>观点</td></tr>
+    <tr id="E32"><td class="eid">E32</td><td>网易号转载四川第六批专精特新小巨人与重点小巨人名单报道</td><td>2024-09（2026-12-22 读取）</td><td>媒体转载名单口径：考拉悠然出现在 81 家全国第六批专精特新小巨人名单文字中，未出现在同文列举的 45 家重点小巨人拟入选名单中（与投资方官网重点小巨人表述形成未决口径差异）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">等45家企业拟入选专精特新重点“小巨人”名单。
+长虹网络、阜特科技、海科机械、焊研威达、交大运达、金发科技、精灵云、考拉悠然、凌亚科技、明途科技、派沃特科技、启英泰伦、盛锴科技、数之联、西加云杉等81家企业入选全国第六批专精特新“小巨人”名单。</span></details></td><td>第二层：媒体转载名单（非工信部原始公示附件）</td><td class="url"><a href="https://m.163.com/dy/article/JB68JCE005566VTZ.html" target="_blank">https://m.163.com/dy/article/JB68JCE005566VTZ.html</a></td><td>2026-12-22</td><td>来源说法</td></tr>
   </table>
   <h3 class="block-title">同源关系说明</h3>
   <p class="note">本报告共 32 条来源记录，全部标注 origin_group（32/32），按 origin_group 去重后独立原始出处共 32 个。32 条来源未合并共享 origin_group（未把同一篇通稿的多处转载重复收进来源表）；其余各条分别对应独立的原始公告/年报期次、官方底层数据集、GitHub/HF 仓库文件或独立媒体与聚合页面。历史上同源转载对（如旧版 E22 澎湃与 E23 雷峰网同稿、企查查/天眼查/媒体互转工商口径）本轮已避免重复计为独立证据；独立信源数与来源条目数均为 32，读者可按 origin_group 逐组复核。</p>
@@ -557,6 +689,7 @@
   function jump(){
     hits.forEach(function(m){ m.classList.remove("cur"); });
     var m=hits[cur]; m.classList.add("cur");
+    var det=m.closest?m.closest("details"):null; if(det) det.open=true;
     m.scrollIntoView({behavior:"smooth", block:"center"});
     statusText.textContent="第 "+(cur+1)+" / "+hits.length+" 处";
   }
@@ -609,6 +742,11 @@
       if(t==="b"||t==="strong") out+="**"+inline(n, depth+1)+"**";
       else if(t==="a") out+="["+inline(n, depth+1)+"]("+(n.getAttribute?n.getAttribute("href"):"")+")";
       else if(t==="br") out+=" ";
+      else if(t==="details"){
+        var bEl=n.querySelector?n.querySelector(".ex-body"):null;
+        var bTxt=bEl?inline(bEl, depth+1):inline(n, depth+1);
+        if(bTxt) out+=" 【原文摘录："+bTxt+"】";
+      }
       else out+=inline(n, depth+1);
     });
     return out.replace(/\s+/g," ").trim();

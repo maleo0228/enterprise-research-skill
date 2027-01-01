@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>企业研究报告：北京面壁智能科技股份有限公司（销售成品样张 v2.4.0）</title>
+<title>企业研究报告 · 北京面壁智能科技股份有限公司</title>
 <style>
   :root{
     --ink:#1f2733; --ink2:#5b6675; --line:#e3e8ef; --bg:#f6f8fa; --card:#ffffff;
@@ -43,6 +43,9 @@
   .searchform input[type=submit]:hover{background-color:var(--side-deep);}
   .search-status{margin:6px 20px 0; font-size:12px; color:var(--ink2); display:none; align-items:center; gap:8px; flex-wrap:wrap;}
   .search-status.show{display:flex;}
+  details.src-excerpt{margin-top:4px; font-size:12px; color:var(--ink2); line-height:1.55;}
+  details.src-excerpt>summary{cursor:pointer; user-select:none; color:var(--side); font-weight:600;}
+  details.src-excerpt>.ex-body{display:block; margin-top:3px; padding:4px 8px; background:var(--bg); border-left:2px solid var(--line); white-space:pre-wrap; overflow-wrap:anywhere;}
   .search-status button{border:1px solid var(--line); background:#fff; border-radius:4px; padding:1px 8px; font-size:12px; cursor:pointer; color:var(--side);}
   .search-status button:hover{background:var(--side-soft);}
 
@@ -230,7 +233,7 @@
 <div class="content" id="content">
 <section class="page" id="p1">
   <div class="page-title"><span class="no">1.0</span><span>企业概览</span></div>
-  <div class="page-lead">面壁智能（2026 年 8 月完成股改）是清华大学 NLP 实验室背景孵化的端侧大模型公司，以“密度定律”（模型能力密度约每 3.5 个月翻倍）为技术叙事，2026 年上半年累计融资超 50 亿元、市场估值口径超 200 亿元，并于 8 月启动 A 股上市辅导（中信证券）。其核心看点是从开源模型“小钢炮”向手机 OEM 预装、智能座舱与具身模型变现跃迁；但核心短板同样清晰：至今未公开披露实际营收、毛利率与客户续约情况，“200 亿估值”信源集中于投资方与知情人士，30 万辆装车为年度预期目标而非已交付量。本报告为 v2.4.0 全新独立研究（非旧版微调），全部来源与摘录经本地归档与卡片门禁核验。</div>
+  <div class="page-lead">面壁智能（2026 年 8 月完成股改）是清华大学 NLP 实验室背景孵化的端侧大模型公司，以“密度定律”（模型能力密度约每 3.5 个月翻倍）为技术叙事，2026 年上半年累计融资超 50 亿元、市场估值口径超 200 亿元，并于 8 月启动 A 股上市辅导（中信证券）。其核心看点是从开源模型“小钢炮”向手机 OEM 预装、智能座舱与具身模型变现跃迁；但核心短板同样清晰：至今未公开披露实际营收、毛利率与客户续约情况，“200 亿估值”信源集中于投资方与知情人士，30 万辆装车为年度预期目标而非已交付量。</div>
   <h3 class="block-title" id="s1-base">基础信息</h3>
   <table class="t kv">
     <tr><th>公司全称</th><td>北京面壁智能科技股份有限公司（2026-08-05 由“北京面壁智能科技有限责任公司”整体变更为股份公司；企业类型为股份有限公司（港澳台投资、未上市））<sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E3">[E3]</sup></td></tr>
@@ -461,37 +464,37 @@
 
 <section class="page" id="p4">
   <div class="page-title"><span class="no">4.0</span><span>IT关注方向及跟进</span></div>
-  <div class="page-lead">关注方向按证据强度与商业确定性分为 s1（重点跟进）、s2（积极跟踪）、s3（谨慎观察）。所有建议均基于公开信息推断，非公司承诺。</div>
+  <div class="page-lead">四个核查方向按规范 §10.3 证据强度与公开可验证路径分档：1 个优先跟进 s1（端侧模型开源技术资产与实测基准核查）、2 个值得研究 s2（智能座舱量产装车与收入兑现核查、IPO 辅导进展与股改资本口径核查）、1 个持续观察 s3（具身智能与消费级助手商业化观察）。</div>
   <div class="dir">
     <div class="dir-head"><span class="tag s1">优先跟进</span><h4>D1｜端侧模型工程化能力与开源社区资产（确定性最高的底层资产）</h4></div>
     <div class="basis">依据：MiniCPM5-2B 权重与参数公开可下载（Apache 2.0）、Nature Machine Intelligence 开放获取论文、GitHub API 实时核验过万 Star 仓库，技术资产真实性远高于商业估值宣传。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E13">[E13]</sup><sup class="src" data-e="E14">[E14]</sup><sup class="src" data-e="E15">[E15]</sup></div>
-    <p><span class="lbl">怎么跟进：</span>直接拉取 MiniCPM5-2B 与 MiniCPM-V 4.7 在目标硬件（特定手机 SoC 或车机芯片）上的真实推理基准，绕开官方自选评测集局限（推断建议）。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E1">[E1]</sup></p>
-    <p><span class="lbl">改变条件：</span>核查 Hugging Face 第三方衍生微调模型数与实际企业二次开发案例，区分“开发者试用下载”与“商业授权采用”。<sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E14">[E14]</sup></p>
+    <p><span class="lbl">怎么跟进：</span>直接拉取公开 Apache 2.0 授权的 MiniCPM5-2B 与 MiniCPM-V 4.7 权重，在目标手机 SoC 或车机芯片环境运行统一离线推理基准（首字延迟、峰值内存、业务集准确率），并统计 Hugging Face 第三方衍生微调模型数与公开企业商用案例。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E1">[E1]</sup><sup class="src" data-e="E11">[E11]</sup><sup class="src" data-e="E14">[E14]</sup></p>
+    <p><span class="lbl">改变条件：</span>若后续核心版本停止开放权重、收紧许可证商用条款，或独立第三方基准实测显著落后同参数竞品，则由 s1 下调至 s2；若持续保持 Apache 2.0 开放且获头部终端厂商公开确认规模化预装，则维持 s1。<sup class="src" data-e="E12">[E12]</sup><sup class="src" data-e="E14">[E14]</sup></p>
   </div>
   <div class="dir">
     <div class="dir-head"><span class="tag s2">值得研究</span><h4>D2｜汽车智能座舱量产收入核实（从“定点故事”走向“财务兑现”的关键）</h4></div>
-    <div class="basis">依据：多车型搭载已被多源交叉确认，但 30 万辆是年度目标而非已交付量，且公司从未披露单车授权费与收入。按 v2.4 规范对关键未证实项提出核查方向。<sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E22">[E22]</sup></div>
-    <p><span class="lbl">怎么跟进：</span>建议调取前五大车企客户的定点通知书、已结算装车清单与单车授权合同，核对“预计 2026 年底 30 万辆”目标的季度实际达成率（推断建议）。单车授权费单价未公开披露是本方向最大的定价盲区。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E5">[E5]</sup></p>
-    <p><span class="lbl">改变条件：</span>跟踪与安波福战略合作框架协议是否转化为具体主机厂项目定点，以及英特尔 AI Box 在北汽等车企的实际装车进度。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E19">[E19]</sup></p>
+    <div class="basis">依据：多车型搭载已被多源交叉确认，但“预计 2026 年底 30 万辆搭载”属年度目标而非已交付量，且公司尚未公开单车授权费与收入。<sup class="src" data-e="E9">[E9]</sup><sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E22">[E22]</sup></div>
+    <p><span class="lbl">怎么跟进：</span>跟踪合作车企（长安马自达、吉利银河、北汽等）量产车型官方配置表、OTA 更新记录及后续科创板招股书披露的汽车业务收入与单车授权模式，核对“预计 2026 年底 30 万辆搭载”目标的实际兑现进度。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E5">[E5]</sup></p>
+    <p><span class="lbl">改变条件：</span>若公司正式招股书或主机厂公告披露经审计的智能座舱规模化收入及安波福/英特尔 AI Box 定点转化落地的量产订单，则上调至 s1；若 2026 年底后仍无实际装车交付数据披露或框架协议长期停留在备忘录阶段，则下调至 s3。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E19">[E19]</sup></p>
   </div>
   <div class="dir">
     <div class="dir-head"><span class="tag s2">值得研究</span><h4>D3｜IPO 辅导与资本化路径（政策窗口打开，但需穿透估值泡沫与股权口径）</h4></div>
     <div class="basis">依据：2026 年 8 月启动中信证券辅导、科创板第五套标准扩容至 AI；同时注册资本多时点口径（154.5833 万 vs 36,000 万元）与 200 亿估值信源集中问题并存。<sup class="src" data-e="E5">[E5]</sup><sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E21">[E21]</sup></div>
-    <p><span class="lbl">怎么跟进：</span>向公司或辅导机构索取 2026 年股改验资报告与最新章程，核实注册资本从 154.5833 万元级到 36,000 万元的变动路径（股改折股/资本公积转增或工商平台字段异常），并核对港澳台投资属性对 A 股审核的影响（推断建议）。<sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E5">[E5]</sup></p>
-    <p><span class="lbl">改变条件：</span>将“超 200 亿估值”仅视为一级市场意向性报价区间参考，结合后续公开披露的营收审计数再评估 PS 倍数合理性。<sup class="src" data-e="E21">[E21]</sup><sup class="src" data-e="E22">[E22]</sup></p>
+    <p><span class="lbl">怎么跟进：</span>定期核查证监会 IPO 辅导公示系统中信证券辅导工作进展报告及工商公示变更记录，厘清注册资本由 154.5833 万元至 36,000 万元的股改折股/资本公积转增路径与股东结构。<sup class="src" data-e="E2">[E2]</sup><sup class="src" data-e="E5">[E5]</sup></p>
+    <p><span class="lbl">改变条件：</span>若公司正式向上交所提交科创板招股说明书并公开经审计三年一期营收与利润表，则上调至 s1 财务核查；若辅导期终止或长期停滞无进展报告，则下调至 s3（在此之前对媒体所称超 200 亿元估值仅作一级市场来源说法记录）。<sup class="src" data-e="E21">[E21]</sup><sup class="src" data-e="E22">[E22]</sup></p>
   </div>
   <div class="dir">
     <div class="dir-head"><span class="tag s3">持续观察</span><h4>D4｜具身智能与消费级 C 端助手（高热度、低可见收入的观察仓位）</h4></div>
     <div class="basis">依据：具身方向与吉利合作属实但仅见早期场景探索；消费端 Luca 面对豆包月活 3.82 亿、千问 1.67 亿的碾压级入口劣势。<sup class="src" data-e="E18">[E18]</sup><sup class="src" data-e="E22">[E22]</sup></div>
-    <p><span class="lbl">改变条件：</span>设定观察门槛：只有当具身业务披露可复现的付费仓储/工厂批量订单（非联合实验室或框架协议）时再上调评级；同时注意 1.5B 模型 RMBench 53 分仅代表特定记忆任务基准（推断建议）。<sup class="src" data-e="E22">[E22]</sup></p>
-    <p><span class="lbl">怎么跟进：</span>谨慎评估 Luca 等 C 端助手的获客成本，除非公司披露差异化硬件绑定渠道，否则不宜按消费级互联网独角兽给估值权重（观点/推断）。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E21">[E21]</sup></p>
+    <p><span class="lbl">怎么跟进：</span>持续观察公司官网、合作方（吉利等）公开通报及应用市场中具身模型（RoboHarness / RobotManip）与消费端助手 Luca 的实际落地进展，将实验室特定记忆任务基准（如 RMBench 53 分）与真实付费场景严格区分。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E21">[E21]</sup></p>
+    <p><span class="lbl">改变条件：</span>仅当具身业务披露具名客户的付费仓储/工厂批量部署订单（非联合实验室或框架协议）、或消费端产品出现公开可核的差异化硬件绑定渠道时，再上调至 s2；若长期无商业化收入证据或裁撤相关产品线，则下调至 s4 暂缓。<sup class="src" data-e="E22">[E22]</sup><sup class="src" data-e="E21">[E21]</sup></p>
   </div>
   <div class="export-row"><button class="export-btn" data-sec="p4" data-name="4.0IT关注方向及跟进" title="导出为 Markdown 文件">导出 MD</button></div>
 </section>
 
 <section class="page" id="p5">
   <div class="page-title"><span class="no">5.0</span><span>来源索引与证据链</span></div>
-  <div class="page-lead">本报告共收录 24 个独立来源条目，全部于 2026-12-23 完成归档与 URL 复核：第一层来源包括公司官网、学术期刊官网与 GitHub 官方 API（企业自述与论文结论标“来源说法”，GitHub API 实时元数据标“已核实事实”）；第二层来源包括工商聚合快照（爱企查、企查查、天眼查）、融资与产业媒体报道、技术解析与行业横评；另有 1 篇估值质疑评论稿单独标注身份为“观点”。全部条目均具备 tier、origin_group、access_path 与经 sync_excerpts.py 从 fact-cards.json 机械同步的原文 excerpt。</div>
+  <div class="page-lead">本报告共收录 24 个独立来源条目，全部于 2026-12-23 完成归档与 URL 复核：第一层来源包括公司官网、学术期刊官网与 GitHub 官方 API（企业自述与论文结论标“来源说法”，GitHub API 实时元数据标“已核实事实”）；第二层来源包括工商聚合快照（爱企查、企查查、天眼查）、融资与产业媒体报道、技术解析与行业横评；另有 1 篇估值质疑评论稿单独标注身份为“观点”。全部条目均具备 tier、origin_group、access_path 与经 sync_excerpts.py 从 fact-cards.json 机械同步的原文 excerpt。 v2.5.2 按规范 §10.3 同步校准了 4.0 核查方向公开核查路径与改判条件，未改动任何 E# 来源编号与原文摘录。</div>
   <h3 class="block-title">身份怎么读</h3>
   <div class="legend">
     <span>已核实事实：有官方一手资料直接支持（官方公告/披露原文、官方 API 实时元数据或官方归档文件）</span>
@@ -503,30 +506,288 @@
   <h3 class="block-title">来源记录（点击正文 [E#] 可跳到此表对应行）</h3>
   <table class="t" id="src-table">
     <tr><th>编号</th><th>主体</th><th>时间</th><th>口径</th><th>来源与层级</th><th>链接</th><th>获取日期</th><th>身份</th></tr>
-    <tr id="E1"><td class="eid">E1</td><td>面壁智能</td><td>2026-12-23 读取</td><td>公司官网产品与模型矩阵自述（MiniCPM-V 4.7、ForgeTrain、CPM for Legal 等）</td><td>面壁智能官网 / OpenBMB</td><td class="url"><a href="https://modelbest.cn/" target="_blank">modelbest.cn/</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E2"><td class="eid">E2</td><td>北京面壁智能科技股份有限公司</td><td>2026-12-23 读取（页面标注更新时间 2026-12-15）</td><td>百度爱企查工商注册信息聚合页（非 GSXT 直查）</td><td>爱企查（工商聚合平台）</td><td class="url"><a href="https://aiqicha.baidu.com/company_basic_87276828112101" target="_blank">aiqicha.baidu.com/company_basic_87276828112101</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E3"><td class="eid">E3</td><td>北京面壁智能科技股份有限公司</td><td>快照检索 2026-12-23（参保口径 2025 年报）</td><td>企查查工商快照（参保 205 人、曾用名变更截止 2026-08-05、实缴字段）</td><td>企查查（工商聚合平台，WebSearch 快照）</td><td class="url"><a href="https://www.qcc.com/firm/aa794a7a33ef63357d7db38adac06d34.html" target="_blank">www.qcc.com/firm/aa794a7a33ef63357d7db38adac06d34.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E4"><td class="eid">E4</td><td>北京面壁智能科技股份有限公司</td><td>快照检索 2026-12-23（核准日期 2026-09-29）</td><td>天眼查企业备案信息快照（核准日期 2026-09-29，注册资本 36,000 万元）</td><td>天眼查备案页（WebSearch 快照）</td><td class="url"><a href="https://beian.tianyancha.com/i83bb1705663605211688" target="_blank">beian.tianyancha.com/i83bb1705663605211688</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E5"><td class="eid">E5</td><td>面壁智能</td><td>2026-08（上市辅导备案报道）/ 2026-12-23 读取</td><td>南方都市报报道（凤凰网转载）：辅导备案注册资本 154.5833 万元、无控股股东、清语启航 16.45%、三星折叠屏与 4300 万下载量</td><td>南方都市报（凤凰网转载）</td><td class="url"><a href="https://finance.ifeng.com/c/8vXIDS8R9G7" target="_blank">finance.ifeng.com/c/8vXIDS8R9G7</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E6"><td class="eid">E6</td><td>面壁智能</td><td>2026 年（辅导期团队与融资梳理稿）/ 2026-12-23 读取</td><td>搜狐时间线深度稿：创始团队持股、高管履历与 2023—2026 融资节点</td><td>搜狐时间线</td><td class="url"><a href="https://timeline.sohu.com/news/45QU2yE7Nc" target="_blank">timeline.sohu.com/news/45QU2yE7Nc</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E7"><td class="eid">E7</td><td>面壁智能</td><td>2026-07-15 / 2026-12-23 读取</td><td>投资界（清科）首发融资报道（新浪科技转载）：2026 上半年融资超 50 亿元、估值超 200 亿元、3800 万下载与汽车量产</td><td>投资界（新浪科技转载）</td><td class="url"><a href="https://finance.sina.com.cn/tech/roll/2026-07-15/doc-inihvumk8139680.shtml" target="_blank">finance.sina.com.cn/tech/roll/2026-07-15/doc-inihvumk8139680.shtml</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E8"><td class="eid">E8</td><td>面壁智能</td><td>2025-05-21 / 2026-12-23 读取</td><td>2025 年 5 月融资报道（凤凰网）：洪泰基金、国中资本、清控金信、茅台基金投资与 1000 万下载量</td><td>凤凰网财经（融资稿）</td><td class="url"><a href="https://finance.ifeng.com/c/8jX7AtfWEhI" target="_blank">finance.ifeng.com/c/8jX7AtfWEhI</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E9"><td class="eid">E9</td><td>面壁智能</td><td>2025-12-23 / 2026-12-23 读取</td><td>证券时报报道（新浪转载）：2025 年 12 月 C 轮数亿元融资与 EZ-60、银河 M9 落地节点</td><td>证券时报（新浪财经转载）</td><td class="url"><a href="https://finance.sina.cn/stock/jdts/2025-12-23/detail-inhcuqen0794542.d.html" target="_blank">finance.sina.cn/stock/jdts/2025-12-23/detail-inhcuqen0794542.d.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E10"><td class="eid">E10</td><td>面壁智能</td><td>2024-12-13 / 2026-12-23 读取</td><td>爱集微报道：2024 年 12 月融资（龙芯创投等）及深圳中院、法信法律基座大模型落地</td><td>爱集微（集微网）</td><td class="url"><a href="https://laoyaoba.com/n/926586" target="_blank">laoyaoba.com/n/926586</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E11"><td class="eid">E11</td><td>面壁智能</td><td>2026-10（CNCC 2026 论坛报道）/ 2026-12-23 读取</td><td>CNCC 2026 端侧大模型论坛报道（转述厂商口径）：累计下载超 6000 万次、17 次登顶 Hugging Face 及多位首席科学家分工</td><td>通信产业网 / 中国信息产业网（CNCC 报道）</td><td class="url"><a href="https://www.citnews.com.cn/news/223201" target="_blank">www.citnews.com.cn/news/223201</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E12"><td class="eid">E12</td><td>面壁智能</td><td>2026-09（MiniCPM5-2B 开源解析）/ 2026-12-23 读取</td><td>七牛云资讯技术解析稿：MiniCPM5-2B 参数规格、Apache 2.0、官方评测集与第三方复测边界提示</td><td>七牛云资讯（技术解析）</td><td class="url"><a href="https://news.qiniu.com/archives/1788928518154" target="_blank">news.qiniu.com/archives/1788928518154</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E13"><td class="eid">E13</td><td>面壁智能 / 清华大学等</td><td>2025-11-06 在线发表 / 2026-12-23 读取</td><td>《Nature Machine Intelligence》开放获取论文 Densing law of LLMs 原文（作者团队研究结论）</td><td>Nature Machine Intelligence（期刊官网）</td><td class="url"><a href="https://www.nature.com/articles/s42256-025-01137-0" target="_blank">www.nature.com/articles/s42256-025-01137-0</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E14"><td class="eid">E14</td><td>OpenBMB / MiniCPM</td><td>2026-12-23 实时 API 读取</td><td>GitHub 官方 REST API 返回 OpenBMB/MiniCPM 仓库元数据（Star/Fork 实时值）</td><td>GitHub 官方 REST API</td><td class="url"><a href="https://api.github.com/repos/OpenBMB/MiniCPM" target="_blank">api.github.com/repos/OpenBMB/MiniCPM</a></td><td>2026-12-23</td><td>已核实事实</td></tr>
-    <tr id="E15"><td class="eid">E15</td><td>OpenBMB / MiniCPM-o</td><td>2026-12-23 实时 API 读取</td><td>GitHub 官方 REST API 按仓库 ID 返回 OpenBMB/MiniCPM-o 元数据（原 MiniCPM-V 接口重定向后的最终地址）</td><td>GitHub 官方 REST API</td><td class="url"><a href="https://api.github.com/repositories/749647889" target="_blank">api.github.com/repositories/749647889</a></td><td>2026-12-23</td><td>已核实事实</td></tr>
-    <tr id="E16"><td class="eid">E16</td><td>OpenBMB</td><td>2026-12-23 实时 API 读取</td><td>GitHub 官方 REST API 返回 OpenBMB 组织公开仓库数与关注者数</td><td>GitHub 官方 REST API</td><td class="url"><a href="https://api.github.com/orgs/OpenBMB" target="_blank">api.github.com/orgs/OpenBMB</a></td><td>2026-12-23</td><td>已核实事实</td></tr>
-    <tr id="E17"><td class="eid">E17</td><td>面壁智能</td><td>2026-07（WAIC 2026 报道，数据截至 2026-06-30）/ 2026-12-23 读取</td><td>WAIC 2026 端侧论坛报道：截至 2026-06-30 下载超 3800 万次、MiniCPM5-2B 发布与 AI For AI 标准</td><td>搜狐科技（WAIC 报道）</td><td class="url"><a href="https://www.sohu.com/a/1052260346_362225" target="_blank">www.sohu.com/a/1052260346_362225</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E18"><td class="eid">E18</td><td>面壁智能 / 吉利</td><td>2026-07-21 报道（事件日 2026-07-19）/ 2026-12-23 读取</td><td>国际在线汽车报道：面壁与吉利联合发布 RoboHarness 具身智能体框架及银河 M9 量产合作</td><td>国际在线汽车</td><td class="url"><a href="https://auto.cri.cn/20260721/0a08b7e9-d715-44f1-aa96-5c8fc503582c.html" target="_blank">auto.cri.cn/20260721/0a08b7e9-d715-44f1-aa96-5c8fc503582c.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E19"><td class="eid">E19</td><td>面壁智能 / 英特尔</td><td>第十九届北京车展期间（2026 年 4 月）/ 2026-12-23 读取</td><td>北京青年报报道（网易号转载）：与英特尔联合开发 AI Box、SuperMate 车载智能体与雷升涛职务表述</td><td>北京青年报（网易号转载）</td><td class="url"><a href="https://www.163.com/dy/article/KS1F1U5U0514R9KQ.html" target="_blank">www.163.com/dy/article/KS1F1U5U0514R9KQ.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E20"><td class="eid">E20</td><td>面壁智能 / 端侧行业</td><td>2026 年（端侧竞争与上市辅导分析稿）/ 2026-12-23 读取</td><td>36氪分析稿（欧盟镜像直连）：密度定律样本解释、苹果 AFM 3 与谷歌端侧布局、30 万辆年度目标</td><td>36氪（eu.36kr.com 直连）</td><td class="url"><a href="https://eu.36kr.com/zh/p/3937838647416706" target="_blank">eu.36kr.com/zh/p/3937838647416706</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E21"><td class="eid">E21</td><td>面壁智能</td><td>2026-08 / 2026-12-23 读取</td><td>OFweek 评论稿《面壁智能200亿估值疑云》：估值信源集中度、独立第三方定价缺失与估值泡沫质疑（观点性内容）</td><td>OFweek 云计算网（评论稿）</td><td class="url"><a href="https://cloud.ofweek.com/news/2026-08/ART-178805-12001-30698201.html" target="_blank">cloud.ofweek.com/news/2026-08/ART-178805-12001-30698201.html</a></td><td>2026-12-23</td><td>观点</td></tr>
-    <tr id="E22"><td class="eid">E22</td><td>面壁智能 / 端侧行业</td><td>2026 年下半年（端侧壁垒深度分析稿）/ 2026-12-23 读取</td><td>36氪转载“强调Next”深度稿：商业化管线未披露收入、30 万辆目标非已交付、密度口径演变、Llama3-V 事件与巨头竞争</td><td>36氪（eu.36kr.com 直连，原作者“强调Next”）</td><td class="url"><a href="https://eu.36kr.com/zh/p/3907575932147076" target="_blank">eu.36kr.com/zh/p/3907575932147076</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E23"><td class="eid">E23</td><td>端侧模型行业</td><td>2026 年（端侧模型横评稿）/ 2026-12-23 读取</td><td>ChatExcel 官方博客端侧方案横评：MiniCPM-V 移动端部署边界、Qwen MNN 与 GLM 端云分工对比</td><td>ChatExcel 官方博客</td><td class="url"><a href="https://chatexcel.com/blog/2026%E5%9B%BD%E5%86%85%E7%AB%AF%E4%BE%A7%E6%A8%A1%E5%9E%8B%E7%9B%98%E7%82%B9%EF%BC%9A%E5%85%83%E7%A9%BAai-boxer%E3%80%81minicpm%E3%80%81glm%E4%B8%8Eqwen%E6%80%8E%E4%B9%88%E9%80%89%EF%BC%9F/" target="_blank">chatexcel.com/blog/2026%E5%9B%BD%E5%86%85%E7%AB%AF%E4%BE%A7%E6%A8%A1%E5%9E%8B%E7%9B%9...</a></td><td>2026-12-23</td><td>来源说法</td></tr>
-    <tr id="E24"><td class="eid">E24</td><td>面壁智能</td><td>快照检索 2026-12-23（招聘页历史口径）</td><td>BOSS 直聘招聘公司简介快照：研发城市布局、论文数量与“3.3 个月减半”招聘页口径</td><td>BOSS 直聘企业招聘页（WebSearch 快照）</td><td class="url"><a href="https://www.zhipin.com/job_detail/66ea5f28ec3745461Hx_29y4GFdX.html" target="_blank">www.zhipin.com/job_detail/66ea5f28ec3745461Hx_29y4GFdX.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E1"><td class="eid">E1</td><td>面壁智能</td><td>2026-12-23 读取</td><td>公司官网产品与模型矩阵自述（MiniCPM-V 4.7、ForgeTrain、CPM for Legal 等）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">端侧多模态新上限，350 亿参数 MoE 手机平板 3GB 内存畅跑，MiniCPM-V 4.7 正式开源
+10 月 13 日，面壁智能联合 OpenBMB 社区正式发布并开源端侧多模态系列最新模型 ——MiniCPM-V 4.7。本次更新聚焦于端侧能力的「上限突破」与「极致普惠」，同步推出MiniCPM-V 4.7 35B-A3B和MiniCPM-V 4.7 1B两个版本。
+SimpleMemVLA：用原生视觉上下文，让机器人记住过去
+不增加专用记忆模块，直接把带时间戳的视觉历史作为上下文，机器人能做到什么？SimpleMemVLA 给出的答案是：在论文比较范围内，四项记忆基准的总体成绩达到 SOTA，并在不更新参数</span></details></td><td>面壁智能官网 / OpenBMB</td><td class="url"><a href="https://modelbest.cn/" target="_blank">modelbest.cn/</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E2"><td class="eid">E2</td><td>北京面壁智能科技股份有限公司</td><td>2026-12-23 读取（页面标注更新时间 2026-12-15）</td><td>百度爱企查工商注册信息聚合页（非 GSXT 直查）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">北京面壁智能科技股份有限公司成立于2022年08月12日，注册地位于北京市海淀区中关村东路1号院6号楼4层402，法定代表人为曾国洋。...</span></details></td><td>爱企查（工商聚合平台）</td><td class="url"><a href="https://aiqicha.baidu.com/company_basic_87276828112101" target="_blank">aiqicha.baidu.com/company_basic_87276828112101</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E3"><td class="eid">E3</td><td>北京面壁智能科技股份有限公司</td><td>快照检索 2026-12-23（参保口径 2025 年报）</td><td>企查查工商快照（参保 205 人、曾用名变更截止 2026-08-05、实缴字段）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">ABU8XJRXD 企业名称 北京面壁智能科技股份有限公司
+曾用名：北京面壁智能科技有限责任公司2022-08-12（成立） 至 2026-08-05
+法定代表人 曾国洋 | 登记状态 存续（在营、开业、在册） | 成立日期 2022-08-12
+注册资本 36000万元 | 实缴资本 32.7256万元 | 组织机构代码 MABU8XJR-X | 工商注册号 110108034059891
+企业类型 股份有限公司（港澳台投资、未上市） | 营业期限 2023-12-25 至 无固定期限
+参保人数 205(2025年报) | 登记机关 北京市海淀区市场监督管理局 | 国标行业 其他软件开发（I6519）
+注册地址 北京市海淀区中关村东路1号院6号楼4层402（邮编100080）</span></details></td><td>企查查（工商聚合平台，WebSearch 快照）</td><td class="url"><a href="https://www.qcc.com/firm/aa794a7a33ef63357d7db38adac06d34.html" target="_blank">www.qcc.com/firm/aa794a7a33ef63357d7db38adac06d34.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E4"><td class="eid">E4</td><td>北京面壁智能科技股份有限公司</td><td>快照检索 2026-12-23（核准日期 2026-09-29）</td><td>天眼查企业备案信息快照（核准日期 2026-09-29，注册资本 36,000 万元）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">登记机关 北京市海淀区市场监督管理局 | 核准日期 2026-09-29 | 登记状态 存续
+注册地址 北京市海淀区中关村东路1号院6号楼4层402</span></details></td><td>天眼查备案页（WebSearch 快照）</td><td class="url"><a href="https://beian.tianyancha.com/i83bb1705663605211688" target="_blank">beian.tianyancha.com/i83bb1705663605211688</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E5"><td class="eid">E5</td><td>面壁智能</td><td>2026-08（上市辅导备案报道）/ 2026-12-23 读取</td><td>南方都市报报道（凤凰网转载）：辅导备案注册资本 154.5833 万元、无控股股东、清语启航 16.45%、三星折叠屏与 4300 万下载量<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">技股份有限公司已与中信证券签署辅导协议，正式启动上市辅导。
+辅导备案报告显示，公司注册资本154.5833万元，法定代表人曾国洋，所属行业为软件和信息技术服务业，公司无控股股东，第一大股东为北京清语启航科技中心（有限合伙），持股16.45%。辅导机构为中信证券。
+面壁智能成立于2022年，是人工智能基座大模型领域的领军企业之一。2024年起，该公司就开始押注端侧大模型并发布了MiniCPM系列，截至目前MiniCPM在全球下载量已超4300万次，并在汽车、手机、具身智能等领域实现产业落地。另据公开报道，2026年上半年，面壁智能累计融资超50亿元，估值突破200亿元。
+已融资8轮，今年上半年融资超50亿
+面壁智能的故事始于清华大学自然语言处理（NLP）实验室，公司成立于2022年8月。2024年初，面壁智能定义并开拓端侧智能市场，推出面壁小钢炮MiniCPM系</span></details></td><td>南方都市报（凤凰网转载）</td><td class="url"><a href="https://finance.ifeng.com/c/8vXIDS8R9G7" target="_blank">finance.ifeng.com/c/8vXIDS8R9G7</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E6"><td class="eid">E6</td><td>面壁智能</td><td>2026 年（辅导期团队与融资梳理稿）/ 2026-12-23 读取</td><td>搜狐时间线深度稿：创始团队持股、高管履历与 2023—2026 融资节点<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">截至目前，面壁智能目前无控股股东。公司第一大股东为北京清语启航科技中心（有限合伙），持股比例为16.45%，其余股份分散于创始团队持股平台以及多家机构投资者之间。刘知远与李大海分别直接持股6.7925%和5.9151%。
+融资历程来看，面壁智能的股东名单上多了一些国资与产业资本的身影。
+2023年4月，面壁智能获得由知乎领投、智谱AI跟投的数千万元天使轮融资；2024年4月完成数亿元新一轮融资，由春华创投、华为哈勃联合领投；2024年12月A+轮引入龙芯创投、鼎晖百孚、中关村科学城基金；2025年连续完成B轮与C轮融资，获洪泰基金、国中资本、京国瑞投资、国科投资、中金资本等机构注资。
+进入2026年，面壁智能的融资节奏进一步加快。2026年2月，公司完成由中国电信领投，中信金石、中信私募跟投的D轮数亿元融资。4月，深创投与汇川产</span></details></td><td>搜狐时间线</td><td class="url"><a href="https://timeline.sohu.com/news/45QU2yE7Nc" target="_blank">timeline.sohu.com/news/45QU2yE7Nc</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E7"><td class="eid">E7</td><td>面壁智能</td><td>2026-07-15 / 2026-12-23 读取</td><td>投资界（清科）首发融资报道（新浪科技转载）：2026 上半年融资超 50 亿元、估值超 200 亿元、3800 万下载与汽车量产<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">间
+
+原标题：首发| 面壁智能融资超50亿，估值超200亿
+投资界从知情人士处获悉，面壁智能已完成新一轮融资，投资方包括国家级基金、央企、汽车制造商等各类产业方、知名财务投资人等。
+至此，面壁智能2026上半年累计融资金额超50亿元，估值超200亿，一跃成为端侧智能领域公开估值最大的独角兽企业。
+2022年孵化自清华大学NLP实验室，面壁智能的核心班底也正是从这里走出。短短四年，估值超200亿，中国AI公司正赶上最好的时代。
+从实验室到超200亿独角兽
+故事还要从清华的一间实验室说起。
+时间回到2018年，彼时作为清华大学NLP实验室的带头人，清华长聘副教授刘知远带领团队研发了THU-ERNIE模型系列，首创知识图谱增强的预训练框架。直至2020年6月，OpenAI发布了GPT-3，这让刘知远深刻感受到了技术代差，他开始思考如何将实验室的创新转化为产业级生产力。
+2021年，刘知远牵头发布中国首个中文大模型“悟道·文源”CPM大模型，同时也开始着手孵化创业</span></details></td><td>投资界（新浪科技转载）</td><td class="url"><a href="https://finance.sina.com.cn/tech/roll/2026-07-15/doc-inihvumk8139680.shtml" target="_blank">finance.sina.com.cn/tech/roll/2026-07-15/doc-inihvumk8139680.shtml</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E8"><td class="eid">E8</td><td>面壁智能</td><td>2025-05-21 / 2026-12-23 读取</td><td>2025 年 5 月融资报道（凤凰网）：洪泰基金、国中资本、清控金信、茅台基金投资与 1000 万下载量<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">面壁智能凭借其高效创新和端侧AI（人工智能）的差异化路线，正成为资本竞逐的焦点。2025年5月21日，面壁智能宣布已完成新一轮数亿元融资，由洪泰基金、国中资本、清控金信和茅台基金联合投资。这家专注于推动端侧大模型技术发展的中国AI企业，其“端侧路线”不仅被市场普遍看好，更被视为中国AI创新能力的代表。面壁智能表示，本轮融资的完成，将进一步为面壁智能构筑高效大模型技术、产品壁垒、加速行业赋能与生态拓展奠定坚实基础，协同产业上下游推动“端侧大脑”在千行百业规模化应用。
+今年以来，DeepSeek的广泛应用标志着全球AI竞赛进入白热化阶段，以“高效、低耗”为核心的创新路径正引领全球AI变革。面壁智能在商业化进程上的加速，特别是在汽车行业的突破性进展，使其成为大模型技术落地的标杆企业。面壁智能联合创始人兼CEO李大海表示，大模型已进入行业赋能的加速时刻，本次融资后，面壁将持</span></details></td><td>凤凰网财经（融资稿）</td><td class="url"><a href="https://finance.ifeng.com/c/8jX7AtfWEhI" target="_blank">finance.ifeng.com/c/8jX7AtfWEhI</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E9"><td class="eid">E9</td><td>面壁智能</td><td>2025-12-23 / 2026-12-23 读取</td><td>证券时报报道（新浪转载）：2025 年 12 月 C 轮数亿元融资与 EZ-60、银河 M9 落地节点<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">（来源：证券时报）12月23日，面壁智能宣布，已于近期完成数亿元融资。本次融资由京国瑞、国科投资、中金保时捷基金、米聚资本与和基投资共同参与，募集资金将主要用于加大端侧高效大模型的研发投入，加速端侧AI的商业化进程。面壁构建起完善的理论体系与模型产品谱系，Mi
+//n.sinaimg.cn/default/2fb77759/20151125/320X320.png
+科技</span></details></td><td>证券时报（新浪财经转载）</td><td class="url"><a href="https://finance.sina.cn/stock/jdts/2025-12-23/detail-inhcuqen0794542.d.html" target="_blank">finance.sina.cn/stock/jdts/2025-12-23/detail-inhcuqen0794542.d.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E10"><td class="eid">E10</td><td>面壁智能</td><td>2024-12-13 / 2026-12-23 读取</td><td>爱集微报道：2024 年 12 月融资（龙芯创投等）及深圳中院、法信法律基座大模型落地<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">近日，面壁智能宣布完成新一轮数亿元融资。本轮融资由龙芯创投、鼎晖百孚、中关村科学城基金和赛富基金联合领投，北京市人工智能产业投资基金与清科创投跟投。融资完成后，面壁智能将进一步加速端侧AI为代表的高效大模型商业化布局，致力于提供同等参数、更高性能、更低能耗、更快速度的高效大模型深度服务行业。
+面壁智能是一家专注于高效大模型的公司，以“高效为第一性原理”。该公司的端侧模型面壁小钢炮 MiniCPM 以其小博大、高效低成本的性能优势，取得了高效稀疏化模型架构、无限长文本等创新成果。面壁智能在端侧智能领域，不仅在主流消费电子和新兴硬件融入端侧AI，还布局端云协同的未来范式，与百度智能云等达成战略合作，通过更高知识密度的端侧模型，更高的算力与内存利用率，更高效的模型算法和硬件调度，突破算力层和模型层结合的关键障碍。
+面壁智能正在与联发科技、联想、英特尔、长城汽车、易来科技等行业标杆企业紧密协作，业务覆盖AI Phone、AIPC、智能座舱、智能家居与具身机器人等领域，将高性能的端侧AI带入千行百业。
+在</span></details></td><td>爱集微（集微网）</td><td class="url"><a href="https://laoyaoba.com/n/926586" target="_blank">laoyaoba.com/n/926586</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E11"><td class="eid">E11</td><td>面壁智能</td><td>2026-10（CNCC 2026 论坛报道）/ 2026-12-23 读取</td><td>CNCC 2026 端侧大模型论坛报道（转述厂商口径）：累计下载超 6000 万次、17 次登顶 Hugging Face 及多位首席科学家分工<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">截至 2026 年 10 月，MiniCPM 系列累计下载量突破 6000 万次，17 次发布 17 次登顶 Hugging Face 榜单首位。最新的 MiniCPM5 系列中，1B 模型性能登顶同级别，2B 模型在 AA-Index 排行榜位列 4B 以下第一，成为端侧智能体新标杆。
+
+李宇轩：高性能计算软件进入“按需定制”时代
+
+当智能走向终端，一定会遇到的现实难题是：不同手机、汽车和硬件的芯片千差万别，谁来适配?面壁智能技术合伙人、智能进化首席科学家李宇轩在题为《AI 制造 AI：Forge Engineering 驱动端侧大模型的芯片级训推定制》的演讲中指出，随着大模型自主工程能力的</span></details></td><td>通信产业网 / 中国信息产业网（CNCC 报道）</td><td class="url"><a href="https://www.citnews.com.cn/news/223201" target="_blank">www.citnews.com.cn/news/223201</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E12"><td class="eid">E12</td><td>面壁智能</td><td>2026-09（MiniCPM5-2B 开源解析）/ 2026-12-23 读取</td><td>七牛云资讯技术解析稿：MiniCPM5-2B 参数规格、Apache 2.0、官方评测集与第三方复测边界提示<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">MiniCPM5-2B 发布：25 亿参数的端侧模型，凭什么在 2B 级开源榜上拿 SOTA</span></details></td><td>七牛云资讯（技术解析）</td><td class="url"><a href="https://news.qiniu.com/archives/1788928518154" target="_blank">news.qiniu.com/archives/1788928518154</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E13"><td class="eid">E13</td><td>面壁智能 / 清华大学等</td><td>2025-11-06 在线发表 / 2026-12-23 读取</td><td>《Nature Machine Intelligence》开放获取论文 Densing law of LLMs 原文（作者团队研究结论）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">observation, called the ‘densing law’, that the capability density of LLMs grows exponentially over time. More specifically, using widely used benchmarks for evaluation, the maximum capability density of open-source LLMs doubles approximately every 3.5 months. This reveals that both parameter requirements and inference costs of LLMs for achieving equivalent performance decrease exponentially, offering insights for efficient LLM development strategies.
+
+Si</span></details></td><td>Nature Machine Intelligence（期刊官网）</td><td class="url"><a href="https://www.nature.com/articles/s42256-025-01137-0" target="_blank">www.nature.com/articles/s42256-025-01137-0</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E14"><td class="eid">E14</td><td>OpenBMB / MiniCPM</td><td>2026-12-23 实时 API 读取</td><td>GitHub 官方 REST API 返回 OpenBMB/MiniCPM 仓库元数据（Star/Fork 实时值）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">"full_name": "OpenBMB/MiniCPM",
+"private": false,
+"owner": &#123;
+"login": "OpenBMB",
+"id": 89920203,
+"node_id": "MDEyOk9yZ2FuaXphdGlvbjg5OTIwMjAz",
+"avatar_url": "https://avatars.githubusercontent.com/u/89920203?v=4",
+"gravatar_id": "",
+"url": "https://api.github.com/users/OpenBMB",
+"html_url": "https://github.com/OpenBMB",
+"followers_url": "https://api.github.com/users/OpenBMB/followers",
+"following_url": "https://api.github.com/users/OpenBMB/following&#123;/other_user&#125;",
+"gists_url": "https://api.github.com/users/OpenBMB/gists&#123;/gist_id&#125;",
+"starred_url": "https://api.github.com/users/OpenBMB/starred&#123;/owner&#125;&#123;/repo&#125;",
+"subscriptions_url": "https://api.github.com/users/OpenBMB/subscriptions",
+"organizations_url": "https://api.github.com/users/OpenBMB/orgs",
+"repos_url": "https://api.github.com/users/OpenBMB/repos",
+"events_url": "https://api.github.com/users/OpenBMB/events&#123;/privacy&#125;",
+"received_events_url": "https://api.github.com/users/OpenBMB/received_events",
+"type": "Organization",
+"user_view_type": "public",
+"site_admin": false
+&#125;,
+"html_url": "https://github.com/OpenBMB/MiniCPM",
+"description": "MiniCPM5: SOTA on-device LLMs, small yet powerful.",
+"fork": false,
+"url": "https://api.github.com/repos/OpenBMB/MiniCPM",
+"forks_url": "https://api.github.com/repos/OpenBMB/MiniCPM/forks",
+"keys_url": "https://api.github.com/repos/OpenBMB/MiniCPM/keys&#123;/key_id&#125;",
+"collaborators_url": "https://api.github.com/repos/OpenBMB/MiniCPM/collaborators&#123;/collaborator&#125;",
+"teams_url": "https://api.github.com/repos/OpenBMB/MiniCPM/teams",
+"hooks_url": "https://api.github.com/repos/OpenBMB/MiniCPM/hooks",
+"issue_events_url": "https://api.github.com/repos/OpenBMB/MiniCPM/issues/events&#123;/number&#125;",
+"events_url": "https://api.github.com/repos/OpenBMB/MiniCPM/events",
+"assignees_url": "https://api.github.com/repos/OpenBMB/MiniCPM/assignees&#123;/user&#125;",
+"branches_url": "https://api.github.com/repos/OpenBMB/MiniCPM/branches&#123;/branch&#125;",
+"tags_url": "https://api.github.com/repos/OpenBMB/MiniCPM/tags",
+"blobs_url": "https://api.github.com/repos/OpenBMB/MiniCPM/git/blobs&#123;/sha&#125;",
+"git_tags_url": "https://api.github.com/repos/OpenBMB/MiniCPM/git/tags&#123;/sha&#125;",
+"git_refs_url": "https://api.github.com/repos/OpenBMB/MiniCPM/git/refs&#123;/sha&#125;",
+"trees_url": "https://api.github.com/repos/OpenBMB/MiniCPM/git/trees&#123;/sha&#125;",
+"statuses_url": "https://api.github.com/repos/OpenBMB/MiniCPM/statuses/&#123;sha&#125;",
+"languages_url": "https://api.github.com/repos/OpenBMB/MiniCPM/languages",
+"stargazers_url": "https://api.github.com/repos/OpenBMB/MiniCPM/stargazers",
+"contributors_url": "https://api.github.com/repos/OpenBMB/MiniCPM/contributors",
+"subscribers_url": "https://api.github.com/repos/OpenBMB/MiniCPM/subscribers",
+"subscription_url": "https://api.github.com/repos/OpenBMB/MiniCPM/subscription",
+"commits_url": "https://api.github.com/repos/OpenBMB/MiniCPM/commits&#123;/sha&#125;",
+"git_commits_url": "https://api.github.com/repos/OpenBMB/MiniCPM/git/commits&#123;/sha&#125;",
+"comments_url": "https://api.github.com/repos/OpenBMB/MiniCPM/comments&#123;/number&#125;",
+"issue_comment_url": "https://api.github.com/repos/OpenBMB/MiniCPM/issues/comments&#123;/number&#125;",
+"contents_url": "https://api.github.com/repos/OpenBMB/MiniCPM/contents/&#123;+path&#125;",
+"compare_url": "https://api.github.com/repos/OpenBMB/MiniCPM/compare/&#123;base&#125;...&#123;head&#125;",
+"merges_url": "https://api.github.com/repos/OpenBMB/MiniCPM/merges",
+"archive_url": "https://api.github.com/repos/OpenBMB/MiniCPM/&#123;archive_format&#125;&#123;/ref&#125;",
+"downloads_url": "https://api.github.com/repos/OpenBMB/MiniCPM/downloads",
+"issues_url": "https://api.github.com/repos/OpenBMB/MiniCPM/issues&#123;/number&#125;",
+"pulls_url": "https://api.github.com/repos/OpenBMB/MiniCPM/pulls&#123;/number&#125;",
+"milestones_url": "https://api.github.com/repos/OpenBMB/MiniCPM/milestones&#123;/number&#125;",
+"notifications_url": "https://api.github.com/repos/OpenBMB/MiniCPM/notifications&#123;?since,all,participating&#125;",
+"labels_url": "https://api.github.com/repos/OpenBMB/MiniCPM/labels&#123;/name&#125;",
+"releases_url": "https://api.github.com/repos/OpenBMB/MiniCPM/releases&#123;/id&#125;",
+"deployments_url": "https://api.github.com/repos/OpenBMB/MiniCPM/deployments",
+"created_at": "2024-01-29T08:21:15Z",
+"updated_at": "2026-12-23T07:01:04Z",
+"pushed_at": "2026-12-14T08:50:12Z",
+"git_url": "git://github.com/OpenBMB/MiniCPM.git",
+"ssh_url": "git@github.com:OpenBMB/MiniCPM.git",
+"clone_url": "https://github.com/OpenBMB/MiniCPM.git",
+"svn_url": "https://github.com/OpenBMB/MiniCPM",
+"homepage": "",
+"size": 192861,
+"stargazers_count": 12209,
+"watchers_count": 12209,
+"language": "Python",
+"has_issues": true,
+"has_projects": true,
+"has_downloads": false,
+"has_wiki": false,
+"has_pages": false,
+"has_discussions": true,
+"forks_count": 851,</span></details></td><td>GitHub 官方 REST API</td><td class="url"><a href="https://api.github.com/repos/OpenBMB/MiniCPM" target="_blank">api.github.com/repos/OpenBMB/MiniCPM</a></td><td>2026-12-23</td><td>已核实事实</td></tr>
+    <tr id="E15"><td class="eid">E15</td><td>OpenBMB / MiniCPM-o</td><td>2026-12-23 实时 API 读取</td><td>GitHub 官方 REST API 按仓库 ID 返回 OpenBMB/MiniCPM-o 元数据（原 MiniCPM-V 接口重定向后的最终地址）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">"full_name": "OpenBMB/MiniCPM-o",
+"private": false,
+"owner": &#123;
+"login": "OpenBMB",
+"id": 89920203,
+"node_id": "MDEyOk9yZ2FuaXphdGlvbjg5OTIwMjAz",
+"avatar_url": "https://avatars.githubusercontent.com/u/89920203?v=4",
+"gravatar_id": "",
+"url": "https://api.github.com/users/OpenBMB",
+"html_url": "https://github.com/OpenBMB",
+"followers_url": "https://api.github.com/users/OpenBMB/followers",
+"following_url": "https://api.github.com/users/OpenBMB/following&#123;/other_user&#125;",
+"gists_url": "https://api.github.com/users/OpenBMB/gists&#123;/gist_id&#125;",
+"starred_url": "https://api.github.com/users/OpenBMB/starred&#123;/owner&#125;&#123;/repo&#125;",
+"subscriptions_url": "https://api.github.com/users/OpenBMB/subscriptions",
+"organizations_url": "https://api.github.com/users/OpenBMB/orgs",
+"repos_url": "https://api.github.com/users/OpenBMB/repos",
+"events_url": "https://api.github.com/users/OpenBMB/events&#123;/privacy&#125;",
+"received_events_url": "https://api.github.com/users/OpenBMB/received_events",
+"type": "Organization",
+"user_view_type": "public",
+"site_admin": false
+&#125;,
+"html_url": "https://github.com/OpenBMB/MiniCPM-o",
+"description": "See, hear and speak while thinking and acting.",
+"fork": false,
+"url": "https://api.github.com/repos/OpenBMB/MiniCPM-o",
+"forks_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/forks",
+"keys_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/keys&#123;/key_id&#125;",
+"collaborators_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/collaborators&#123;/collaborator&#125;",
+"teams_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/teams",
+"hooks_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/hooks",
+"issue_events_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/issues/events&#123;/number&#125;",
+"events_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/events",
+"assignees_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/assignees&#123;/user&#125;",
+"branches_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/branches&#123;/branch&#125;",
+"tags_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/tags",
+"blobs_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/git/blobs&#123;/sha&#125;",
+"git_tags_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/git/tags&#123;/sha&#125;",
+"git_refs_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/git/refs&#123;/sha&#125;",
+"trees_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/git/trees&#123;/sha&#125;",
+"statuses_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/statuses/&#123;sha&#125;",
+"languages_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/languages",
+"stargazers_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/stargazers",
+"contributors_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/contributors",
+"subscribers_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/subscribers",
+"subscription_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/subscription",
+"commits_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/commits&#123;/sha&#125;",
+"git_commits_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/git/commits&#123;/sha&#125;",
+"comments_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/comments&#123;/number&#125;",
+"issue_comment_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/issues/comments&#123;/number&#125;",
+"contents_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/contents/&#123;+path&#125;",
+"compare_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/compare/&#123;base&#125;...&#123;head&#125;",
+"merges_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/merges",
+"archive_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/&#123;archive_format&#125;&#123;/ref&#125;",
+"downloads_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/downloads",
+"issues_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/issues&#123;/number&#125;",
+"pulls_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/pulls&#123;/number&#125;",
+"milestones_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/milestones&#123;/number&#125;",
+"notifications_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/notifications&#123;?since,all,participating&#125;",
+"labels_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/labels&#123;/name&#125;",
+"releases_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/releases&#123;/id&#125;",
+"deployments_url": "https://api.github.com/repos/OpenBMB/MiniCPM-o/deployments",
+"created_at": "2024-01-29T05:30:33Z",
+"updated_at": "2026-12-23T06:49:17Z",
+"pushed_at": "2026-12-23T06:50:57Z",
+"git_url": "git://github.com/OpenBMB/MiniCPM-o.git",
+"ssh_url": "git@github.com:OpenBMB/MiniCPM-o.git",
+"clone_url": "https://github.com/OpenBMB/MiniCPM-o.git",
+"svn_url": "https://github.com/OpenBMB/MiniCPM-o",
+"homepage": "",
+"size": 823038,
+"stargazers_count": 27297,
+"watchers_count": 27297,
+"language": "Python",
+"has_issues": true,
+"has_projects": true,
+"has_downloads": false,
+"has_wiki": false,
+"has_pages": false,
+"has_discussions": true,
+"forks_count": 2144,</span></details></td><td>GitHub 官方 REST API</td><td class="url"><a href="https://api.github.com/repositories/749647889" target="_blank">api.github.com/repositories/749647889</a></td><td>2026-12-23</td><td>已核实事实</td></tr>
+    <tr id="E16"><td class="eid">E16</td><td>OpenBMB</td><td>2026-12-23 实时 API 读取</td><td>GitHub 官方 REST API 返回 OpenBMB 组织公开仓库数与关注者数<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">ed": false,
+"has_organization_projects": true,
+"has_repository_projects": true,
+"public_repos": 95,
+"public_gists": 0,
+"followers": 7701,
+"following": 0,
+"html_url": "https://github.com/OpenBMB",
+"created_at": "2021-09-01T13:12:04Z",
+"updated_at": "2025-01-04T03:49:10Z",
+"archi</span></details></td><td>GitHub 官方 REST API</td><td class="url"><a href="https://api.github.com/orgs/OpenBMB" target="_blank">api.github.com/orgs/OpenBMB</a></td><td>2026-12-23</td><td>已核实事实</td></tr>
+    <tr id="E17"><td class="eid">E17</td><td>面壁智能</td><td>2026-07（WAIC 2026 报道，数据截至 2026-06-30）/ 2026-12-23 读取</td><td>WAIC 2026 端侧论坛报道：截至 2026-06-30 下载超 3800 万次、MiniCPM5-2B 发布与 AI For AI 标准<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">面壁智能在端侧AI领域取得了显著成果。截至2026年6月30日，其开源模型系列面壁MiniCPM累计下载量突破3800万次，覆盖文本、视觉、语音全模态。基于“密度定律”技术路线，MiniCPM已在手机、汽车、具身智能、航天等多元终端实现落地应用。其中，吉利银河M9、长安马自达EZ - 60等车型的智能座舱已搭载该模型，为用户带来更智能的出行体验。
+
+面壁智能CEO李大海在论坛致辞中阐述了公司的战略定位。他表示，2026年是端侧AI规模化落地的关键一年，面壁智能致力于成为普惠千行百业的大模型基座。公司将通过技术引领深化底座建设，以产业推动拓展应用场景，以生态共建开拓未来发展空间。
+
+在论坛的产品发布环节，面壁智能推出了两款端侧大模型产品。MiniCPM5 - 2B端侧文本大模型仅有20亿参数，却在综合知识、数学推理、代码、指令遵循和智能体能力等方面表现出色，在同尺寸模型中处于领先地位，在AA榜单中位列2B以下模型第一。另一款VLA具身模型则以通用智能为起点，赋予机器人直接</span></details></td><td>搜狐科技（WAIC 报道）</td><td class="url"><a href="https://www.sohu.com/a/1052260346_362225" target="_blank">www.sohu.com/a/1052260346_362225</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E18"><td class="eid">E18</td><td>面壁智能 / 吉利</td><td>2026-07-21 报道（事件日 2026-07-19）/ 2026-12-23 读取</td><td>国际在线汽车报道：面壁与吉利联合发布 RoboHarness 具身智能体框架及银河 M9 量产合作<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">：中央广电总台国际在线
+责编：杨芸菲
+
+7月19日，2026世界人工智能大会（WAIC）现场，面壁智能与吉利人工智能中心联合发布具身智能体框架RoboHarness，并宣布基于该框架的机器人已在吉利生产仓储场景中实现常态化作业。从2025年9月吉利银河M9智能座舱的量产交付，到2026年RoboHarness在吉利工厂的常态化作业探索，面壁智能与吉利的合作完成了一次进阶——端侧AI正在从“让车更懂人”走向“让机器人替人干活”。
+
+面壁智能联合创始人、董事长、首席执行官李大海表示：“端侧AI正在从‘听懂人话’走向‘干好活’。RoboHarness的发布是面壁智能将端侧大模型能力向真实物理世界延伸的重要一步。与吉利的合作让我们深刻体会到，具身智能只有在真实产业场景中反复锤炼，才能真正从‘能想’走向‘会做’。汽车是端侧AI的‘第一落点’，具身智能是端侧AI的‘自然延伸’——两者的技术底座是相通的，都是端侧大模型、多模态感知与实时决策。”
+
+从座舱到工
+厂 开
+启双赛道合作格局</span></details></td><td>国际在线汽车</td><td class="url"><a href="https://auto.cri.cn/20260721/0a08b7e9-d715-44f1-aa96-5c8fc503582c.html" target="_blank">auto.cri.cn/20260721/0a08b7e9-d715-44f1-aa96-5c8fc503582c.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E19"><td class="eid">E19</td><td>面壁智能 / 英特尔</td><td>第十九届北京车展期间（2026 年 4 月）/ 2026-12-23 读取</td><td>北京青年报报道（网易号转载）：与英特尔联合开发 AI Box、SuperMate 车载智能体与雷升涛职务表述<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">微信扫码二维码
+
+分享至好友和朋友圈
+
+第十九届北京国际汽车展览会期间，全球首个实现大规模量产的AI Box产品亮相。据了解，这是北京企业面壁智能与英特尔联合开发的AI Box解决方案。现场，面壁智能还发布了车载智能体SuperMate，与此前行业普遍采用的“云端语音助手”不同，SuperMate作为“无感智能”的车端智能体，无需联网即可完成复杂的感知、决策与执行操作。
+据了解，智能驾驶的核心价值是“安全、效率与到达”，关注的是车辆对道路环境的感知、决策和控制能力，智能座舱的核心价值则是“过程体验与品牌感知”，关注的是车内交互、服务延展、情绪价值以及人与车的长期关系。
+面壁智能CEO李大海介绍，“大模型跟汽车的结合是我们很早就预料到会发生的事情。面壁智能从2024年7月份就成立了汽车的团队，目前已经有三个汽车品牌进入量产，面壁智能其实是走在汽车与</span></details></td><td>北京青年报（网易号转载）</td><td class="url"><a href="https://www.163.com/dy/article/KS1F1U5U0514R9KQ.html" target="_blank">www.163.com/dy/article/KS1F1U5U0514R9KQ.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E20"><td class="eid">E20</td><td>面壁智能 / 端侧行业</td><td>2026 年（端侧竞争与上市辅导分析稿）/ 2026-12-23 读取</td><td>36氪分析稿（欧盟镜像直连）：密度定律样本解释、苹果 AFM 3 与谷歌端侧布局、30 万辆年度目标<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">chine Intelligence》。研究者统计了51个开源基础模型，用模型的等效能力除以真实参数规模，定义“能力密度”。结果显示，在这组样本和评测体系里，能力密度的上沿大约每3.5个月翻一倍。
+换一种说法，同等能力需要的参数量会随时间快速下降
+。
+
+这是一条经验规律，不意味着所有模型都会精确按照3.5个月缩小一半，但它解释了面壁为什么一直往“小”走。2024年的 MiniCPM 还主要是在模型规模上做减法，今年4月发布的MiniCPM-o 4.5 9B模型可以同时看、听和说，并在连续环境里边接收信息边输出，
+这种技术选择，刚好赶上了硬件公司的需求变化。
+
+2026年，端侧已经进入头部终端公司的主航道。苹果6月公布第三代Foundation Models：AFM 3 Core仍维持约3B参数；更强的AFM 3 Core Advanced虽然拥有20B总参数，却通过稀疏架构根据任务只激活约1B至4B参数，并把大部分权重</span></details></td><td>36氪（eu.36kr.com 直连）</td><td class="url"><a href="https://eu.36kr.com/zh/p/3937838647416706" target="_blank">eu.36kr.com/zh/p/3937838647416706</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E21"><td class="eid">E21</td><td>面壁智能</td><td>2026-08 / 2026-12-23 读取</td><td>OFweek 评论稿《面壁智能200亿估值疑云》：估值信源集中度、独立第三方定价缺失与估值泡沫质疑（观点性内容）<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">也就是说，所有公开报道的信息源头，要么是投资方主动对外“喊”出了一个数字，要么是“神秘知情人士”，通过媒体向市场传递的一个信号。
+
+这意味着，面壁智能的估值并非来自第三方评估机构，没有标准普尔、没有胡润、没有四大会计师事务所的估值报告，也没有任何一家与公司无利益关联的机构给出过200亿的独立定价。
+
+这或许不是偶然。在正常的融资报道中，估值信息通常由公司官方或投资方共同确认，但面壁智能的案例中，种种时间线与信源线索，让人不由得怀疑，这更可能是一轮由投资方+公司联合推动的资本叙事传播，而非经过多方独立验证的公允市场定价。
+
+从节点上看，媒体开始报道融资消息的时间，恰好卡在WAIC 2026开幕前夕。7月15日，多家媒体同步放出“面壁智能上半年累计融资超50亿元、估值突破200亿元”的消息。两天后，面壁智能带着一系列产品发布和产业合作亮相WAIC，CEO李大海在展会上定调：2026年是端侧AI规模化落地的元</span></details></td><td>OFweek 云计算网（评论稿）</td><td class="url"><a href="https://cloud.ofweek.com/news/2026-08/ART-178805-12001-30698201.html" target="_blank">cloud.ofweek.com/news/2026-08/ART-178805-12001-30698201.html</a></td><td>2026-12-23</td><td>观点</td></tr>
+    <tr id="E22"><td class="eid">E22</td><td>面壁智能 / 端侧行业</td><td>2026 年下半年（端侧壁垒深度分析稿）/ 2026-12-23 读取</td><td>36氪转载“强调Next”深度稿：商业化管线未披露收入、30 万辆目标非已交付、密度口径演变、Llama3-V 事件与巨头竞争<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">7月15日，据媒体报道，面壁智能完成新一轮融资，2026年上半年累计融资超50亿元，估值突破200亿元，成为端侧智能赛道估值最大的独角兽。四天后，WAIC 2026现场，面壁智能公布了另一组数字：MiniCPM系列开源模型全球累计下载量突破3800万次。</span></details></td><td>36氪（eu.36kr.com 直连，原作者“强调Next”）</td><td class="url"><a href="https://eu.36kr.com/zh/p/3907575932147076" target="_blank">eu.36kr.com/zh/p/3907575932147076</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E23"><td class="eid">E23</td><td>端侧模型行业</td><td>2026 年（端侧模型横评稿）/ 2026-12-23 读取</td><td>ChatExcel 官方博客端侧方案横评：MiniCPM-V 移动端部署边界、Qwen MNN 与 GLM 端云分工对比<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">iniCPM：小模型与多模态端侧部署
+
+MiniCPM强调小模型、多模态与移动部署。OpenBMB官方仓库显示，MiniCPM-V可面向iOS、Android与HarmonyOS等平台部署，MobileCPM提供端侧推理工具包与离线演示。它适合移动端视觉问答和轻量助手，但权限、业务工具和长期记忆通常仍需自行建设。
+
+图2 面壁MiniCPM-V官方GitHub页面
+
+3. 智谱GLM端侧模型：多档规模与手机智能体探索
+
+智谱公开的端侧模型覆盖不同参数规模，面向PC、手机与车载场景；AutoGLM-Phone进一步展示了理解屏幕并执行操作的手机智能体。不过，手机Agent不等于完全本地推理，具体的数据边界、网络依赖和端云分工仍要看实际部署方式。
+
+图3 智谱GLM端侧模型官方介绍
+
+4. 通义Qwen：开源模型族与MNN移动部署生态
+
+Qwen模型族规格丰富、社区覆盖广，官方仓库列出MNN等部署方式。它适合有工程团队、需要按硬件条件</span></details></td><td>ChatExcel 官方博客</td><td class="url"><a href="https://chatexcel.com/blog/2026%E5%9B%BD%E5%86%85%E7%AB%AF%E4%BE%A7%E6%A8%A1%E5%9E%8B%E7%9B%98%E7%82%B9%EF%BC%9A%E5%85%83%E7%A9%BAai-boxer%E3%80%81minicpm%E3%80%81glm%E4%B8%8Eqwen%E6%80%8E%E4%B9%88%E9%80%89%EF%BC%9F/" target="_blank">chatexcel.com/blog/2026%E5%9B%BD%E5%86%85%E7%AB%AF%E4%BE%A7%E6%A8%A1%E5%9E%8B%E7%9B%9...</a></td><td>2026-12-23</td><td>来源说法</td></tr>
+    <tr id="E24"><td class="eid">E24</td><td>面壁智能</td><td>快照检索 2026-12-23（招聘页历史口径）</td><td>BOSS 直聘招聘公司简介快照：研发城市布局、论文数量与“3.3 个月减半”招聘页口径<br><details class="src-excerpt"><summary>原文摘录</summary><span class="ex-body">能（简称面壁）以推动AGI终端场景革命为战略核心，专注高效大模型的全栈研发、产业应用与生态构建，致力于成为端侧智能的技术引领者。公司自主研发MiniCPM面壁小钢炮®系列端侧模型，凭借超高效能优势，赋能汽车人机交互系统、智能家居、AI手机、AIPC等终端。
+面壁创立于2022年8月，总部位于北京中关村，由清华大学自然语言处理实验室技术成果转化而来。公司在《Nature》子刊及ACL、ICML、NeurIPS等发表论文200余篇。密度定律表述为“达到特定智能水平所需参数量每3.3个月减半”（招聘页口径，与论文3.5个月口径存在差异）。
+在北京、上海、深圳等地设立研发中心。工商信息（快照时点）：北京面壁智能科技有限责任公司，注册资金64.0135万元（历史时点口径）。</span></details></td><td>BOSS 直聘企业招聘页（WebSearch 快照）</td><td class="url"><a href="https://www.zhipin.com/job_detail/66ea5f28ec3745461Hx_29y4GFdX.html" target="_blank">www.zhipin.com/job_detail/66ea5f28ec3745461Hx_29y4GFdX.html</a></td><td>2026-12-23</td><td>来源说法</td></tr>
   </table>
   <h3 class="block-title">同源关系说明</h3>
   <p class="note">24 个来源的 URL 页面与底层文件各自独立成组（origin_group 均为 og-mb-e# 唯一值），无同篇转载重复计源（如南都稿、证券时报稿只保留一个可读全文入口）。但“独立页面”不等于“独立事实信源”：融资超 50 亿与估值超 200 亿的底层消息源头多为投资方或知情人士，已在正文与表1 中专门提示同源交叉局限；下载量各时点亦均为官方单方宣传口径。</p>
@@ -583,6 +844,7 @@
   function jump(){
     hits.forEach(function(m){ m.classList.remove("cur"); });
     var m=hits[cur]; m.classList.add("cur");
+    var det=m.closest?m.closest("details"):null; if(det) det.open=true;
     m.scrollIntoView({behavior:"smooth", block:"center"});
     statusText.textContent="第 "+(cur+1)+" / "+hits.length+" 处";
   }
@@ -635,6 +897,11 @@
       if(t==="b"||t==="strong") out+="**"+inline(n, depth+1)+"**";
       else if(t==="a") out+="["+inline(n, depth+1)+"]("+(n.getAttribute?n.getAttribute("href"):"")+")";
       else if(t==="br") out+=" ";
+      else if(t==="details"){
+        var bEl=n.querySelector?n.querySelector(".ex-body"):null;
+        var bTxt=bEl?inline(bEl, depth+1):inline(n, depth+1);
+        if(bTxt) out+=" 【原文摘录："+bTxt+"】";
+      }
       else out+=inline(n, depth+1);
     });
     return out.replace(/\s+/g," ").trim();

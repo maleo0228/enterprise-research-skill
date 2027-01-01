@@ -116,6 +116,12 @@ def chrome_narrow(chrome, html, attr, width=375, height=812):
     return v if w == str(width) else f"视口宽 {w}≠{width}：{v}"
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(
+        description="enterprise-research-skill 渲染器与工具链回归套件（Python 3.8+ 纯标准库）"
+    )
+    ap.add_argument("baselines", nargs="*", help="可选：用于等价比对的基线 HTML 文件路径（缺省自动发现 samples/*.html）")
+    args = ap.parse_args()
     print("== 输出环境兼容 ==")
     gbk_output_smoke()
 
@@ -224,7 +230,7 @@ def main():
     check("N1 directions 挂来源＋N8 dynamic date 渲染", ok, (r.stderr or "")[-120:])
 
     t = copy.deepcopy(base_data)
-    # 扩展项 label 须在任意基准实例中唯一（模思实例已含 注册资本/统一社会信用代码 扩展项）
+    # 扩展项 label 须在任意基准实例中唯一（部分示例已含 注册资本/统一社会信用代码 扩展项）
     t["overview"]["basic_info"].append({"label": "参保人数", "value_html": "120 人", "sources": ["E1"]})
     r, html = run_render(t)
     check("N2 basic_info 追加尽调扩展项", r.returncode == 0 and "参保人数" in html, (r.stderr or "")[-120:])
@@ -246,7 +252,7 @@ def main():
     check("F13 table 命名行 图N｜ 干净拒绝（契约对齐渲染器）", r.returncode != 0 and "命名行" in (r.stderr or ""), (r.stderr or "")[-120:])
 
     t = copy.deepcopy(base_data)
-    # 扩展项 label 须在任意基准实例中唯一（模思实例已含 注册资本/统一社会信用代码 扩展项）
+    # 扩展项 label 须在任意基准实例中唯一（部分示例已含 注册资本/统一社会信用代码 扩展项）
     t["overview"]["basic_info"].append({"label": "股东／实控人", "value_html": "公开披露未显示实控人变更", "sources": ["E1"]})
     t["overview"]["basic_info"].append({"label": "变更记录", "value_html": "2026-03 注册资本变更一次", "sources": ["E1"]})
     r, html = run_render(t)
@@ -786,28 +792,27 @@ document.body.setAttribute('data-r18',bad.length?('压字 '+bad.length+' 处 '+b
     check("R18 全文导出按钮在 375/1280 任何滚动位置都不压文字（静态：无 fixed 浮层、按钮在边栏内"
           + ("＋Chrome 逐滚动位置实测）" if chrome else "；未找到 Chrome，实测部分跳过）"),
           r.returncode == 0 and st18 and geo18 is not False, f"static={st18} geo={' '.join(g18)}")
-    # R20：冻结一致性——make_skeleton.py 中对基线的全部改写（_EXP、_V6）都已体现在 skeleton.html 中：
-    # 逐条反向还原后再正向套用必须得到 skeleton.html 本身（公开仓库没有基线，以此代替"重新冻结后逐字节一致"）
-    import ast as _ast
-    _ms = (ROOT / "make_skeleton.py").read_text(encoding="utf-8")
-    _pairs = []
-    for node in _ast.parse(_ms).body:
-        if isinstance(node, _ast.Assign) and any(getattr(tg, "id", "") in ("_EXP", "_V6") for tg in node.targets):
-            _pairs += _ast.literal_eval(node.value)
-    sk20 = SKEL.read_text(encoding="utf-8"); back = sk20; ok20 = bool(_pairs); why = ""
-    for o, n in reversed(_pairs):
-        if n == "":
-            if o in back: ok20, why = False, "已删除的片段仍在骨架中：" + o[:30]
-            continue
-        if back.count(n) != 1:
-            ok20, why = False, f"改写结果在骨架中出现 {back.count(n)} 次：" + n[:30]; break
-        back = back.replace(n, o)
-    if ok20:
-        fwd = back
-        for o, n in _pairs:
-            fwd = fwd.replace(o, n, 1) if n or o in fwd else fwd
-        ok20 = fwd == sk20; why = why or ("" if ok20 else "正向套用结果与骨架不一致")
-    check(f"R20 make_skeleton.py 改写表（{len(_pairs)} 处）与冻结骨架一致", ok20, why)
+    # R20（v2.5.2 Option B）：冻结骨架完整性锁——公开仓移除不可独立运行的 make_skeleton.py，
+    # 以 LF 归一化 SHA-256、6 令牌精确集合及 4 处语境敏感替换锚点锁定 skeleton.html。
+    import ast as _ast, hashlib as _hashlib
+    _skel_lf = SKEL.read_bytes().replace(b"\r\n", b"\n")
+    _skel_sha = _hashlib.sha256(_skel_lf).hexdigest()
+    _EXP_SKEL_SHA = "6dcbb0e55740432accbba3666f607560fe04172ba9cd0d9790595557d1e153a1"
+    sk20 = _skel_lf.decode("utf-8")
+    _toks20 = set(re.findall(r"\{\{[A-Z_]+\}\}", sk20))
+    _exp_toks20 = {"{{COMPANY_NAME}}", "{{SHORT}}", "{{ANCHOR_DATE}}", "{{SEARCH_HINT}}", "{{SIDENAV}}", "{{BODY}}"}
+    _anchors20 = (
+        ('<div class="logo-badge">{{SHORT}}</div>', 1),
+        ('企业研究_{{SHORT}}_', 2),
+        ('企业研究报告：{{COMPANY_NAME}}', 1),
+        ('锚点日期 {{ANCHOR_DATE}}；', 1),
+        ('<title>企业研究报告 · {{COMPANY_NAME}}</title>', 1),
+    )
+    _no_ms = not (ROOT / "make_skeleton.py").exists()
+    ok20 = (_no_ms and _skel_sha == _EXP_SKEL_SHA and _toks20 == _exp_toks20
+            and all(sk20.count(a) == n for a, n in _anchors20))
+    why = "" if ok20 else f"no_ms={_no_ms} sha={_skel_sha[:16]} toks={sorted(_toks20)}"
+    check("R20 冻结骨架完整性锁（LF SHA-256＋6 令牌集合＋4 处精确锚点＋无私有生成脚本）", ok20, why)
     # R21：点引用 [En] 跳到页尾来源表后能回到原处（手机上一次跳转常达 1.6 万像素，此前浏览器"返回"直接离开页面）。
     # 静态契约：跳转前入栈并 pushState、popstate 只认本次引用条目、来源编号格可点回。实测见 v6 报告（Playwright 375px：
     # 3148→19532→返回 3148）；--dump-dom 的 srcdoc iframe 不执行滚动，故套件内只做静态部分。
@@ -1149,7 +1154,8 @@ document.body.setAttribute('data-r18',bad.length?('压字 '+bad.length+' 处 '+b
               str([x["label"] for x in _skel_d["overview"]["basic_info"][:8]]))
         check("R4 骨架与填充版不含示例公司真实数据（占位-/占位-前缀口径）",
               "锦浪" not in json.dumps(_skel_d, ensure_ascii=False) + json.dumps(_fill_d, ensure_ascii=False)
-              and "鸣石" not in json.dumps(_skel_d, ensure_ascii=False) + json.dumps(_fill_d, ensure_ascii=False), "")
+              and "美的" not in json.dumps(_skel_d, ensure_ascii=False) + json.dumps(_fill_d, ensure_ascii=False)
+              and "考拉" not in json.dumps(_skel_d, ensure_ascii=False) + json.dumps(_fill_d, ensure_ascii=False), "")
         with tempfile.TemporaryDirectory() as td:
             rp = pathlib.Path(td) / "o.html"
             r = subprocess.run([sys.executable, str(RENDER), str(_skel_p), str(SKEL), str(rp)],
@@ -1618,14 +1624,25 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
                 _bad_vocab.append(f"{_ef.name}:{_sit.get('id')}={_sit.get('identity')}")
     check("R32b 出厂示例身份词表严格对齐规范 §7.1 五词表", not _bad_vocab, ",".join(_bad_vocab[:5]))
 
-    # R33：Python 3.8 语法兼容门禁（拦截 PEP 701 f-string 反斜杠等高版本专属语法）
+    # R33：Python 3.8 语法与标准库 API 兼容门禁（拦截 PEP 701 语法及 3.9+ 专属标准库方法/模块）
     _py_bad = []
+    _PY39_ATTRS = {"removeprefix", "removesuffix", "BooleanOptionalAction", "is_relative_to", "hardlink_to", "orig_argv"}
+    _PY39_MODS = {"zoneinfo", "graphlib", "tomllib"}
     for _pyf in sorted(list(ROOT.glob("*.py")) + list((ROOT.parent / "benchmarks").glob("*.py"))):
         try:
-            _ast.parse(_pyf.read_text(encoding="utf-8"), filename=str(_pyf), feature_version=(3, 8))
+            _tree = _ast.parse(_pyf.read_text(encoding="utf-8"), filename=str(_pyf), feature_version=(3, 8))
+            for _nd in _ast.walk(_tree):
+                if isinstance(_nd, _ast.Attribute) and _nd.attr in _PY39_ATTRS:
+                    _py_bad.append(f"{_pyf.name}:{_nd.lineno}:Py3.9+ attr {_nd.attr}")
+                elif isinstance(_nd, _ast.Import):
+                    for _al in _nd.names:
+                        if _al.name.split(".")[0] in _PY39_MODS:
+                            _py_bad.append(f"{_pyf.name}:{_nd.lineno}:Py3.9+ mod {_al.name}")
+                elif isinstance(_nd, _ast.ImportFrom) and (_nd.module or "").split(".")[0] in _PY39_MODS:
+                    _py_bad.append(f"{_pyf.name}:{_nd.lineno}:Py3.9+ mod {_nd.module}")
         except SyntaxError as _se:
             _py_bad.append(f"{_pyf.name}:{_se.lineno}:{_se.msg}")
-    check("R33 全仓 Python 脚本通过 Python 3.8 AST 语法兼容门禁", not _py_bad, "; ".join(_py_bad))
+    check("R33 全仓 Python 脚本通过 Python 3.8 AST 语法与标准库 API 兼容门禁", not _py_bad, "; ".join(_py_bad))
 
     # R34（v2.4.1 P0-1）：身份五词表门禁＋--strict 模板占位与空正文门禁
     def _clean_strict_base():
@@ -1816,7 +1833,10 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
     _t36_alls4["directions"]["items"] = [{
         "id": "dir1", "state": "s4", "title": "D1｜暂缓",
         "basis": "公开资料有限，暂缓跟进。",
-        "points": [{"label": "说明", "text_html": "暂缓说明正文内容。"}]
+        "points": [
+            {"label": "说明", "text_html": "暂缓说明正文内容。"},
+            {"label": "改变条件", "text_html": "出现新公开披露时重启核查。"},
+        ]
     }]
     _, _r36_s4 = _both(_t36_alls4)
     check("R36d --strict 反偷懒门禁：已核实事实缺 tier、s1 无一手/已核实支撑、全篇无来源 s4 均阻断",
@@ -1887,6 +1907,191 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
         _r_36f = subprocess.run([sys.executable, "-c", _stub_f], capture_output=True, text=True, encoding="utf-8", errors="replace")
     check("R36f check_urls：在线回源比对区分 MATCH/MISMATCH；404 附假镜像 URL 实测不可达时拒绝降级（H3）",
           _r_36f.returncode == 0, (_r_36f.stderr or _r_36f.stdout or "")[-200:])
+
+    # ---- R37（v2.5.2）：points 标签组合硬锁、三层文风门禁与 REVIEW: 分离、s1 谓词收紧、日历/未来日期、多语种摘录、折叠摘录与安全脱敏门禁 ----
+    _t37_bad_lbl = _clean_strict_base()
+    _t37_bad_lbl["directions"]["items"][0]["points"][0]["label"] = "自造标签"
+    _r37_lbl, _ = run_render(_t37_bad_lbl)
+    _t37_empty_pts = _clean_strict_base()
+    _t37_empty_pts["directions"]["items"][0]["points"] = []
+    _r37_epts, _ = run_render(_t37_empty_pts)
+    _t37_no_chg = _clean_strict_base()
+    _t37_no_chg["directions"]["items"][0]["state"] = "s2"
+    _t37_no_chg["directions"]["items"][0]["points"] = [
+        {"label": "怎么跟进", "text_html": "核查公开年报分部表。", "sources": [_t37_no_chg["sources"]["items"][0]["id"]]}
+    ]
+    _r37_nc_ns, _r37_nc_st = _both(_t37_no_chg)
+    _t37_s4_ok = _clean_strict_base()
+    _eid0 = _t37_s4_ok["sources"]["items"][0]["id"]
+    _t37_s4_ok["directions"]["items"][-1] = {
+        "id": "dir_s4_ok", "state": "s4", "title": "D9｜暂缓项",
+        "basis": "依据：年报已明确该业务收缩转出，列为暂缓。", "basis_sources": [_eid0],
+        "points": [
+            {"label": "说明", "text_html": "现有证据排除近期新建需求。", "sources": [_eid0]},
+            {"label": "改变条件", "text_html": "仅当定期报告披露重启扩张时上调。", "sources": [_eid0]},
+        ],
+    }
+    _, _r37_s4ok_st = _both(_t37_s4_ok)
+    check("R37a points.label 四词硬锁与组合门禁：越界标签/空 points 拒绝，--strict 强制 s1–s3 双标签与 s4 说明+改变条件",
+          _r37_lbl.returncode != 0 and "不在契约四词内" in (_r37_lbl.stderr or "")
+          and _r37_epts.returncode != 0 and "points 不能为空" in (_r37_epts.stderr or "")
+          and _r37_nc_ns.returncode == 0 and _r37_nc_st.returncode != 0 and "改变条件" in (_r37_nc_st.stderr or "")
+          and _r37_s4ok_st.returncode == 0,
+          f"lbl={_r37_lbl.returncode} epts={_r37_epts.returncode} nc={_r37_nc_ns.returncode}/{_r37_nc_st.returncode} s4ok={_r37_s4ok_st.returncode}")
+
+    # R37b：三层文风门禁（L2 左右互搏 --strict 阻断＋归因豁免零误伤；L3 推进框架语输出独立 REVIEW: 且 exit 0）
+    _t37_l2 = _clean_strict_base()
+    _t37_l2["directions"]["items"][0]["points"][0]["text_html"] = "预计半年内启动服务器扩容采购。本结论未经官方核实，不代表实际采购。"
+    _r37_l2_ns, _r37_l2_st = _both(_t37_l2)
+    _t37_attr = _clean_strict_base()
+    _t37_attr["directions"]["items"][0]["points"][0]["text_html"] = "据公司公告披露，预计半年内启动产线设备采购；该披露未经第三方审计核实，不代表实际采购完成。"
+    _t37_attr["mechanisms"]["items"][0]["rows"][0]["td_html"] = "2025 下半年切入储能新业务交付。"
+    _, _r37_attr_st = _both(_t37_attr)
+    _t37_l3 = _clean_strict_base()
+    _t37_l3["directions"]["items"][0]["points"][0]["text_html"] = "建议从未来工厂话题切入，核查公开招采进展。"
+    _, _r37_l3_st = _both(_t37_l3)
+    check("R37b 三层文风门禁：左右互搏 --strict 硬阻断、有归因及 3.0 业务切入零误伤、推进框架语输出 REVIEW: 且 exit 0",
+          _r37_l2_ns.returncode == 0 and "左右互搏" in (_r37_l2_ns.stderr or "")
+          and _r37_l2_st.returncode != 0
+          and _r37_attr_st.returncode == 0 and "左右互搏" not in (_r37_attr_st.stderr or "")
+          and _r37_l3_st.returncode == 0 and "REVIEW:" in (_r37_l3_st.stderr or "")
+          and "校验警告" not in (_r37_l3_st.stderr or ""),
+          f"l2={_r37_l2_ns.returncode}/{_r37_l2_st.returncode} attr={_r37_attr_st.returncode} l3={_r37_l3_st.returncode} err={(_r37_l3_st.stderr or '')[-160:]}")
+
+    # R37c：s1 谓词收紧（拦截 tier=first ∧ identity=存疑；放行 tier=first ∧ 来源说法；主体名缺失给 REVIEW:）
+    _t37_s1_sus = _clean_strict_base()
+    for _sit in _t37_s1_sus["sources"]["items"]:
+        _sit["tier"] = "first"; _sit["identity"] = "存疑"
+    _t37_s1_sus["directions"]["items"][0]["state"] = "s1"
+    _, _r37_sus_st = _both(_t37_s1_sus)
+    _t37_s1_claim = _clean_strict_base()
+    for _sit in _t37_s1_claim["sources"]["items"]:
+        _sit["tier"] = "first"; _sit["identity"] = "来源说法"
+        _sit["entity"] = "无关第三方机构"; _sit["caliber"] = "行业宏观统计"; _sit["excerpt"] = "这是一段完全不包含目标企业名称或简称的三十字以上宏观行业统计原文摘录片段。"
+    _t37_s1_claim["directions"]["items"][0]["state"] = "s1"
+    _, _r37_claim_st = _both(_t37_s1_claim)
+    check("R37c s1 谓词收紧：阻断 tier=first∧存疑，放行 tier=first∧来源说法并在无主体名时输出 REVIEW:",
+          _r37_sus_st.returncode != 0 and "存疑/推断/观点不满足" in (_r37_sus_st.stderr or "")
+          and _r37_claim_st.returncode == 0 and "REVIEW:" in (_r37_claim_st.stderr or "")
+          and "未出现目标主体名" in (_r37_claim_st.stderr or ""),
+          f"sus={_r37_sus_st.returncode} claim={_r37_claim_st.returncode}")
+
+    # R37d：日历合法性与未来日期门禁（拦截 2026-02-30、未来 anchor/fetched、纯事件 time>anchor；跳过「读取」；fetched>anchor 给 REVIEW:）
+    import datetime as _dt
+    _fut_d = (_dt.date.today() + _dt.timedelta(days=30)).isoformat()
+    _t37_cal = _clean_strict_base(); _t37_cal["meta"]["anchor_date"] = "2026-02-30"
+    _, _r37_cal_st = _both(_t37_cal)
+    _t37_fut = _clean_strict_base(); _t37_fut["meta"]["anchor_date"] = _fut_d
+    _, _r37_fut_st = _both(_t37_fut)
+    _t37_tm = _clean_strict_base(); _t37_tm["meta"]["anchor_date"] = "2026-06-01"
+    for _sit in _t37_tm["sources"]["items"]:
+        _sit["fetched"] = "2026-06-01"; _sit["time"] = "2026-05"
+    _t37_tm["sources"]["items"][0]["time"] = "2026-08-15"
+    _, _r37_tm_st = _both(_t37_tm)
+    _t37_read = _clean_strict_base(); _t37_read["meta"]["anchor_date"] = "2026-06-01"
+    for _sit in _t37_read["sources"]["items"]:
+        _sit["fetched"] = "2026-06-10"; _sit["time"] = "2026-06-10 读取"
+    _, _r37_read_st = _both(_t37_read)
+    check("R37d 日历与未来日期门禁：非法日历/未来日期/time>anchor 阻断，「读取」豁免且锚点后补抓 fetched 给 REVIEW:",
+          _r37_cal_st.returncode != 0 and _r37_fut_st.returncode != 0 and _r37_tm_st.returncode != 0
+          and _r37_read_st.returncode == 0 and "REVIEW:" in (_r37_read_st.stderr or "")
+          and "晚于锚点日期" in (_r37_read_st.stderr or ""),
+          f"cal={_r37_cal_st.returncode} fut={_r37_fut_st.returncode} tm={_r37_tm_st.returncode} read={_r37_read_st.returncode}")
+
+    # R37e：多语种摘录长度统一门禁（gap_lib / render / sync_excerpts / check_urls 共用）
+    sys.path.insert(0, str(ROOT))
+    import gap_lib as _gl, check_urls as _cu_mod
+    _en_short = "The company reported strong revenue."  # 36 chars, <60 English words
+    _en_long = "The company reported audited annual revenue of USD 420 million in fiscal year 2025."
+    _pad_short = "短摘录" + (" " * 40)
+    _cjk_num = "2025年营收22,329.46万元，净利润270.45万元，资产37,905.53万元。"
+    _gl_ok = (not _gl.excerpt_length_ok(_en_short)[0]
+              and not _gl.excerpt_length_ok(_pad_short)[0]
+              and _gl.excerpt_length_ok(_en_long)[0]
+              and _gl.excerpt_length_ok(_cjk_num)[0])
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        _fc_e = td_p / "fce.json"; _rp_e = td_p / "rpe.json"
+        _fc_e.write_text(json.dumps([{"id": "C1", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": _en_short}]), encoding="utf-8")
+        _rp_e.write_text(json.dumps({"sources": {"items": [{"id": "E1", "url": "https://a.example/1"}]}}), encoding="utf-8")
+        _se_en = subprocess.run([sys.executable, str(_SYNC), str(_fc_e), str(_rp_e)],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("R37e 多语种摘录长度统一门禁：拒绝 36 字符英文短句与空白填充，放行 ≥60 字符英文与含数字中文财务摘录",
+          _gl_ok and _se_en.returncode == 1, f"gl={_gl_ok} sync_rc={_se_en.returncode}")
+
+    # R37f：5.0 <details class="src-excerpt"> 折叠渲染、摘录含花括号过 --smoke、check_urls 拒绝 file:// 协议及套件 --help
+    _t37_det = _clean_strict_base()
+    _t37_det["sources"]["items"][0]["excerpt"] = 'JSON API 原文片段：{"model": "BWM", "open_source": true, "score": 70.42}，长度满足三十字要求。'
+    with tempfile.TemporaryDirectory() as td:
+        _det_hp = pathlib.Path(td) / "det.html"
+        _det_jp = pathlib.Path(td) / "det.json"
+        _det_jp.write_text(json.dumps(_t37_det, ensure_ascii=False), encoding="utf-8")
+        _r_det = subprocess.run([sys.executable, str(RENDER), "--no-gap-list", "--strict", str(_det_jp), str(SKEL), str(_det_hp)],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", env=utf8_child_env())
+        _r_smk = subprocess.run([sys.executable, str(RENDER), "--smoke", str(_det_hp)],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", env=utf8_child_env())
+        _det_txt = _det_hp.read_text(encoding="utf-8") if _det_hp.exists() else ""
+    _f_res = _cu_mod.fetch("file:///etc/hosts", 2)
+    _r_hlp = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--help"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace")
+    _t37_fz = copy.deepcopy(base_data)
+    _t37_fz["meta"]["company_short"] = [["嵌套列表"]]
+    _r_fz, _ = run_render(_t37_fz)
+    check("R37f 5.0 折叠摘录渲染与安全加固：<details> 含花括号过 --smoke、check_urls 拦 file://、test_renderer --help 及 meta.company_short 嵌套防崩",
+          _r_det.returncode == 0 and '<details class="src-excerpt">' in _det_txt
+          and _r_smk.returncode == 0 and _f_res[0] == "FAIL" and _f_res[2] == "UNSUPPORTED-SCHEME"
+          and _r_hlp.returncode == 0 and "baselines" in (_r_hlp.stdout or "")
+          and _r_fz.returncode != 0 and "Traceback" not in (_r_fz.stderr or ""),
+          f"det={_r_det.returncode} smk={_r_smk.returncode} scheme={_f_res[:3]} hlp={_r_hlp.returncode} fz={_r_fz.returncode}")
+
+    # R37g：公开仓安全与脱敏门禁（扫描 API 密钥前缀、本机绝对路径与脱敏词哈希集，词表不落明文）
+    _REPO_ROOT = ROOT.parent
+    _SECRET_RE = re.compile(
+        r"(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
+        r"|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z\-_]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+        r"|(?<![A-Za-z0-9._-])/(?:Users|home)/[A-Za-z0-9._-]+/"
+        r"|[A-Za-z]:[\\/]Users[\\/][A-Za-z0-9._-]+)"
+    )
+    _FORBIDDEN_SHA24 = {
+        "38203b1d939bccb63d55ffea",
+        "be321774609064284f5b7f50",
+        "9d9e3d246769214f04818cdb",
+        "576386c99d0dcec42627d7bb",
+        "ef7a76d8ebdb179aede557f3",
+        "2ad033adb5d0a3e5c6180fe9",
+        "318e7c065c67bd28dd0decae",
+    }
+    _sec_hits = []
+    for _fp in sorted(_REPO_ROOT.rglob("*")):
+        if not _fp.is_file() or ".git" in _fp.parts or "__pycache__" in _fp.parts:
+            continue
+        _rel = _fp.relative_to(_REPO_ROOT).as_posix()
+        _ftxt = _fp.read_text(encoding="utf-8", errors="ignore")
+        for _sm in _SECRET_RE.finditer(_ftxt):
+            if _rel == "renderer/testdata/r25_selfsigned.pem" and "PRIVATE KEY" in _sm.group(0):
+                continue
+            _sec_hits.append(f"{_rel}:secret/path")
+            break
+        _cands = set()
+        for _cm in re.finditer(r"[\u4e00-\u9fff]{2,}", _ftxt):
+            _cs = _cm.group(0)
+            for _L in (2, 4):
+                for _ci in range(len(_cs) - _L + 1):
+                    _cands.add(_cs[_ci:_ci + _L])
+        for _am in re.finditer(r"[A-Za-z]{4,24}", _ftxt):
+            _cands.add(_am.group(0).lower())
+        for _pm in re.finditer(r"_[A-Za-z0-9_/\.\-\u4e00-\u9fff]{6,24}", _ftxt):
+            _ps = _pm.group(0)
+            _cands.add(_ps)
+            for _L in (15, 19):
+                if len(_ps) >= _L:
+                    _cands.add(_ps[:_L])
+        for _cd in _cands:
+            if _hashlib.sha256(_cd.encode("utf-8")).hexdigest()[:24] in _FORBIDDEN_SHA24:
+                _sec_hits.append(f"{_rel}:hash({_hashlib.sha256(_cd.encode('utf-8')).hexdigest()[:8]})")
+                break
+    check("R37g 公开仓安全与脱敏门禁：全仓零密钥泄漏、零本机个人路径、零内部脱敏词残留（哈希嵌入校验）",
+          not _sec_hits, ", ".join(_sec_hits[:8]))
 
     print("\n== 结构自检（完整渲染） ==")
     r, html, raw = run_render(base_data, return_raw=True)
@@ -1963,9 +2168,7 @@ console.log("MD_OK");
     for _ in range(5):
         ws = ws.parent
         if (ws / "企业研究Skill_进度看板.md").is_file():
-            cands += [("工作区根目录", ws / "report-data.schema.json"),
-                      ("发布暂存", ws / "_发布_GitHub_v2.0" / "data-contract" / "report-data.schema.json"),
-                      ("仓库克隆", ws / "_build" / "release-v241" / "data-contract" / "report-data.schema.json")]
+            cands += [("工作区根目录", ws / "report-data.schema.json")]
             break
     copies = [(l, p) for l, p in cands if p.is_file()]
     json_ok, json_err = None, ""
@@ -2005,14 +2208,11 @@ console.log("MD_OK");
         # 干净克隆下套件总数须与文档声明一致（第三方 README 复验 2026-10-31）
         check("schema 副本可解析（单副本环境，多副本一致性不适用）", bool(uniq),
               "未找到任何 schema 副本")
-    # 规范多副本一致（P6，2026-11-04）：同一版本号的 research-discipline-spec.md 只能有一份字节——
-    # 实测 _发布_GitHub_v2.0 暂存过"待冻结"旧修订与仓库"已冻结"v0.3 并存，按需加载可靠性被直接恶化。
+    # 规范多副本一致（P6，2026-11-04）：同一版本号的 research-discipline-spec.md 只能有一份字节。
     # 与 schema 同一套候选根；schema 是 JSON、规范是 Markdown，分开比对（规范无重复键/合法 JSON 检查）。
     spec_cands = [("仓库", ROOT.parent / "research-discipline-spec.md")]
     if (ws / "企业研究Skill_进度看板.md").is_file():
-        spec_cands += [("工作区根目录", ws / "research-discipline-spec.md"),
-                       ("发布暂存", ws / "_发布_GitHub_v2.0" / "research-discipline-spec.md"),
-                       ("仓库克隆", ws / "_build" / "release-v241" / "research-discipline-spec.md")]
+        spec_cands += [("工作区根目录", ws / "research-discipline-spec.md")]
     spec_uniq = {p.resolve(): l for l, p in spec_cands if p.is_file()}
     if len(spec_uniq) >= 2:
         payloads = {p.read_bytes() for p in spec_uniq}
@@ -2023,7 +2223,7 @@ console.log("MD_OK");
         check("规范副本存在（单副本环境，多副本一致性不适用）", bool(spec_uniq),
               "未找到任何规范副本")
 
-    baselines = find_baselines(sys.argv[1:])
+    baselines = find_baselines(args.baselines)
     if baselines and len(baselines) == len(files):
         print("\n== 等价比对回归 ==")
         for ex, bl in zip(files, baselines):

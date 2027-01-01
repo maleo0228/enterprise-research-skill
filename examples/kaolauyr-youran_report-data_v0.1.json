@@ -4,7 +4,7 @@
     "company_short": "考拉悠然",
     "anchor_date": "2026-12-22",
     "contract_version": "v0.1",
-    "sample_version": "v2.4.0",
+    "sample_version": "v2.5.2",
     "search_hint": "输入关键词，如：世界模型、BWM、思特奇、减持、中标、融资、小巨人"
   },
   "overview": {
@@ -443,7 +443,7 @@
         "sections": [
           {
             "label": "事实依据",
-            "text_html": "① TriWorldBench 官方榜单 2026-12-22 直查：BWM-Pro 总分仍为 70.42，但总榜排名为第 9（页面标注 Models (79)），榜首为 MoWorld（73.89）；三视角一致性 85.73（第 2）、任务对齐 87.48（第 2）。对照行业协会转载的此前通稿“55 个模型中总榜第一、三维度第一”，分数未变而名次与第一维度数均下滑（历史对比中 WorkBuddy 于 12-07 记录的名次为第 7，属外部历史记录口径）。② WorldArena 用官方底层 JSON 与官方 DataLoader/Leaderboard 脚本本地复算（默认 EWMScore）：1.0 Track 1 共 125 个模型，BLM（open_source 标记为 Open-source）EWMScore 68.60，开源子集第 1（13 个开源模型）、全榜第 43；BWM-Fast（Closed-source）72.71 列全榜第 3。2.0 Track 1 共 81 个模型（全部标记 Closed-source），BWM-Turbo 71.49 列全榜第 2，JEPA Similarity 与 Background Consistency 两项基础指标第一（15 项基础指标中 2 项第一、6 个维度指标中 0 个第一）。③ RoboTwin 官方 leaderboard JSON 共 39 条记录，全量检索考拉/悠然/koala/KLY/BLM/BWM/youran 七组关键词命中均为 0，官网首屏“RobotTwin 榜首”在该官方 JSON 中不可复现（不排除历史专项赛道未收录于该 JSON）。④ 开源兑现：2025-09 通稿称 BLM-1.0“正式全面开源”并给出 Project/Code/Model 三个地址，2026-12-22 直查三个地址均返回 HTTP 404（原始 404 响应已归档于本地底稿，404 链接不放入来源表）；GitHub 组织 boundless-large-model 公开仓库 API 仅返回 1 个仓库 boundless-world-model。BWM 仓库 README 已勾选推理代码、模型定义、模型权重与技术报告，但训练代码 Release training code 仍未勾选，而 arXiv 摘要自述包含 training and inference code。Hugging Face 模型 BLM-Lab/Boundless-World-Model 的 API 显示权重文件 step-12000.safetensors 存在（基座 Wan2.2-TI2V-5B），但 downloads 仅 41、likes 7，cardData 未标 license 许可证字段，且作者署名为 BLM-Lab 而非成都考拉公司法人。",
+            "text_html": "① TriWorldBench 官方榜单 2026-12-22 直查：BWM-Pro 总分仍为 70.42，但总榜排名为第 9（页面标注 Models (79)），榜首为 MoWorld（73.89）；三视角一致性 85.73（第 2）、任务对齐 87.48（第 2）。对照行业协会转载的此前通稿“55 个模型中总榜第一、三维度第一”，分数未变而名次与第一维度数均下滑（12-07 外部历史快照记录的名次为第 7，属历史观测口径）。② WorldArena 用官方底层 JSON 与官方 DataLoader/Leaderboard 脚本本地复算（默认 EWMScore）：1.0 Track 1 共 125 个模型，BLM（open_source 标记为 Open-source）EWMScore 68.60，开源子集第 1（13 个开源模型）、全榜第 43；BWM-Fast（Closed-source）72.71 列全榜第 3。2.0 Track 1 共 81 个模型（全部标记 Closed-source），BWM-Turbo 71.49 列全榜第 2，JEPA Similarity 与 Background Consistency 两项基础指标第一（15 项基础指标中 2 项第一、6 个维度指标中 0 个第一）。③ RoboTwin 官方 leaderboard JSON 共 39 条记录，全量检索考拉/悠然/koala/KLY/BLM/BWM/youran 七组关键词命中均为 0，官网首屏“RobotTwin 榜首”在该官方 JSON 中不可复现（不排除历史专项赛道未收录于该 JSON）。④ 开源兑现：2025-09 通稿称 BLM-1.0“正式全面开源”并给出 Project/Code/Model 三个地址，2026-12-22 直查三个地址均返回 HTTP 404（原始 404 响应已归档于本地底稿，404 链接不放入来源表）；GitHub 组织 boundless-large-model 公开仓库 API 仅返回 1 个仓库 boundless-world-model。BWM 仓库 README 已勾选推理代码、模型定义、模型权重与技术报告，但训练代码 Release training code 仍未勾选，而 arXiv 摘要自述包含 training and inference code。Hugging Face 模型 BLM-Lab/Boundless-World-Model 的 API 显示权重文件 step-12000.safetensors 存在（基座 Wan2.2-TI2V-5B），但 downloads 仅 41、likes 7，cardData 未标 license 许可证字段，且作者署名为 BLM-Lab 而非成都考拉公司法人。",
             "sources": [
               "E20",
               "E21",
@@ -768,7 +768,7 @@
           },
           {
             "th": "关联的 IT 能力",
-            "td_html": "多路视频流处理、边缘计算盒子/一体机部署、云边协同推理调度、视觉大模型蒸馏与私有化工程实施、与政务/城运平台 API 对接（前四项为基于产品形态的推断能力需求，非公司已购 IT 系统清单）",
+            "td_html": "多路视频流处理、边缘计算盒子/一体机部署、云边协同推理调度、视觉大模型蒸馏与私有化工程实施、与政务/城运平台 API 对接（均属支撑该业务结果的关联能力推断，现有公开材料未披露公司内部系统明细）",
             "sources": [
               "E1",
               "E28"
@@ -953,7 +953,7 @@
           },
           {
             "th": "关联的 IT 能力",
-            "td_html": "端侧 NPU/SoC 推理部署优化、多传感器时间同步与融合、仿真到现实（Sim2Real）训练管线（推断）、机器人数据闭环采集与远程运维平台（推断，非已披露自研系统清单）",
+            "td_html": "端侧 NPU/SoC 推理部署优化、多传感器时间同步与融合、仿真到现实（Sim2Real）训练管线与机器人数据闭环采集能力（后两项为条件性技术依赖推断，公开资料未披露内部平台形态）",
             "sources": [
               "E1",
               "E31"
@@ -1038,7 +1038,7 @@
           },
           {
             "th": "关联的 IT 能力",
-            "td_html": "行业业务系统定制开发、软件工程外包/分包管理、医院信息系统接口集成（推断）、项目成本核算与应收账款管理（推断，非公司披露 IT 系统现状）",
+            "td_html": "行业业务系统定制开发、软件工程外包/分包管理、医院信息系统接口集成、项目成本核算与应收账款管理能力（后两项为项目制交付的一般管理依赖推断，具体内部系统未知）",
             "sources": [
               "E11",
               "E31"
@@ -1070,7 +1070,7 @@
     ]
   },
   "directions": {
-    "lead": "以下四个 IT 关注方向按证据强度与可跟进性排序：边缘视觉与私有化 AI 平台（s2 值得研究）、模型开源与数据工程底座核验（s2 值得研究）、具身大脑商业化跟踪（s3 持续观察）、非主业软件集成项目的分包与成本生态（s3 持续观察）。所有方向均区分已知事实与待验证假设。",
+    "lead": "以下四个核查方向按规范 §10.3 证据强度与可执行验证路径分档：2 个值得研究 s2（边缘视觉与私有化 AI 项目履约核查、世界模型开源许可证与法人权属核查）、2 个持续观察 s3（具身大脑与低空智能体商业化订单跟踪、非主业软件集成项目的收入结构与主体隔离观察）。所有方向均区分可核事实与待验证前提。",
     "items": [
       {
         "id": "dir1",
@@ -1095,7 +1095,7 @@
           },
           {
             "label": "怎么跟进",
-            "text_html": "优先访谈 2—3 个已交付的城市治理或工业检测客户（如宜宾公共服务平台、中国铁塔四川合作部门），核实算法实际误报率、日均在线时长、算力配置（边缘盒子型号与数量）以及项目回款周期。",
+            "text_html": "核查中国铁塔四川项目（当前公示仅为成交候选人，需先确认后续中标结果与正式合同公示）及官网所列宜宾等城市治理案例对应的公开招投标与验收记录，进一步验证算法实际误报率、边缘算力配置形态与项目回款周期。",
             "sources": [
               "E1",
               "E12"
@@ -1135,7 +1135,7 @@
           },
           {
             "label": "怎么跟进",
-            "text_html": "直接向公司索取 BLM/BWM 软件著作权登记清单、开源许可证文本（LICENSE 文件）以及公司与同济大学、上海码极客之间的联合研发知识产权归属协议；对 BWM 权重在测试环境做离线推理复现并记录算力消耗。",
+            "text_html": "持续检索 GitHub 组织 boundless-large-model 与 Hugging Face 仓库是否补齐开源许可证文本（LICENSE）及训练代码，并检索国家版权局/知识产权公开渠道中公司与同济大学、上海码极客的软件著作权或专利权属登记记录；在本地环境对已公开的 BWM 权重做离线推理复现并记录算力开销。",
             "sources": [
               "E19",
               "E17",
@@ -1206,7 +1206,7 @@
         "points": [
           {
             "label": "为什么值得关注",
-            "text_html": "对公司而言，这类项目可能是支撑营收规模与现金流回款的“压舱石”，也是分摊固定研发费用的手段；对 IT 合作方而言，其中可能包含硬件采购、医疗信息化接口开发与本地实施分包机会。",
+            "text_html": "对目标公司而言，此类项目可能是支撑账面营收规模与现金流回款的补充来源，也是分摊固定研发费用的手段；但低毛利定制集成与硬件外采占比若偏高，将直接影响整体毛利结构与主业研发资源分配。",
             "sources": [
               "E11",
               "E31"
@@ -1236,7 +1236,7 @@
     ]
   },
   "sources": {
-    "lead": "本表共收录 32 个来源条目，全部在 2026-12-22 经本地归档正文/JSON 与底稿卡片逐字校验，且均提供可定位的正文级原文摘录（excerpt 由 sync_excerpts.py 从对应事实卡片机械派生）。历史版本曾依赖但本次实测为登录墙、SPA 空壳、内容消失或列表页的链接已全部剔除。",
+    "lead": "本表共收录 32 个来源条目，全部在 2026-12-22 经本地归档正文/JSON 与底稿卡片逐字校验，且均提供可定位的正文级原文摘录（excerpt 由 sync_excerpts.py 从对应事实卡片机械派生）。历史版本曾依赖但本次实测为登录墙、SPA 空壳、内容消失或列表页的链接已全部剔除。 v2.5.2 按规范 §10.3 同步校准了 4.0 核查方向表述与候选人公示边界，未改动任何 E# 来源编号与原文摘录。",
     "items": [
       {
         "id": "E1",

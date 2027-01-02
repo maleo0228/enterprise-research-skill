@@ -1,34 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-来源 URL 可达性检查（D-57 交付前检查单配套工具，零第三方依赖）
-用法: python check_urls.py <report.json> [--timeout 12] [--insecure] [--json] [--recheck] [--fact-cards fact-cards.json]
-说明:
- - GET 探测 sources.items[].url/url2，输出 编号/状态/URL/原因 清单；
- - 默认校验 TLS 证书；证书异常单列为 SSL（--insecure 关闭校验，仅作对照）；
- - 跟随重定向，但最终地址与原 URL 不同（跨域或落到首页）时标 ⚠ REDIRECT 供人工复核；
-   落到站点根路径（跳首页）直接判 SUSPECT-REDIRECT 计失败——真实文章页不会跳首页（编造 URL 强特征）；
- - 404/410 判 SUSPECT-DEAD 计失败（死链＝编造嫌疑），不进降级链；
-   唯一降级通道为来源的结构化 recheck_evidence 三要素（method/result/date），齐全则降 WARN 并保留原链接；
- - 失败细分：DNS／TIMEOUT／REFUSED／SSL-CERT（证书问题）／TLS-EOF（握手被中断，多为代理或出口网络）／NET；http:// 失败时自动用
-   https:// 复试一次，以区分"链接失效"与"所在网络禁止明文 http"等环境限制；
- - 403/202/超时/重定向 不必然等于死链（反爬/JS 渲染页浏览器可开），需人工复核；
- - --recheck（默认关闭，关闭时输出与旧版一致）：对非 200 条目按显式降级链自动复核——
-   L2 严格 TLS＋浏览器 UA（反爬/412/429/TLS-EOF）→ L3 忽略证书＋浏览器 UA（SSL-CERT/TLS-EOF）
-   → L4 github.com 主站失败时改试 api.github.com 对应接口。
-   某级通过后判定为 OK-DEGRADED（不计 FAIL、不影响退出码），输出记录实际通过方式（access_path），
-   供写作段回写来源列；工具不回写 report.json。全部失败则维持 FAIL（需人工/WebFetch 复核）。
-   每一级降级均显式记录，绝不静默降级。
- - 状态标记为 ASCII（OK/OK-DEGRADED/WARN/FAIL/SUSPECT-DEAD/SUSPECT-REDIRECT），GBK 控制台与重定向输出均可运行。
- - --fact-cards（交付前必带）：底稿校验——来源 URL 须在 fact-cards.json 有出处、raw_path 必须位于 raw/ 内且归档非空、
-   excerpt 为 raw 内容子串，且报告 excerpt 与 source_ids 对应卡片归一后一致；任一不过计失败并影响退出码。
+来源 URL 可达性检查（D-57 交付前检查单配套工具，零第三方依赖，skill v2.6.0）
+用法: python check_urls.py <report.json> [--timeout 12] [--insecure] [--json] [--recheck]
+                          [--fact-cards fact-cards.json] [--manifest raw/manifest.json] [--strict] [--offline]
+退出码:
+  0  通过（OK / OK-DEGRADED / WARN）
+  1  编造嫌疑（SUSPECT-*） / 底稿校验失败 / --strict 下 FAIL-LIVE-MISMATCH
+  2  输入或 manifest 结构非法
+  3  纯网络失败或 ENV-ZERO-ONLINE-VERIFIED
 """
 import json, sys, ssl, socket, argparse, urllib.request, urllib.error, urllib.parse, os
-import pathlib, re, html as _html, unicodedata
+import pathlib, re, html as _html, unicodedata, hashlib
 import datetime
 import concurrent.futures as cf
 
-WARN_CODES = (403, 202, 401, 429)
-_MAX_BODY_BYTES = 131072  # v2.5.0-P0: 顺路读前 128 KB 响应体用于软 404 识别与回源内容核验
+WARN_CODES = (403, 202, 401, 429, 412, 521)
+_MAX_BODY_BYTES = 2 * 1024 * 1024  # v2.6.0 (M3): 提升至 2 MiB，避免大型新闻/电商页正文在 128 KB 之后被误判失配
 _SOFT404_TITLE_RE = re.compile(
     r"404\s*(?:not\s*found|error|页面|错误)|页面不存在|文章已删除|内容已下线|抱歉[，,\s]*您访问的页面不存在",
     re.I,
@@ -36,6 +23,15 @@ _SOFT404_TITLE_RE = re.compile(
 _META_CHARSET_RE = re.compile(rb'charset\s*=\s*["\']?\s*([A-Za-z0-9_-]+)', re.I)
 _TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
 _URL_IN_TEXT_RE = re.compile(r'https?://[^\s"\'<>）)；;，,]+', re.I)
+_BINARY_EXT_RE = re.compile(r"\.(?:pdf|docx?|xlsx?|pptx?|zip|rar|7z|png|jpe?g|gif|webp)(?:$|\?)", re.I)
+_CAPTCHA_URL_RE = re.compile(r"(?:^|\.)(?:verify|captcha|wappass|checkpoint)\.|/(?:captcha|wappass|verify|secverify)", re.I)
+_CAPTCHA_BODY_RE = re.compile(
+    r"点击按钮进行验证|请完成安全验证|安全验证|人机验证|环境异常.*完成验证|Just a moment|cf-challenge|verify you are human",
+    re.I,
+)
+_DYNAMIC_URL_RE = re.compile(r"[?&](?:sort|search|q)=|/about\.json(?:$|\?)", re.I)
+_SNAPSHOT_HINT_RE = re.compile(r"快照|WebFetch|转述|search_web|检索快照", re.I)
+_UNICODE_ESC_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
 
 
 def _configure_stdio():
@@ -80,21 +76,24 @@ def _decode_bytes(raw_b, header_charset=None):
             continue
     return raw_b.decode("utf-8", errors="replace")
 
+
 def _reason(e):
     r = getattr(e, "reason", e)
-    if "UNSUPPORTED-REDIRECT-SCHEME" in str(r):
+    rs = str(r)
+    if "UNSUPPORTED-REDIRECT-SCHEME" in rs:
         return "UNSUPPORTED-REDIRECT-SCHEME"
-    if isinstance(r, socket.timeout) or isinstance(e, socket.timeout) or "timed out" in str(r):
+    if isinstance(r, socket.timeout) or isinstance(e, socket.timeout) or "timed out" in rs:
         return "TIMEOUT"
     if isinstance(r, ssl.SSLCertVerificationError) or isinstance(e, ssl.SSLCertVerificationError):
-        return "SSL-CERT"          # 证书无效/过期/域名不符：链接本身的问题
-    if isinstance(r, ssl.SSLError) or isinstance(e, ssl.SSLError):
-        return "TLS-EOF"           # 握手被中断：常见于代理/防火墙/出口网络，不必然是死链
+        return "SSL-CERT"
+    if isinstance(r, ssl.SSLError) or isinstance(e, ssl.SSLError) or "BAD_ECPOINT" in rs:
+        return "TLS-EOF"
     if isinstance(r, socket.gaierror):
         return "DNS"
     if isinstance(r, ConnectionRefusedError):
         return "REFUSED"
     return "NET"
+
 
 UA = "Mozilla/5.0"
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -110,9 +109,21 @@ class _HttpOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch(url, timeout, ctx=None, ua=None, read_body=True):
+def _is_binary_payload(ctype, url, raw_b):
+    low = (ctype or "").lower()
+    if raw_b and raw_b.startswith((b"%PDF-", b"PK\x03\x04", b"\xd0\xcf\x11\xe0")):
+        return True
+    if _BINARY_EXT_RE.search(urllib.parse.urlsplit(url).path):
+        return True
+    if low and not any(t in low for t in ("text/", "html", "json", "xml", "javascript", "markdown")):
+        return True
+    return False
+
+
+def _fetch_raw(url, timeout, ctx=None, ua=None, read_body=True, max_bytes=_MAX_BODY_BYTES):
+    """Internal fetch returning (status, final_url, reason, body_text, ctype, raw_bytes, truncated, is_binary)."""
     if not isinstance(url, str) or urllib.parse.urlsplit(url).scheme.lower() not in ("http", "https"):
-        return "FAIL", str(url), "UNSUPPORTED-SCHEME", "", ""
+        return "FAIL", str(url), "UNSUPPORTED-SCHEME", "", "", b"", False, False
     req = urllib.request.Request(url, method="GET", headers={"User-Agent": ua or UA})
     try:
         if urllib.request.urlopen is not _ORIG_URLOPEN:
@@ -127,31 +138,53 @@ def fetch(url, timeout, ctx=None, ua=None, read_body=True):
         with ctx_mgr as r:
             final_url = r.geturl()
             if urllib.parse.urlsplit(final_url).scheme.lower() not in ("http", "https"):
-                return "FAIL", str(final_url), "UNSUPPORTED-REDIRECT-SCHEME", "", ""
-            body_text, ctype = "", ""
+                return "FAIL", str(final_url), "UNSUPPORTED-REDIRECT-SCHEME", "", "", b"", False, False
+            body_text, ctype, raw_b, truncated, is_bin = "", "", b"", False, False
             if read_body and r.status == 200:
                 try:
                     hdrs = getattr(r, "headers", None)
                     ctype = (hdrs.get("Content-Type") or "") if hdrs else ""
-                    low = ctype.lower()
-                    is_text = (not low) or any(t in low for t in ("text/", "html", "json", "xml", "javascript", "markdown"))
-                    if is_text:
-                        ch = None
-                        if hdrs and hasattr(hdrs, "get_content_charset"):
-                            ch = hdrs.get_content_charset()
-                        raw_b = r.read(_MAX_BODY_BYTES)
-                        if isinstance(raw_b, bytes):
-                            body_text = _decode_bytes(raw_b, header_charset=ch)
+                    ch = hdrs.get_content_charset() if (hdrs and hasattr(hdrs, "get_content_charset")) else None
+                    # 流式读入至 max_bytes + 1 字节以检测是否发生截断
+                    chunks = []
+                    got = 0
+                    limit = max(65536, int(max_bytes))
+                    while got <= limit:
+                        step = min(65536, limit + 1 - got)
+                        chunk = r.read(step)
+                        if not chunk or not isinstance(chunk, bytes):
+                            break
+                        chunks.append(chunk)
+                        got += len(chunk)
+                        # Test stubs (like R36f FakeResp) return entire payload on first read
+                        if urllib.request.urlopen is not _ORIG_URLOPEN:
+                            break
+                    raw_b = b"".join(chunks)
+                    if len(raw_b) > limit:
+                        truncated = True
+                        raw_b = raw_b[:limit]
+                    is_bin = _is_binary_payload(ctype, final_url, raw_b)
+                    if not is_bin and raw_b:
+                        body_text = _decode_bytes(raw_b, header_charset=ch)
                 except Exception:
                     body_text = ""
-            return r.status, final_url, "", body_text, ctype
+            return r.status, final_url, "", body_text, ctype, raw_b, truncated, is_bin
     except urllib.error.HTTPError as e:
-        return e.code, url, "", "", ""
+        return e.code, url, "", "", "", b"", False, False
     except Exception as e:  # noqa: BLE001 — 网络层异常全部归类，不裸崩
-        return "FAIL", url, _reason(e), "", ""
+        return "FAIL", url, _reason(e), "", "", b"", False, False
 
-def probe(eid, url, timeout, ctx):
-    st, final, why, body_text, ctype = fetch(url, timeout, ctx)
+
+def fetch(url, timeout, ctx=None, ua=None, read_body=True):
+    """Public 5-tuple fetch API (backward-compatible with v2.5.2 callers & tests)."""
+    st, final_url, why, body_text, ctype, _, _, _ = _fetch_raw(url, timeout, ctx=ctx, ua=ua, read_body=read_body)
+    return st, final_url, why, body_text, ctype
+
+
+def probe(eid, url, timeout, ctx, max_bytes=_MAX_BODY_BYTES):
+    st, final, why, body_text, ctype, raw_b, truncated, is_bin = _fetch_raw(
+        url, timeout, ctx=ctx, max_bytes=max_bytes
+    )
     note = why
     if st != 200 and url.lower().startswith("http://"):
         alt = "https://" + url[7:]
@@ -167,8 +200,6 @@ def probe(eid, url, timeout, ctx):
             note = f"重定向至 {final}"
         else:
             redirected = False
-        # v2.3.11：真实文章页不会跳站点首页——302→根路径是编造 URL 的强特征（2026-12-20 实测：
-        # thepaper 编造 ID 即 302→首页 200；83 条真实来源回归 0 误报，跨子域/补 www/m→www 均不命中）
         root_redirect = b.path in ("", "/") and a.path not in ("", "/")
     soft_404 = False
     title_txt = ""
@@ -181,22 +212,26 @@ def probe(eid, url, timeout, ctx):
                 note = (note + "；" if note else "") + f"软 404 死页标题：{title_txt[:40]!r}"
     return {"id": eid, "url": url, "status": st, "final_url": final, "reason": note,
             "redirect": redirected, "root_redirect": root_redirect, "soft_404": soft_404,
-            "content_type": ctype, "_body": body_text}
+            "content_type": ctype, "_body": body_text, "_raw_bytes": raw_b,
+            "_truncated": truncated, "_is_binary": is_bin}
+
 
 def classify(r):
     if r.get("soft_404"):
-        return "SUSPECT-SOFT404"    # 200 软 404 死页标题：编造/失效 URL 强特征，默认计失败（v2.5.0-P0）
+        return "SUSPECT-SOFT404"
     if r["status"] == 200 and not r["redirect"]:
         return "OK"
     if r.get("root_redirect"):
-        return "SUSPECT-REDIRECT"   # 302→站点首页：编造 URL 强特征，一律计失败（v2.3.11）
+        return "SUSPECT-REDIRECT"
     if r["status"] in (404, 410):
-        return "SUSPECT-DEAD"       # 死链＝编造嫌疑：默认计失败；唯一降级通道为结构化 recheck_evidence（v2.3.11）
+        return "SUSPECT-DEAD"
     if r["status"] == 200 or r["status"] in WARN_CODES or r["reason"] in ("TIMEOUT", "TLS-EOF") or "https 复试=200" in r["reason"]:
         return "WARN"
     return "FAIL"
 
-_RECHECK_METHODS = ("browser-ua", "mirror", "webfetch", "aggregator", "other")
+
+_RECHECK_METHODS = ("browser-ua", "mirror", "webfetch", "aggregator", "other", "page-changed")
+
 
 def _real_iso_date(s):
     try:
@@ -206,8 +241,6 @@ def _real_iso_date(s):
 
 
 def _recheck_evidence_ok(it):
-    """SUSPECT-DEAD 的唯一降级通道：结构化复核证据三要素（方式/具体结果/日期）。
-    与 gap 清单 zero_result_evidence 同构；自由文本一句「可打开」不算数。"""
     ev = it.get("recheck_evidence") if isinstance(it, dict) else None
     if not isinstance(ev, dict):
         return False
@@ -215,6 +248,36 @@ def _recheck_evidence_ok(it):
     return (m in _RECHECK_METHODS
             and isinstance(res, str) and re.search(r"(?<![0-9])[1-5][0-9]{2}(?![0-9])|https?://", res)
             and _real_iso_date(dt))
+
+
+def _page_changed_exemption_ok(it, manifest_entry, live_sha12, timeout, ctx):
+    """v2.6.0 M3: validate structured `recheck_evidence.method == 'page-changed'` exemption."""
+    ev = it.get("recheck_evidence") if isinstance(it, dict) else None
+    if not isinstance(ev, dict) or ev.get("method") != "page-changed":
+        return False, ""
+    res, dt = str(ev.get("result") or ""), ev.get("date")
+    if not _real_iso_date(dt):
+        return False, "page-changed 日期不合法"
+    fetched_at = str((manifest_entry or {}).get("fetched_at") or "")[:10]
+    if _real_iso_date(fetched_at) and dt < fetched_at:
+        return False, f"page-changed 日期 {dt} 早于归档时间 {fetched_at}"
+    m_sha12 = str((manifest_entry or {}).get("sha256") or "")[:12].lower()
+    l_sha12 = (live_sha12 or "").lower()
+    if m_sha12 and l_sha12 and m_sha12 in res.lower() and l_sha12 in res.lower():
+        return True, "dual-hash"
+    um = _URL_IN_TEXT_RE.search(res)
+    if um:
+        m_url = um.group(0)
+        mst, mfin, mwhy, mbody, _ = fetch(m_url, timeout, ctx, ua=BROWSER_UA)
+        ma, mb = urllib.parse.urlsplit(m_url), urllib.parse.urlsplit(mfin)
+        m_root = (mst == 200 and mb.path in ("", "/") and ma.path not in ("", "/"))
+        m_s404 = bool(mst == 200 and mbody and _TITLE_RE.search(mbody)
+                      and _SOFT404_TITLE_RE.search(_TITLE_RE.search(mbody).group(1)))
+        if mst == 200 and not m_root and not m_s404:
+            return True, "archive-url"
+        return False, f"page-changed 存档链接不可达（{m_url} → {mst}{('/' + mwhy) if mwhy else ''}）"
+    return False, "page-changed.result 缺少双 12 位哈希或可达存档链接"
+
 
 _MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 _MD_SYNTAX_RE = re.compile(r"(?:^|\n)\s*#{1,6}\s+|\*\*|__|~~|`|\|")
@@ -227,10 +290,18 @@ def _norm(s):
 
 
 def _norm_md(s):
-    """剥离常见 Markdown 行内标记后再归一（兼容 WebFetch / Reader 转存的 Markdown 归档）。"""
     t = _MD_LINK_RE.sub(r"\1", s or "")
     t = _MD_SYNTAX_RE.sub(" ", t)
     return _norm(t)
+
+
+def _decode_json_unicode(s):
+    if "\\u" not in s:
+        return s
+    try:
+        return _UNICODE_ESC_RE.sub(lambda m: chr(int(m.group(1), 16)), s)
+    except Exception:
+        return s
 
 
 def _excerpt_in_text(ex, raw_text):
@@ -238,18 +309,80 @@ def _excerpt_in_text(ex, raw_text):
     if not nex:
         return False
     plain = re.sub(r"<[^>]+>", "", raw_text)
-    return nex in _norm(raw_text) or nex in _norm(plain) or nex in _norm_md(plain)
+    if nex in _norm(raw_text) or nex in _norm(plain) or nex in _norm_md(plain):
+        return True
+    # v2.6.0 M3 (防误杀 #3): HTML 内嵌 JSON 或 application/json 的 \uXXXX Unicode 转义解码复核
+    if "\\u" in raw_text:
+        dec = _decode_json_unicode(raw_text)
+        dec_plain = re.sub(r"<[^>]+>", "", dec)
+        if nex in _norm(dec) or nex in _norm(dec_plain):
+            return True
+    return False
 
-def fact_check(report_items, cards_path):
-    """--fact-cards 底稿校验（v2.3.12）：
-    ① report.json 每个来源 url/url2 必须在底稿卡片 url 集中（防凭记忆重建/推导占位）；
-    ② 每张卡片 raw_path 必须解析到底稿目录 raw/ 内，归档存在且非空（§1.8.5）；
-    ③ 每张卡片 excerpt 须为 raw 归档内容子串（去标签＋HTML 实体解码＋去空白后逐字匹配，
-       JS/反爬页的 raw 可为研究段保存的搜索快照/API 响应）；
-    ④ report.json 的来源 excerpt 经同一归一后，须等于 source_ids 对应卡片的 excerpt 之一。
-    返回错误字符串列表（空=通过）。边界：raw 本身仍可伪造，本校验保证"凭记忆重建不可能"，
-    系统性伪造由交付纪律的抽样联网复核覆盖。"""
+
+def _load_manifest_strict(manifest_path):
+    p = pathlib.Path(manifest_path)
+    try:
+        raw_b = p.read_bytes()
+    except OSError as e:
+        print(f"check_urls: cannot read manifest '{manifest_path}': {e}", file=sys.stderr)
+        sys.exit(2)
+    if raw_b.startswith(b"\xef\xbb\xbf") or b"\r" in raw_b:
+        print(f"check_urls: manifest '{manifest_path}' must be pure UTF-8/LF (no BOM/CRLF)", file=sys.stderr)
+        sys.exit(2)
+    try:
+        m = json.loads(raw_b.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as e:
+        print(f"check_urls: invalid manifest JSON '{manifest_path}': {e}", file=sys.stderr)
+        sys.exit(2)
+    if not isinstance(m, dict) or not isinstance(m.get("entries"), list):
+        print(f"check_urls: manifest '{manifest_path}' must have an 'entries' array", file=sys.stderr)
+        sys.exit(2)
+    return m
+
+
+def _classify_live_content(r, src_it, body_txt, is_bin, truncated, manifest_entry, card_raw_paths):
+    """Apply all 7 anti-false-positive filters (v2.6.0 M3) and return (content_check, reason_tag).
+    Checks verbatim live MATCH first on non-binary/non-captcha pages so valid matches always earn MATCH,
+    falling back to UNCHECKABLE(<class>) instead of false-blocking MISMATCH on dynamic/snapshot/truncated pages.
+    """
+    ex_txt = str(src_it.get("excerpt") or "").strip()
+    if r["status"] != 200 or not ex_txt or len(ex_txt) < 30:
+        return "UNCHECKABLE", "non-200-or-short"
+    if is_bin:
+        return "UNCHECKABLE", "binary"
+    if manifest_entry and manifest_entry.get("method") == "pdf-text-extracted":
+        return "UNCHECKABLE", "binary"
+    # Filter #2: Captcha / anti-bot page
+    final_u = r.get("final_url") or r.get("url") or ""
+    if _CAPTCHA_URL_RE.search(final_u) or (body_txt and _CAPTCHA_BODY_RE.search(body_txt[:8192])):
+        return "UNCHECKABLE", "blocked"
+    if not body_txt:
+        return "UNCHECKABLE", "empty-body"
+    plain_live = re.sub(r"<[^>]+>", "", body_txt)
+    if len(_norm(plain_live)) < 120:
+        return "UNCHECKABLE", "short-shell"
+    if _excerpt_in_text(ex_txt, body_txt):
+        return "MATCH", ""
+    # Not matched: apply non-blocking UNCHECKABLE filters (#1 truncated, #5 dynamic, #6 snapshot-derived)
+    if truncated:
+        return "UNCHECKABLE", "truncated"
+    if manifest_entry and manifest_entry.get("method") in ("host-summary", "search-snapshot"):
+        return "UNCHECKABLE", "snapshot-derived"
+    sp = urllib.parse.urlsplit(r.get("url") or "")
+    if _DYNAMIC_URL_RE.search(r.get("url") or "") or sp.path in ("", "/"):
+        return "UNCHECKABLE", "dynamic"
+    acc_cal = str(src_it.get("access_path") or "") + " " + str(src_it.get("caliber") or "")
+    if _SNAPSHOT_HINT_RE.search(acc_cal):
+        return "UNCHECKABLE", "snapshot-derived"
+    if card_raw_paths and all(str(p).lower().endswith(".md") for p in card_raw_paths):
+        return "UNCHECKABLE", "snapshot-derived"
+    return "MISMATCH", ""
+
+
+def fact_check(report_items, cards_path, manifest=None):
     errors = []
+    card_raw_by_sid = {}
     try:
         with open(cards_path, encoding="utf-8-sig") as _cf:
             cards_raw = json.load(_cf)
@@ -259,7 +392,7 @@ def fact_check(report_items, cards_path):
         sys.exit(2)
     cards = cards_raw.get("items") if isinstance(cards_raw, dict) else cards_raw
     if not isinstance(cards, list):
-        return ["fact-cards.json 须为数组或含 items 数组的对象"]
+        return ["fact-cards.json 须为数组或含 items 数组的对象"], card_raw_by_sid
     url_set = {c.get("url") for c in cards if isinstance(c, dict)}
     card_excerpts = {}
     for c in cards:
@@ -267,23 +400,45 @@ def fact_check(report_items, cards_path):
             continue
         ex = _norm(str(c.get("excerpt") or ""))
         source_ids = c.get("source_ids")
-        if ex and isinstance(source_ids, list):
+        rp_norm = str(c.get("raw_path") or "").replace("\\", "/")
+        if isinstance(source_ids, list):
             for sid in source_ids:
-                card_excerpts.setdefault(sid, set()).add(ex)
+                if ex:
+                    card_excerpts.setdefault(sid, set()).add(ex)
+                if rp_norm:
+                    card_raw_by_sid.setdefault(sid, set()).add(rp_norm)
+    m_by_eid = {}
+    if manifest:
+        for ent in manifest.get("entries", []):
+            if isinstance(ent, dict) and isinstance(ent.get("entry_id"), str):
+                m_by_eid[ent["entry_id"]] = ent
     for it in report_items:
+        sid = it.get("id")
         for k in ("url", "url2"):
             u = it.get(k)
             if u and u not in url_set:
-                errors.append(f"{it.get('id')} {k} 无底稿出处（fact-cards.json 中无此 URL，疑似推导）：{u}")
-        sid = it.get("id")
+                errors.append(f"{sid} {k} 无底稿出处（fact-cards.json 中无此 URL，疑似推导）：{u}")
         expected = card_excerpts.get(sid, set())
         actual = _norm(str(it.get("excerpt") or ""))
         if not expected:
             errors.append(f"{sid} 无带 excerpt 的对应底稿卡片（卡片 source_ids 须包含该来源编号）")
         elif actual not in expected:
             errors.append(f"{sid} excerpt 与对应事实卡片不一致（须由卡片派生，禁止另行手写）")
+        # v2.6.0 M3: evidence_ref cross-check against manifest + fact-cards raw_path
+        eref = it.get("evidence_ref")
+        if eref and manifest is not None:
+            ent = m_by_eid.get(eref)
+            if ent is None:
+                errors.append(f"{sid} evidence_ref {eref!r} 不存在于 manifest.json")
+            else:
+                mrp = str(ent.get("raw_path") or "").replace("\\", "/")
+                crps = card_raw_by_sid.get(sid, set())
+                if crps and mrp not in crps:
+                    errors.append(f"{sid} evidence_ref {eref!r} 的 raw_path ({mrp}) 与卡片 raw_path ({sorted(crps)}) 不一致")
     base = pathlib.Path(cards_path).resolve().parent
     raw_root = (base / "raw").resolve()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from gap_lib import excerpt_length_ok
     for c in cards:
         if not isinstance(c, dict):
             errors.append("卡片项非对象")
@@ -298,7 +453,7 @@ def fact_check(report_items, cards_path):
             if p.is_absolute():
                 raise ValueError("absolute path")
             f = (base / p).resolve()
-            f.relative_to(raw_root)  # Python 3.8 兼容；同时阻止 .. 与符号链接逃逸。
+            f.relative_to(raw_root)
         except (TypeError, ValueError, OSError):
             errors.append(f"卡片 {cid} raw_path 必须是 raw/ 内的相对路径：{rp}")
             continue
@@ -306,8 +461,6 @@ def fact_check(report_items, cards_path):
             errors.append(f"卡片 {cid} raw 归档不存在或为空：{rp}")
             continue
         raw = _decode_bytes(f.read_bytes())
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from gap_lib import excerpt_length_ok
         if not ex or not str(ex).strip():
             errors.append(f"卡片 {cid} 缺 excerpt")
         else:
@@ -316,11 +469,10 @@ def fact_check(report_items, cards_path):
                 errors.append(f"卡片 {cid} excerpt 过短（{why_len}）")
             elif not _excerpt_in_text(ex, raw):
                 errors.append(f"卡片 {cid} excerpt 不是 raw 归档内容的子串（{rp}）：摘录须逐字来自归档原文")
-    return errors
+    return errors, card_raw_by_sid
+
 
 def _github_api(url):
-    """github.com/{owner}/{repo}[/...] → api.github.com/repos/{owner}/{repo}；
-    github.com/{owner} → api.github.com/users/{owner}。其余路径返回 None。"""
     p = urllib.parse.urlsplit(url)
     if p.netloc.lower() not in ("github.com", "www.github.com"):
         return None
@@ -331,16 +483,14 @@ def _github_api(url):
         return f"https://api.github.com/users/{seg[0]}"
     return None
 
+
 def recheck(r, timeout, ctx):
-    """显式降级链。返回 (path, detail)；path=None 表示全部失败需人工。
-    每级尝试都记入 detail，通过级标注实际方式，绝不静默。"""
     st, why = r["status"], r["reason"]
     tried = []
     path = None
     insecure = ssl.create_default_context()
     insecure.check_hostname = False
     insecure.verify_mode = ssl.CERT_NONE
-    # L2：严格 TLS＋浏览器 UA（反爬/限流/自定义拦截码/TLS 中断；404/410 为明确死链不试）
     if (isinstance(st, int) and st not in (200, 404, 410)) or "TLS-EOF" in why:
         s2, _, w2, _, _ = fetch(r["url"], timeout, ctx, ua=BROWSER_UA, read_body=False)
         tried.append(f"browser-ua={s2}{('/' + w2) if w2 else ''}")
@@ -348,14 +498,12 @@ def recheck(r, timeout, ctx):
             path = "browser-ua"
         else:
             why = w2 or why
-    # L3：忽略证书＋浏览器 UA（仅证书链/握手问题）
     if path is None and ("SSL-CERT" in why or "TLS-EOF" in why
                          or any("SSL-CERT" in t or "TLS-EOF" in t for t in tried)):
         s3, _, w3, _, _ = fetch(r["url"], timeout, insecure, ua=BROWSER_UA, read_body=False)
         tried.append(f"insecure-ua={s3}{('/' + w3) if w3 else ''}")
         if s3 == 200:
             path = "insecure-ua"
-    # L4：github.com 主站失败 → api.github.com 存在性确认
     api = _github_api(r["url"])
     if path is None and api:
         s4, _, w4, _, _ = fetch(api, timeout, ctx, read_body=False)
@@ -363,6 +511,7 @@ def recheck(r, timeout, ctx):
         if s4 == 200:
             path = "github-api"
     return path, "；".join(tried)
+
 
 def main():
     _configure_stdio()
@@ -374,13 +523,19 @@ def main():
     ap.add_argument("--user-agent", default=None,
                     help="自定义 User-Agent（如 SEC EDGAR 要求 \"Name email@example.com\"，默认 UA 返回 403）")
     ap.add_argument("--recheck", action="store_true",
-                    help="对非 200 条目启用显式降级链复核（浏览器 UA→忽略证书→github API）；"
-                         "通过者判 OK-DEGRADED 并记录 access_path，不回写 report.json")
+                    help="对非 200 条目启用显式降级链复核（浏览器 UA→忽略证书→github API）")
     ap.add_argument("--fact-cards", metavar="PATH", default=None,
-                    help="研究底稿 fact-cards.json：URL 出处＋raw/ 路径边界与非空归档＋excerpt 子串＋报告/卡片摘录一致；"
-                         "任一不过即 FAIL（交付前必带此旗标，SKILL.md 交付纪律）")
+                    help="研究底稿 fact-cards.json：URL 出处＋raw/ 路径边界与非空归档＋excerpt 子串＋报告/卡片摘录一致")
+    ap.add_argument("--manifest", metavar="PATH", default=None,
+                    help="v2.6.0 raw/manifest.json：启用 evidence_ref 校验、live sha256 比对与 --strict 可核回源失配阻断")
+    ap.add_argument("--strict", action="store_true",
+                    help="v2.6.0 严格模式：对 manifest 标明 method=direct ∧ tls_verified=true ∧ 在线 200 可核的 LIVE-MISMATCH 升级为阻断（唯一豁免：page-changed）")
+    ap.add_argument("--max-live-hash-bytes", type=int, default=10485760,
+                    help="单文件在线重算 sha256 字节上限（默认 10 MiB）")
+    ap.add_argument("--max-live-hash-count", type=int, default=5,
+                    help="单次运行在线重算 sha256 条目上限（默认 5）")
     ap.add_argument("--offline", action="store_true",
-                    help="离线模式：仅运行 --fact-cards 底稿校验，跳过在线网络探测（供写作期或禁网环境秒检底稿）")
+                    help="离线模式：仅运行 --fact-cards（及 --manifest）底稿校验，跳过在线网络探测")
     args = ap.parse_args()
     if args.offline and not args.fact_cards:
         print("check_urls: --offline requires --fact-cards <PATH>", file=sys.stderr)
@@ -407,9 +562,27 @@ def main():
             print(f"check_urls: sources.items[{idx}] must be an object with a non-empty string 'id', "
                   f"a string 'url' and (optional) string 'url2'", file=sys.stderr)
             sys.exit(2)
+
+    manifest = _load_manifest_strict(args.manifest) if args.manifest else None
+    m_by_eid, m_by_url = {}, {}
+    if manifest:
+        for ent in manifest.get("entries", []):
+            if isinstance(ent, dict):
+                if isinstance(ent.get("entry_id"), str):
+                    m_by_eid[ent["entry_id"]] = ent
+                if isinstance(ent.get("url"), str):
+                    m_by_url[ent["url"]] = ent  # latest entry wins
+
     refs = [(it["id"], it[k]) for it in items for k in ("url", "url2") if it.get(k)]
     src_map = {(it["id"], it[k]): it for it in items for k in ("url", "url2") if it.get(k)}
-    fact_errors = fact_check(items, args.fact_cards) if args.fact_cards else []
+    fact_errors, card_raw_by_sid = fact_check(items, args.fact_cards, manifest=manifest) if args.fact_cards else ([], {})
+    # Also check evidence_ref when --manifest passed without --fact-cards
+    if manifest and not args.fact_cards:
+        for it in items:
+            eref = it.get("evidence_ref")
+            if eref and eref not in m_by_eid:
+                fact_errors.append(f"{it.get('id')} evidence_ref {eref!r} 不存在于 manifest.json")
+
     if args.offline:
         if args.json:
             print(json.dumps({"offline": True, "fact_check": {"cards_file": args.fact_cards, "errors": fact_errors}},
@@ -419,22 +592,31 @@ def main():
                 print(f"  FAIL        底稿  {fe}")
             print(f"\n结论（离线底稿模式）：底稿校验错误 {len(fact_errors)}")
         sys.exit(1 if fact_errors else 0)
+
     ctx = ssl.create_default_context()
     if args.insecure:
         ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+    read_cap = max(_MAX_BODY_BYTES, min(args.max_live_hash_bytes, _MAX_BODY_BYTES))
     with cf.ThreadPoolExecutor(8) as ex:
-        results = list(ex.map(lambda t: probe(*t, args.timeout, ctx), refs))
-    cnt = {"OK": 0, "OK-DEGRADED": 0, "WARN": 0, "FAIL": 0,
+        results = list(ex.map(lambda t: probe(*t, args.timeout, ctx, max_bytes=read_cap), refs))
+
+    cnt = {"OK": 0, "OK-DEGRADED": 0, "WARN": 0, "FAIL": 0, "FAIL-LIVE-MISMATCH": 0,
            "SUSPECT-DEAD": 0, "SUSPECT-REDIRECT": 0, "SUSPECT-SOFT404": 0}
     cc_cnt = {"MATCH": 0, "MISMATCH": 0, "UNCHECKABLE": 0}
-    # 环境断网快速熔断：若 ≥5 条跨 ≥3 个不同域名全部因网络层失败（DNS/REFUSED/TIMEOUT/TLS-EOF），跳过 --recheck 慢重试
-    _net_hosts = {urllib.parse.urlsplit(r["url"]).netloc for r in results if r["reason"] in ("DNS", "REFUSED", "TIMEOUT", "TLS-EOF")}
+    reviews = []
+    live_hash_used = 0
     _all_hosts = {urllib.parse.urlsplit(r["url"]).netloc for r in results}
     _env_cut = (len(results) >= 5 and len(_all_hosts) >= 3
                 and sum(1 for r in results if r["reason"] in ("DNS", "REFUSED", "TIMEOUT", "TLS-EOF")) >= 0.8 * len(results))
+
     for r in results:
         r["verdict"] = classify(r)
         src_it = src_map.get((r["id"], r["url"])) or {}
+        m_entry = None
+        if manifest:
+            eref = src_it.get("evidence_ref")
+            m_entry = m_by_eid.get(eref) if eref else m_by_url.get(r["url"])
+
         if r["verdict"] in ("SUSPECT-DEAD", "SUSPECT-SOFT404") and _recheck_evidence_ok(src_it):
             ev_res = str((src_it.get("recheck_evidence") or {}).get("result") or "")
             mirror_m = _URL_IN_TEXT_RE.search(ev_res)
@@ -451,7 +633,6 @@ def main():
                     r["reason"] = (r["reason"] + "；" if r["reason"] else "") + \
                         f"recheck_evidence 所附替代链接不可达（{m_url} → {mst}{('/' + mwhy) if mwhy else ''}），拒绝降级"
             if mirror_ok:
-                # 结构化复核证据齐全（且所附镜像链接实测可达）：降 WARN，允许保留原链接
                 r["verdict"] = "WARN"
                 r["reason"] = (r["reason"] + "；" if r["reason"] else "") + \
                     "404/410 但已附结构化复核证据（recheck_evidence 三要素齐全），保留原链接，需人工确认"
@@ -461,44 +642,86 @@ def main():
             r["recheck"] = {"path": path, "detail": detail}
             if path:
                 r["verdict"] = "OK-DEGRADED"
-                r["access_path"] = path  # 供写作段回写来源列；本工具不回写 report.json
-        # v2.5.0-P0 回源实页内容比对（仅报告模式，不阻断；过滤短测试桩与空白 JS 壳）
+                r["access_path"] = path
+
         body_txt = r.pop("_body", "")
-        ex_txt = str(src_it.get("excerpt") or "").strip()
-        if r["status"] == 200 and body_txt and len(ex_txt) >= 30:
-            plain_live = re.sub(r"<[^>]+>", "", body_txt)
-            if len(_norm(plain_live)) >= 120:
-                cc = "MATCH" if _excerpt_in_text(ex_txt, body_txt) else "MISMATCH"
-            else:
-                cc = "UNCHECKABLE"
-        else:
-            cc = "UNCHECKABLE"
+        raw_b = r.pop("_raw_bytes", b"")
+        truncated = r.pop("_truncated", False)
+        is_bin = r.pop("_is_binary", False)
+
+        # Live SHA-256 comparison (v2.6.0 M3)
+        live_sha12 = hashlib.sha256(raw_b).hexdigest()[:12] if (raw_b and not truncated) else None
+        m_sha12 = str(m_entry.get("sha256") or "")[:12] if m_entry else None
+        live_hash_status = None
+        if m_entry and r["status"] == 200 and m_entry.get("method") == "direct":
+            sz = int(m_entry.get("size_bytes") or 0)
+            if sz > args.max_live_hash_bytes or truncated:
+                live_hash_status = "SKIPPED(size)"
+            elif live_hash_used >= args.max_live_hash_count:
+                live_hash_status = "SKIPPED(count)"
+            elif live_sha12 and m_sha12:
+                live_hash_used += 1
+                live_hash_status = "MATCH" if live_sha12 == m_sha12 else "DIFF"
+        r["live_sha12"] = live_sha12
+        r["manifest_sha12"] = m_sha12
+        r["live_hash"] = live_hash_status
+        r["exemption"] = None
+
+        cc, cc_reason = _classify_live_content(
+            r, src_it, body_txt, is_bin, truncated, m_entry, card_raw_by_sid.get(r["id"])
+        )
         r["content_check"] = cc
+        if cc_reason:
+            r["content_check_reason"] = cc_reason
         cc_cnt[cc] += 1
+
+        # v2.6.0 M3: upgrade LIVE-MISMATCH to --strict block ONLY for direct + tls_verified + live 200 + checkable
+        if args.strict and cc == "MISMATCH" and m_entry and m_entry.get("method") == "direct" and r["status"] == 200:
+            if m_entry.get("tls_verified") is True:
+                ex_ok, ex_why = _page_changed_exemption_ok(src_it, m_entry, live_sha12, args.timeout, ctx)
+                if ex_ok:
+                    r["exemption"] = "page-changed"
+                    r["reason"] = (r["reason"] + "；" if r["reason"] else "") + f"已豁免 page-changed（{ex_why}）"
+                else:
+                    r["verdict"] = "FAIL-LIVE-MISMATCH"
+                    extra_w = f"（{ex_why}）" if ex_why else ""
+                    r["reason"] = (r["reason"] + "；" if r["reason"] else "") + f"direct+tls+200 可核实页未找到 excerpt{extra_w}"
+            else:
+                reviews.append(f"{r['id']} tls_verified=false 且回源失配，不阻断但须人工核对 access_path")
+
         cnt[r["verdict"]] += 1
+
     zero_online = (bool(results) and (cnt["OK"] + cnt["OK-DEGRADED"] == 0)
                    and not any("recheck_evidence 三要素齐全" in (r.get("reason") or "") for r in results))
     if args.json:
         out = {"results": results, "summary": cnt, "content_check_summary": cc_cnt,
-               "zero_online_verified": zero_online}
-        if args.fact_cards:
+               "zero_online_verified": zero_online, "reviews": reviews}
+        if args.fact_cards or manifest:
             out["fact_check"] = {"cards_file": args.fact_cards, "errors": fact_errors}
         print(json.dumps(out, ensure_ascii=False, indent=1))
     else:
         if zero_online and cnt["SUSPECT-DEAD"] + cnt["SUSPECT-REDIRECT"] + cnt["SUSPECT-SOFT404"] == 0:
             print(f"ENV-ZERO-ONLINE-VERIFIED (exit 3): 0/{len(results)} URLs verified online. "
                   "If running in a restricted/offline sandbox, do NOT retry or swap URLs; "
-                  "disclose this on line 1 of handoff.")
+                  "disclose this on line 1 of handoff and set meta.online_verification.zero_online=true.")
         for r in results:
             extra = f"  -- {r['reason']}" if r["reason"] else ""
             if r.get("recheck"):
                 rc = r["recheck"]
                 extra += f"；recheck={rc['path'] or 'manual'}（{rc['detail']}）"
-            if r.get("content_check") == "MISMATCH":
+            if r.get("live_hash") == "MATCH":
+                extra += " [LIVE-HASH-MATCH]"
+            if r.get("exemption") == "page-changed":
+                extra += " [EXEMPT: page-changed]"
+            elif r.get("verdict") == "FAIL-LIVE-MISMATCH":
+                extra += " [LIVE-MISMATCH→FAIL(strict)]"
+            elif r.get("content_check") == "MISMATCH":
                 extra += "；[LIVE-MISMATCH: 在线实页未找到该 excerpt，请核对]"
-            print(f"  {r['verdict']:<16} {r['id']}  [{r['status']}]  {r['url']}{extra}")
+            print(f"  {r['verdict']:<18} {r['id']}  [{r['status']}]  {r['url']}{extra}")
+        for rv in reviews:
+            print(f"REVIEW: {rv}", file=sys.stderr)
         for fe in fact_errors:
-            print(f"  FAIL             底稿  {fe}")
+            print(f"  FAIL               底稿  {fe}")
         line = f"\n结论：{cnt['OK']} 直通"
         if args.recheck:
             line += f" / {cnt['OK-DEGRADED']} 降级复核可达（路径已记录，需回写来源列）"
@@ -507,16 +730,20 @@ def main():
         if sus_total:
             line += (f" / 编造嫌疑 {sus_total}（404/410 死链 {cnt['SUSPECT-DEAD']}＋"
                      f"跳首页 {cnt['SUSPECT-REDIRECT']}＋软 404 {cnt['SUSPECT-SOFT404']}）")
+        if cnt["FAIL-LIVE-MISMATCH"]:
+            line += f" / 严格回源失配阻断 {cnt['FAIL-LIVE-MISMATCH']}"
         if cc_cnt["MATCH"] or cc_cnt["MISMATCH"]:
             line += f" / 回源实页比对：匹配 {cc_cnt['MATCH']}、失配 {cc_cnt['MISMATCH']}、不可核验 {cc_cnt['UNCHECKABLE']}"
-        if args.fact_cards:
+        if args.fact_cards or manifest:
             line += f" / 底稿校验错误 {len(fact_errors)}"
         print(line)
-    if cnt["SUSPECT-DEAD"] > 0 or cnt["SUSPECT-REDIRECT"] > 0 or cnt["SUSPECT-SOFT404"] > 0 or fact_errors:
+    if (cnt["SUSPECT-DEAD"] > 0 or cnt["SUSPECT-REDIRECT"] > 0 or cnt["SUSPECT-SOFT404"] > 0
+            or cnt["FAIL-LIVE-MISMATCH"] > 0 or fact_errors):
         sys.exit(1)
     if cnt["FAIL"] > 0 or zero_online:
         sys.exit(3)
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

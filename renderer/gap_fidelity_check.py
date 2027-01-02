@@ -98,14 +98,23 @@ def main(argv):
             fail(e)
         return 1
 
-    errors, warnings, oks, ngaps = gap_lib.run_gap_check(raw, report, strict=strict)
+    try:
+        errors, warnings, oks, ngaps = gap_lib.run_gap_check(raw, report, strict=strict)
+    except gap_lib.GapInputError as e:
+        fail(str(e))
+        return 2
     for line in oks:
         ok(line)
+    for rv in gap_lib.LAST_GAP_REVIEWS:
+        print("REVIEW: " + rv)
     for w in warnings:
         warn(w)
     if errors:
         for e in errors:
             fail(e)
+    cinfo = gap_lib.LAST_COVERAGE_INFO
+    if cinfo:
+        print("profile_inferred=%s (%s)" % (cinfo.get("profile_inferred"), cinfo.get("profile_basis")))
     print("\n%d gap(s): %d error(s), %d warning(s)"
           % (ngaps, len(errors), len(warnings)))
     if strict and warnings and not errors:

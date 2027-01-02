@@ -22,7 +22,9 @@ Compares verbatim text, source sets per page, chart labels (not coordinates) and
 
 ## 3. Skeleton freezing
 
-`renderer/skeleton.html` is the single frozen HTML template source in the public repository, guarded by `R20` in `test_renderer.py` (LF-normalized SHA-256 hash, exact 6-token set `COMPANY_NAME / SHORT / ANCHOR_DATE / SEARCH_HINT / SIDENAV / BODY`, and the 4 context-escaped sentinel anchors). After any authorized template update, update the `R20` SHA-256 lock in the same commit, re-render `samples/*.html`, and audit every `compare.py` diff before committing.
+`renderer/skeleton.html` is the single frozen HTML template source in the public repository, guarded by `R20` in `test_renderer.py` (LF-normalized SHA-256 hash, exact 6-token set `COMPANY_NAME / SHORT / ANCHOR_DATE / SEARCH_HINT / SIDENAV / BODY`, and the 5 exact context anchors including `<title>`). After any authorized template update, update the `R20` SHA-256 lock in the same commit, re-render `samples/*.html`, and audit every `compare.py` diff before committing.
+
+Note for `R37g` desensitization hash scan: the Chinese n-gram scan window is `2..8` characters and the ASCII token window is `4..24` letters. Any private/internal term hashed into `_FORBIDDEN_SHA24` must have length within these windows.
 
 ## 4. Strings in `SKILL.md` that `test_renderer.py` checks (do not break)
 
@@ -36,13 +38,13 @@ Compares verbatim text, source sets per page, chart labels (not coordinates) and
 
 | Assumption | Where it shows up in `SKILL.md` |
 |---|---|
-| `gap_lib.py`: a `basic_info:<label>` carrier accepts "未公开披露", "环境限制不可达", "未公开" or "未查到" in `value_html` (exact 4-marker set; bare "未披露" is not accepted) | pitfall 5 (environment-limited wording; no `text:` workaround) |
-| `render.py --gap-list` prints gap warnings and, under `--strict`, fails on them | "How to render" single entry point; Delivery item 3 |
-| `render.py` enforces §7.1 five-word `identity` vocabulary, `points[].label` four-word enum + `--strict` required label pairs (`s1–s3`: `{怎么跟进, 改变条件}`; `s4`: `改变条件 + (说明|为什么值得关注)`), paragraph-level unattributed-assertion + disclaimer-patch co-occurrence block under `--strict`, tightened `s1` evidence predicate (`已核实事实` or `tier=first + 来源说法`), future-date gate (`≤ today+1d`, event `time ≤ anchor_date`), weighted excerpt length (`CJK=1, other=0.5`), distinct non-blocking `REVIEW:` prefix, `<details>` collapsible source excerpts, and `--smoke <report.html>` | Input contract; Research rules; Delivery items 1, 3 & 4 |
-| `check_urls.py` restricts probes/redirects to `http(s)` schemes; supports `--recheck`, `--fact-cards`, `--offline`, `--user-agent`, `--json`; reads up to 128 KB body for `SUSPECT-SOFT404` and live `content_check`, verifies mirror URLs in `recheck_evidence`, decodes UTF-8/UTF-16/GB18030 + NFKC/Markdown archives with weighted excerpt length, and exits `3` when zero URLs verify online (`ENV-ZERO-ONLINE-VERIFIED`) | Delivery item 2 |
+| `gap_lib.py`: `basic_info:<label>` accepts exact 4-marker set ("未公开披露" / "环境限制不可达" / "未公开" / "未查到"); `{gaps, coverage}` ledger infers `profile_inferred` + adjacent overlays from `report.json` (`--strict` requires `coverage`, `gaps`+`items` conflict exits 2); weighted excerpt length counts CJK/Kana/digits = 1.0, Latin/other = 0.5 (`>= 30.0`) | pitfall 5 & 7; Input contract; Delivery item 3 |
+| `render.py` (`v0.17` + `rules_v26.py`): enforces §7.1 five-word `identity`, `points[].label` four-word enum + `--strict` combinations, H1/M2 offline & manifest identity cap (`zero_online=true` or `search-snapshot`/`host-summary` forbids `已核实事实` and `s1`), H2–H6 prose/English ASSERT-PATCH/superlative/forward-looking/vague change-condition/host-tool-name gates, H4 Latin brand + domain `s1` anchors, future-date gate, distinct `REVIEW:` prefix, `<details>` source excerpts, `--manifest`, and `--smoke` | Input contract; Research rules; Delivery items 1, 3 & 4 |
+| `check_urls.py`: restricts probes/redirects to `http(s)`; supports `--recheck`, `--fact-cards`, `--manifest`, `--strict`, `--offline`, `--user-agent`, `--json`; streams up to 2 MiB with 7 anti-false-positive filters (binary, captcha, dynamic URL, snapshot-derived, JSON `\uXXXX` decode, short shell, truncation), blocks `FAIL-LIVE-MISMATCH` under `--strict` only for `direct+tls+200` (exempted only by verified `page-changed`), computes `live_hash`, verifies `evidence_ref`, and exits `3` on `ENV-ZERO-ONLINE-VERIFIED` | Delivery item 2 |
+| `renderer/evidence.py` (`fetch` / `save` / `verify`) maintains `raw/manifest.json` (invariants I1–I8, `network_mode`, `pdf-text-extracted` dual archive); `renderer/assemble_report.py` merges chunked top-level JSON parts cleanly | Input contract; Research rules |
 | `examples/` and `samples/` use the five-word identity vocabulary (已核实事实 / 来源说法 / 推断 / 观点 / 存疑) | Input contract |
 | Spec §8.1: `run-log.json` is required only for benchmark runs | Delivery item 6 |
-| `renderer/sync_excerpts.py` exists (exit 0 in sync, 1 missing or out of sync — never writes when any source lacks a usable card, 2 invalid input) | pitfall 7; Research rules; Delivery item 1 |
+| `renderer/sync_excerpts.py` exists (exit 0 in sync, 1 missing/ambiguous without `primary: true` or out of sync — all-or-nothing, 2 invalid input) | pitfall 7; Research rules; Delivery item 1 |
 
 ## 6. Regression cases for `sync_excerpts.py`
 

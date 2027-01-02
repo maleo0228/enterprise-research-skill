@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-渲染器 v0.16（无第三方依赖，Python 3.8+ 标准库）
-用法: python -X utf8 render.py <report.json> <skeleton.html> <输出.html> [--check-only | --gap-list <file> | --no-gap-list] [--strict]
+渲染器 v0.17（无第三方依赖，Python 3.8+ 标准库）
+用法: python -X utf8 render.py <report.json> <skeleton.html> <输出.html> [--check-only | --gap-list <file> | --no-gap-list] [--manifest <manifest.json>] [--strict]
       python -X utf8 render.py --smoke <report.html>
-规则依据：data-contract/report-data.schema.json 与 research-discipline-spec.md（v0.12）
+规则依据：data-contract/report-data.schema.json 与 research-discipline-spec.md（v0.13）
+v0.17 变更（2027-01-02，v2.6.0 证据链闭环、离线快照上限、文风补强与 coverage 账本）：
+- H1/M2：支持 meta.online_verification.zero_online 与 --manifest <manifest.json>；离线/仅搜索模式及 host-summary/search-snapshot 禁止标「已核实事实」且禁止支撑 s1
+- H2–H6（模块化迁入 rules_v26.py）：裸断言独立 REVIEW、扩充 PATCH 词表与结构标记、同模块跨字段共现 REVIEW、英文 ASSERT/PATCH、增补框架语（替代机会/参与空间/协同空间/可切入/分包）、最高级/前瞻/含糊改判条件 REVIEW、交付物宿主工具名泄漏扫描、s1 拉丁品牌首词与官网二级域主体锚点
+- M5/M6：接通 gap_lib v2.6.0 {gaps, coverage} 账本（--strict 强制 coverage，GapInputError 退出 2，打印 profile_inferred 与 REVIEW:）与真正 CJK/假名/数字加权摘录计数
 v0.16 变更（2027-01-01，v2.5.2 去左右互搏门禁、摘录可见与脱敏加固）：
 - 强制校验 directions.items[].points[].label 四词枚举与非空 points；--strict 要求 s1–s3 含 {怎么跟进, 改变条件}、s4 含 改变条件+(说明|为什么值得关注)
 - 三层文风门禁：作者口吻字段同段「无归因裸采购/扩容断言 ∧ 免责补丁」共现 → --strict 阻断；面向供应方框架语及软复核统一迁入独立 REVIEW: 前缀（exit 0，消除前缀疲劳）
@@ -313,7 +317,7 @@ def _clean_prose_text(val):
     return unicodedata.normalize("NFKC", html.unescape(s))
 
 
-def validate(d, strict=False):
+def validate(d, strict=False, manifest=None):
     import datetime
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from gap_lib import excerpt_length_ok
@@ -814,12 +818,18 @@ def validate(d, strict=False):
                 warns.append(f"sources.items[{i}]（{it.get('id')}）excerpt 与 caliber 重复："
                              f"摘录须为原文，不得复制转述口径")
     warns += schema_key_check(d)
-    # 4.0 引用覆盖、标签组合与 s1 硬证据护栏：
+    # 4.0 引用覆盖、标签组合与 s1 硬证据护栏（含 H1/M2/H4）：
+    import rules_v26
     _src_by_id = {it["id"]: it for it in lst(d["sources"].get("items")) if isd(it) and iss(it.get("id"))}
     _dir_items = [it for it in lst(d["directions"].get("items")) if isd(it)]
+    _entry_for = rules_v26.check_offline_and_manifest_gates(
+        d, _src_by_id, _dir_items, manifest, strict, warns, reviews
+    )
     _bare_s4_cnt = 0
     _c_name = d["meta"]["company_name"].strip() if isd(d.get("meta")) and iss(d["meta"].get("company_name")) else ""
     _c_short = d["meta"]["company_short"].strip() if isd(d.get("meta")) and iss(d["meta"].get("company_short")) else ""
+    _bi_list = d["overview"].get("basic_info") if isd(d.get("overview")) else []
+    _anchors = rules_v26.build_entity_anchors(_c_name, _c_short, _bi_list)
     _ZERO_RES_WORDS = ("检索未见", "公开渠道", "零结果", "未查到", "不可得", "未见公开")
     for idx_d, it in enumerate(_dir_items):
         pts = [p for p in lst(it.get("points")) if isd(p)]
@@ -844,7 +854,7 @@ def validate(d, strict=False):
         if not it.get("basis_sources") or bare:
             warns.append(f"4.0 {it.get('id')}：basis {'未' if not it.get('basis_sources') else '已'}挂来源，"
                          f"{bare}/{len(pts)} 条要点未挂来源（属推断请在措辞中标明并给依据）")
-        # v0.16（D-24 护栏收紧）：s1 优先跟进须至少引用 1 条「已核实事实」或「tier=first ∧ 来源说法」来源
+        # v0.17（M2 护栏收紧）：s1 优先跟进须至少引用 1 条合格硬来源；接入 manifest 时排除 host-summary/search-snapshot 及未核 PDF
         if strict and st_d == "s1":
             _drefs = list(lst(it.get("basis_sources")))
             for _pt in pts:
@@ -854,72 +864,39 @@ def validate(d, strict=False):
                 if not iss(r) or r not in _src_by_id:
                     continue
                 _sobj = _src_by_id[r]
-                if (_sobj.get("identity") == "已核实事实"
-                        or (_sobj.get("tier") == "first" and _sobj.get("identity") == "来源说法")):
-                    _hard_srcs.append(_sobj)
+                _ident_ok = (_sobj.get("identity") == "已核实事实"
+                             or (_sobj.get("tier") == "first" and _sobj.get("identity") == "来源说法"))
+                if not _ident_ok:
+                    continue
+                if manifest is not None:
+                    _ent = _entry_for(_sobj)
+                    if _ent is not None:
+                        _mth = _ent.get("method")
+                        if _mth in ("host-summary", "search-snapshot"):
+                            continue
+                        if _mth == "pdf-text-extracted" and not _ent.get("corr_channel"):
+                            continue
+                _hard_srcs.append(_sobj)
             if not _hard_srcs:
-                warns.append(f"4.0 {it.get('id')}（s1 优先跟进）未关联任何「已核实事实」或「第一层＋来源说法」来源："
-                             "高优先级方向须有合格硬证据支撑（tier=first 但身份为存疑/推断/观点不满足），否则请降为 s2 值得研究")
-            else:
-                _anchors = [x for x in (_c_name, _c_short) if len(x) >= 2]
-                if _anchors:
-                    _ent_hit = any(
-                        any(a in " ".join(str(_s.get(k) or "") for k in ("entity", "caliber", "excerpt"))
-                            for a in _anchors)
-                        for _s in _hard_srcs
+                warns.append(f"4.0 {it.get('id')}（s1 优先跟进）未关联任何合格硬证据来源（须「已核实事实」或「第一层＋来源说法」，"
+                             "且若附 manifest 则不得为 host-summary/search-snapshot/未核 PDF；tier=first 但身份为存疑/推断/观点不满足），"
+                             "请补充合格硬证据或降为 s2 值得研究")
+            elif _anchors:
+                _ent_hit = any(
+                    rules_v26.anchor_matches(
+                        _anchors,
+                        " ".join(str(_s.get(k) or "") for k in ("entity", "caliber", "excerpt")),
                     )
-                    if not _ent_hit:
-                        reviews.append(f"4.0 {it.get('id')}（s1）：支撑硬来源均未出现目标主体名/简称（{_anchors[-1]}），"
-                                       "请复核是否为甲方/监管公示或误引竞争对手材料")
+                    for _s in _hard_srcs
+                )
+                if not _ent_hit:
+                    reviews.append(f"4.0 {it.get('id')}（s1）：支撑硬来源均未出现目标主体名/简称（{_anchors[-1]}），"
+                                   "请复核是否为甲方/监管公示或误引竞争对手材料")
     if strict and _dir_items and _bare_s4_cnt == len(_dir_items):
         warns.append("4.0 全部方向均为无来源 s4（暂缓）：请至少为有事实支撑的方向挂来源，或在非零结果场景补齐研究证据")
 
-    # 三层文风门禁（v0.16，规范 §10.3）：仅扫描「作者口吻字段」，不扫 3.0 单元格/基础信息/财务表/来源摘录。
-    # L2：同段内「无归因裸采购/扩容断言 ∧ 免责补丁」共现 → 默认警告、--strict 硬阻断；
-    # L3：面向我方推进话术/框架语 → 独立 REVIEW: 软复核。
-    _author_fields = []
-    for _mname in ("overview", "signals", "mechanisms", "directions"):
-        _mobj = d.get(_mname)
-        if isd(_mobj) and iss(_mobj.get("lead")):
-            _author_fields.append((f"{_mname}.lead", _mobj["lead"]))
-    for _si, _sig in enumerate(lst(d["signals"].get("key")) if isd(d.get("signals")) else []):
-        if not isd(_sig):
-            continue
-        for _sj, _sec in enumerate(lst(_sig.get("sections"))):
-            if isd(_sec) and _sec.get("label") in ("为什么重要", "对关注方向的影响") and iss(_sec.get("text_html")):
-                _author_fields.append((f"signals.key[{_si}].sections[{_sj}]({_sec.get('label')})", _sec["text_html"]))
-    for _di, _dit in enumerate(_dir_items):
-        for _dk in ("title", "basis"):
-            if iss(_dit.get(_dk)):
-                _author_fields.append((f"directions.items[{_di}].{_dk}", _dit[_dk]))
-        for _pj, _pt in enumerate(lst(_dit.get("points"))):
-            if isd(_pt) and iss(_pt.get("text_html")):
-                _author_fields.append((f"directions.items[{_di}].points[{_pj}]({_pt.get('label')})", _pt["text_html"]))
-    for _loc, _raw_val in _author_fields:
-        _clean = _clean_prose_text(_raw_val)
-        # 剔除明确引述动词后的引号内直接引语，防误伤引用媒体/公司原话，同时保留“未来工厂”类强调引号
-        _unquoted = _QUOTED_SPEECH_RE.sub(" ", _clean)
-        _sents = [s.strip() for s in re.split(r"[。！？!?；;\r\n]+", _unquoted) if s.strip()]
-        _has_bare_assert = False
-        _has_patch = bool(_PATCH_DISCLAIMER_RE.search(_unquoted))
-        for _st in _sents:
-            if _BARE_ASSERT_RE.search(_st) and not _ATTR_MARKER_RE.search(_st) and not _NEG_GUARD_RE.search(_st):
-                _has_bare_assert = True
-            if _VENDOR_FRAME_RE.search(_st) and not _NEG_GUARD_RE.search(_st):
-                reviews.append(f"面向供应方推进框架语 @ {_loc}：建议改为中立核查对象、公开文件字段与改判条件（规范 §10.3）")
-                break
-        if _has_bare_assert and _has_patch:
-            warns.append(f"左右互搏（无归因采购/扩容裸断言与免责补丁同段共现）@ {_loc}："
-                         "请删去缺乏证据的前半句确定性断言，仅保留待核查问题与边界（规范 §10.3）")
-    for _mi, _mit in enumerate(lst(d["mechanisms"].get("items")) if isd(d.get("mechanisms")) else []):
-        if not isd(_mit):
-            continue
-        _cf = _mit.get("confirmed")
-        _cf_txt = _cf.get("text") if isd(_cf) else (_cf if iss(_cf) else "")
-        if iss(_cf_txt):
-            _cf_uq = re.sub(r"[“「\"][^”」\"]{1,80}[”」\"]", " ", _clean_prose_text(_cf_txt))
-            if _CONFIRMED_SPEC_RE.search(_cf_uq) and not _ATTR_MARKER_RE.search(_cf_uq):
-                reviews.append(f"3.0 {_mit.get('id')}.confirmed（已确认档）含推测措辞，请确认是否应移入 unconfirmed")
+    # 三层文风门禁＋H2/H3/H5/H6（模块化迁入 rules_v26.py）
+    rules_v26.run_prose_and_leak_checks(d, _dir_items, warns, reviews)
     # 期间口径混排（R19，规则见 spec「年度与最新报告期分开展示」）：同一张表的列头或同一张图的类目里，
     # 既有完整会计年度（2025、FY2025、2025年）又有中期/累计/滚动期间（2026H1、Q3、前三季度、1–9月、TTM……），
     # 读者会把半年或九个月累计数当成全年来比——默认警告，--strict 阻断。中期数据请单列"最新报告期"表。
@@ -1405,6 +1382,7 @@ def main():
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--check-only", action="store_true", help="只跑校验、不渲染")
     ap.add_argument("--smoke", metavar="HTML_FILE", help="跨平台无浏览器 HTML 冒烟自检（替代 grep）")
+    ap.add_argument("--manifest", metavar="FILE", help="v2.6.0 raw/manifest.json：启用 s1 谓词 method 限制与离线模式硬门禁")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--gap-list", metavar="FILE")
     g.add_argument("--no-gap-list", action="store_true")
@@ -1424,23 +1402,42 @@ def main():
         print(f"render.py: 无法读取输入数据 '{a.in_json}': {e}\n"
               f"提示: 请传入绝对路径；当前工作目录为 {os.getcwd()}", file=sys.stderr)
         sys.exit(2)
-    warns = validate(d, strict=a.strict)
+    manifest = None
+    if a.manifest:
+        try:
+            _mb = pathlib.Path(a.manifest).read_bytes()
+            if _mb.startswith(b"\xef\xbb\xbf") or b"\r" in _mb:
+                raise ValueError("manifest.json must be pure UTF-8/LF (no BOM/CRLF)")
+            manifest = json.loads(_mb.decode("utf-8"))
+            if not isinstance(manifest, dict) or not isinstance(manifest.get("entries"), list):
+                raise ValueError("manifest.json must contain an 'entries' array")
+        except (OSError, ValueError, UnicodeDecodeError) as e:
+            print(f"render.py: 无法读取 manifest '{a.manifest}': {e}", file=sys.stderr)
+            sys.exit(2)
+    warns = validate(d, strict=a.strict, manifest=manifest)
     for w in warns:
         print(f"校验警告：{w}", file=sys.stderr)
     for rv in REVIEWS:
         print(f"REVIEW: {rv}", file=sys.stderr)
 
     if a.check_only:
-        # R3 写作前预检：秒级、不渲染。--check-only 无交付语义，不打 GAP-GATE-SKIPPED
-        #（预检是全程最高频调用，每跑必打会训练前缀疲劳、废掉该 WARN 的存在目的）。
         if a.gap_list:
             import gap_lib
             ge, gw, goks, gn = [], [], [], 0
             raw = gap_lib.load_json(a.gap_list, "gap-list", ge)
             if not ge:
-                ge, gw, goks, gn = gap_lib.run_gap_check(raw, d, strict=a.strict)
+                try:
+                    ge, gw, goks, gn = gap_lib.run_gap_check(raw, d, strict=a.strict)
+                except gap_lib.GapInputError as e:
+                    print(f"校验失败（gap 输入冲突）：{e}", file=sys.stderr)
+                    sys.exit(2)
             for line in goks:
                 print("ok    " + line)
+            cinfo = gap_lib.LAST_COVERAGE_INFO
+            if cinfo:
+                print(f"profile_inferred={cinfo.get('profile_inferred')} ({cinfo.get('profile_basis')})")
+            for grv in gap_lib.LAST_GAP_REVIEWS:
+                print(f"REVIEW: {grv}", file=sys.stderr)
             for w in gw:
                 print(f"校验警告（gap）：{w}", file=sys.stderr)
             if ge or (a.strict and gw):
@@ -1450,13 +1447,17 @@ def main():
         return
 
     if a.gap_list:
-        # P0-2 交付门禁：显式 --gap-list 才触发（argv 级，不探测目录——输出是输入的
-        # 确定函数）。失败即非零退出且不写文件。v0.13 起同步打印 gap 警告并在 --strict 下阻断。
         import gap_lib
         ge, gw = [], []
         raw = gap_lib.load_json(a.gap_list, "gap-list", ge)
         if not ge:
-            ge, gw, _goks, _gn = gap_lib.run_gap_check(raw, d, strict=a.strict)
+            try:
+                ge, gw, _goks, _gn = gap_lib.run_gap_check(raw, d, strict=a.strict)
+            except gap_lib.GapInputError as e:
+                print(f"gap 校验失败（输入冲突）：{e}", file=sys.stderr)
+                sys.exit(2)
+        for grv in gap_lib.LAST_GAP_REVIEWS:
+            print(f"REVIEW: {grv}", file=sys.stderr)
         for w in gw:
             print(f"校验警告（gap）：{w}", file=sys.stderr)
         if ge or (a.strict and gw):

@@ -2,15 +2,15 @@
 
 **基于公开证据的企业研究 → 经机械校验的单文件离线交互式 HTML 报告。**
 
-**当前版本：v2.5.2** · [English README](README.md) · [版本与更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT 协议](LICENSE)
+**当前版本：v2.6.0** · [English README](README.md) · [版本与更新日志](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT 协议](LICENSE)
 
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B%20%E4%BB%85%E6%A0%87%E5%87%86%E5%BA%93-3776ab?logo=python&logoColor=white)
 ![零第三方依赖](https://img.shields.io/badge/%E4%BE%9D%E8%B5%96-%E9%9B%B6%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93-2ea44f)
 ![离线 HTML](https://img.shields.io/badge/%E4%BA%A4%E4%BB%98%E7%89%A9-%E5%8D%95%E6%96%87%E4%BB%B6%E7%A6%BB%E7%BA%BF%20HTML-1a56a0)
-![规范 v0.12](https://img.shields.io/badge/%E7%A0%94%E7%A9%B6%E8%A7%84%E8%8C%83-v0.12%20%E5%B7%B2%E5%86%BB%E7%BB%93-6b7280)
+![规范 v0.13](https://img.shields.io/badge/%E7%A0%94%E7%A9%B6%E8%A7%84%E8%8C%83-v0.13%20%E5%B7%B2%E5%86%BB%E7%BB%93-6b7280)
 
 本仓库是一套面向 AI Agent 的标准 Skill 包与零依赖确定性校验管线，完整覆盖企业公开研究的**两个阶段**：
-1. **研究段**——遵循冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)（v0.12），将公开检索、事实核验与缺口记录固化为可审计的结构化产物（`raw/`、`fact-cards.json`、`gap-list.json`、`report.json`）；
+1. **研究段**——遵循冻结规范 [`research-discipline-spec.md`](research-discipline-spec.md)（v0.13），将公开检索、事实核验与缺口记录固化为可审计的结构化产物（`raw/`＋`raw/manifest.json`、`fact-cards.json`、`gap-list.json`、`report.json`）；
 2. **渲染段**——先执行严格的契约与闭环门禁（不通过直接中止，绝不出半成品），再编译为**单个可离线打开、可导航搜索、全链路可溯源的交互式 HTML 报告**，可直接邮件/IM 原样转发。
 
 ---
@@ -143,15 +143,25 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 | 路径 | 内容说明 |
 |---|---|
 | `SKILL.md` | Skill 入口文件（两阶段工作流、路径隔离、分阶段规范加载、交付门禁与自带 JSON 受控通道） |
-| `research-discipline-spec.md` | 冻结版 v0.12 研究段纪律、三格式产物、§10 采集维度表与 §10.3 中立推导基线、§11 中立默认 |
+| `research-discipline-spec.md` | 冻结版 v0.13 研究段纪律、三格式产物、§10 采集维度表与 §10.3 中立推导基线、§11 中立默认 |
 | `skill.yml` | Skill 清单、版本号与中英文触发词配置 |
 | `MAINTAINING.md` | 维护者专用发版门禁、等价比对、骨架冻结规则与回归锁说明 |
-| `data-contract/` | `report-data.schema.json` —— `report.json` 数据契约（JSON Schema draft 2020-12） |
-| `templates/` | 起手占位骨架（`report-skeleton.json`、`fact-cards-skeleton.json`、`gap-list-skeleton.json`）与回归夹具 |
-| `renderer/` | `render.py`（v0.16）、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py` 及 `fuzz_renderer.py` |
+| `data-contract/` | `report-data.schema.json` 与 `manifest.schema.json` —— `report.json` 及 `raw/manifest.json` 数据契约（JSON Schema draft 2020-12） |
+| `templates/` | 起手占位骨架（`report-skeleton.json`、`fact-cards-skeleton.json`、含 `{gaps, coverage}` 的 `gap-list-skeleton.json`）与回归夹具 |
+| `renderer/` | `render.py`（v0.17）、`rules_v26.py`、`evidence.py`、`assemble_report.py`、`sync_excerpts.py`、`check_urls.py`、`gap_lib.py`、`gap_fidelity_check.py`、冻结骨架 `skeleton.html`、`compare.py`、`test_renderer.py` 及 `fuzz_renderer.py` |
 | `examples/` | 四份通过契约校验、对齐 §7.1 五词表与 §10.3 推理边界且含完整 `excerpt` 的示例数据（美的集团／锦浪科技／面壁智能／考拉悠然） |
 | `samples/` | 由 `examples/` 生成的成品单文件离线 HTML 样张（含 5.0 折叠原文摘录） |
 | `benchmarks/` | 版本机械段跑批基线与执行脚本 |
+
+---
+
+## v2.6.0 核心更新
+
+- **内容寻址取证账本（`renderer/evidence.py`、`data-contract/manifest.schema.json`）**：落地八条不变量 I1–I8（`save` 严禁 `direct`、`wb` 原字节 SHA-256 哈希、`<domain>__<sha12>.<ext>` 文件名哈希自证、纯 POSIX 相对路径、`pdf-text-extracted` 双归档校验 `%PDF-` 原件＋提取文本双哈希、顶层 `network_mode: direct|search-only|offline` 留痕）。
+- **离线/快照身份上限与 manifest 联动 `s1` 谓词（`render.py` v0.17、`rules_v26.py`）**：在 `meta.online_verification.zero_online=true` 或 `search-snapshot`/`host-summary` 模式下，`--strict` 直接禁止标「已核实事实」与定级 `s1`；`render.py` 与 `check_urls.py` 均新增 `--manifest` 联动。
+- **7 类防误杀前置的严格回源阻断（`check_urls.py --strict --manifest`）**：正文流式读取上限提至 2 MiB，自动解码 JSON `\uXXXX` Unicode 转义，将二进制、验证码页、动态端点、快照 raw、短 JS 壳与超限截断归入 `UNCHECKABLE(<class>)`，仅在 `direct ∧ tls_verified ∧ 在线 200` 可核失配时升级阻断（唯一豁免：`recheck_evidence.method="page-changed"`），已在 Pilot-6 全部 33 例 `LIVE-MISMATCH` 上实现 **0 误杀回放**。
+- **渠道覆盖账本与极简分片合并（`gap_lib.py`、`renderer/assemble_report.py`）**：`gap-list.json` 升级为 `{gaps, coverage}`（`--strict` 必填），由代码从 `report.json` 自动推断 `profile_inferred` 与邻近画像叠加（`required = (通用 ∪ 画像核心 ∪ 邻近叠加) − excluded`）；新增 ≤60 行纯顶层合并脚本 `assemble_report.py` 解决长 JSON 分段写需求。
+- **文风补强、多语种真加权与脱敏窗口升级（`rules_v26.py`、`gap_lib.py`、`test_renderer.py`）**：补齐裸断言独立 `REVIEW:`、扩充 PATCH 词表与结构标记、同模块跨字段共现、英文 ASSERT/PATCH、最高级／前瞻／含糊改判条件、宿主工具名防泄露与 `s1` 拉丁品牌首词／官网二级域锚点；实现 CJK／日文假名／数字 = 1、拉丁 = 0.5 真加权摘录计数；`R37g` 中文脱敏窗口扩至 `2..8` 字。
 
 ---
 
@@ -201,7 +211,7 @@ python renderer/render.py examples/ginlong-solis_report-data_v0.1.json renderer/
 ## 范围边界、维护与路线图
 
 - **适用范围**：本 Skill 覆盖**两个阶段**——研究段（遵循 [`research-discipline-spec.md`](research-discipline-spec.md) 产出可核验的数据集）与报告生成段（校验 `report.json` 并渲染为单文件离线 HTML 报告）。
-- **公开边界说明**：本公开仓库发布研究纪律规范（v0.12）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
+- **公开边界说明**：本公开仓库发布研究纪律规范（v0.13）、数据契约、校验与渲染工具链、模板及成品样张；方法论背后的私有分析框架——领域机制视角、方向定级判据、厂商产品目录与内部案例库——不在公开范围内。
 - **维护者须知**：修改渲染器、脚本或骨架前请先阅读 [`MAINTAINING.md`](MAINTAINING.md)，发布前须全绿通过 `python -X utf8 renderer/test_renderer.py` 与 `python -X utf8 renderer/fuzz_renderer.py`（4 种子×2,000 例零缺陷）。
 - **路线图**：非 IT 制造业／消费类上市集团完整真实研究示例已落地（美的集团，见上方样张表）；后续计划补充跨国多币种主体或金融行业上市公司示例。
 

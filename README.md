@@ -2,15 +2,15 @@
 
 **Evidence-grounded company research → a validated, single-file, offline interactive HTML report.**
 
-**Current version: v2.5.2** · [中文版 README](README.zh-CN.md) · [Releases & Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT License](LICENSE)
+**Current version: v2.6.0** · [中文版 README](README.zh-CN.md) · [Releases & Changelog](https://github.com/maleo0228/enterprise-research-skill/releases) · [MIT License](LICENSE)
 
 ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B%20stdlib%20only-3776ab?logo=python&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-2ea44f)
 ![Offline HTML](https://img.shields.io/badge/Output-Single--File%20Offline%20HTML-1a56a0)
-![Spec v0.12](https://img.shields.io/badge/Discipline%20Spec-v0.12%20Frozen-6b7280)
+![Spec v0.13](https://img.shields.io/badge/Discipline%20Spec-v0.13%20Frozen-6b7280)
 
 An agent skill and zero-dependency verification pipeline covering **both stages** of public-source company research:
-1. **Research stage** — governed by [`research-discipline-spec.md`](research-discipline-spec.md) (frozen v0.12), turning web investigation into structured, auditable artifacts (`raw/`, `fact-cards.json`, `gap-list.json`, `report.json`).
+1. **Research stage** — governed by [`research-discipline-spec.md`](research-discipline-spec.md) (frozen v0.13), turning web investigation into structured, auditable artifacts (`raw/` + `raw/manifest.json`, `fact-cards.json`, `gap-list.json`, `report.json`).
 2. **Rendering stage** — fail-closed contract validation and deterministic compilation into one self-contained HTML report that opens in any browser, works completely offline, and can be shared as-is.
 
 ---
@@ -143,15 +143,25 @@ Each output is a single self-contained HTML file (~85–120 KB, zero external CD
 | Path | Description |
 |---|---|
 | `SKILL.md` | Agent skill entry point (two-stage workflow, path isolation, phase-based spec loading, delivery gates, and controlled user-JSON fallback) |
-| `research-discipline-spec.md` | Frozen v0.12 research-stage discipline, output formats, §10 dimension map & §10.3 neutral baseline, and §11 neutral defaults |
+| `research-discipline-spec.md` | Frozen v0.13 research-stage discipline, output formats, §10 dimension map & §10.3 neutral baseline, and §11 neutral defaults |
 | `skill.yml` | Machine-readable skill manifest, version, and multilingual triggers |
 | `MAINTAINING.md` | Maintainer release gates, equivalence testing, skeleton freezing rules, and regression-lock notes |
-| `data-contract/` | `report-data.schema.json` — JSON Schema (draft 2020-12) for `report.json` |
-| `templates/` | Starter skeletons (`report-skeleton.json`, `fact-cards-skeleton.json`, `gap-list-skeleton.json`) and regression fixture |
-| `renderer/` | `render.py` (v0.16), `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, and `fuzz_renderer.py` |
+| `data-contract/` | `report-data.schema.json` & `manifest.schema.json` — JSON Schemas (draft 2020-12) for `report.json` and `raw/manifest.json` |
+| `templates/` | Starter skeletons (`report-skeleton.json`, `fact-cards-skeleton.json`, `gap-list-skeleton.json` with `{gaps, coverage}`) and regression fixture |
+| `renderer/` | `render.py` (v0.17), `rules_v26.py`, `evidence.py`, `assemble_report.py`, `sync_excerpts.py`, `check_urls.py`, `gap_lib.py`, `gap_fidelity_check.py`, frozen `skeleton.html`, `compare.py`, `test_renderer.py`, and `fuzz_renderer.py` |
 | `examples/` | Four contract-conformant example datasets (Midea Group / Ginlong / ModelBest / Koala Youran) aligned with §7.1 five-word identities, §10.3 claim boundaries, and complete `excerpt` fields |
 | `samples/` | Finished single-file offline HTML reports generated from `examples/` (with expandable `<details>` source excerpts) |
 | `benchmarks/` | Release mechanical baselines and runner script |
+
+---
+
+## What's New in v2.6.0
+
+- **Content-addressed evidence ledger (`renderer/evidence.py`, `data-contract/manifest.schema.json`)**: enforces invariants I1–I8 (`save` forbids `direct`, raw wire-byte `wb` SHA-256 hashing, `<domain>__<sha12>.<ext>` self-verifying names, POSIX relative paths, `pdf-text-extracted` dual archive with `%PDF-` binary + text hashes, top-level `network_mode: direct|search-only|offline`).
+- **Offline/snapshot identity cap & manifest-backed `s1` predicate (`render.py` v0.17, `rules_v26.py`)**: under `meta.online_verification.zero_online=true` or `search-snapshot`/`host-summary`, blocks `已核实事实` and `s1` under `--strict`; adds `--manifest` support to `render.py` and `check_urls.py`.
+- **Anti-false-positive live verification (`check_urls.py --strict --manifest`)**: streams up to 2 MiB, decodes JSON `\uXXXX` escapes, classifies binary/captcha/dynamic/snapshot/short-shell/truncated responses as `UNCHECKABLE(<class>)`, and upgrades `LIVE-MISMATCH` to `--strict` blocking only for `direct + tls_verified + live 200` (exempted only by verified `recheck_evidence.method="page-changed"`). Verified with **0 false blocks** across all 33 Pilot-6 live-mismatch cases.
+- **Channel coverage ledger & chunked report assembly (`gap_lib.py`, `renderer/assemble_report.py`)**: upgrades `gap-list.json` to `{gaps, coverage}` (`--strict` mandatory) with code-inferred `profile_inferred` + adjacent overlays (`required = (common ∪ profile_core ∪ overlays) − excluded`); adds minimal ≤60-line pure top-level JSON merger `assemble_report.py`.
+- **Prose, multilingual & hygiene hardening (`rules_v26.py`, `gap_lib.py`, `test_renderer.py`)**: expands L2/L3 prose gates (standalone bare assertion, expanded PATCH + structural markers, cross-field same-module co-occurrence, English ASSERT/PATCH, superlatives, forward-looking claims, vague change conditions, host tool-name leak scan, Latin brand & domain `s1` anchors), implements true CJK/Kana/digit weighted excerpt length (`>= 30.0`), and expands `R37g` Chinese n-gram scan window to `2..8` chars.
 
 ---
 
@@ -201,7 +211,7 @@ For earlier versions (`v1.x`–`v2.3.12`), see [GitHub Releases](https://github.
 ## Scope, Maintainers & Roadmap
 
 - **Scope**: This skill covers **both stages** — the research stage (producing verifiable, contract-conformant datasets per [`research-discipline-spec.md`](research-discipline-spec.md)) and the report generation stage (validating and rendering `report.json` into a single-file offline HTML report).
-- **Public boundary**: This open-source repository ships the research discipline specification (v0.12), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
+- **Public boundary**: This open-source repository ships the research discipline specification (v0.13), JSON data contract, validation/rendering toolchain, templates, and finished samples. Proprietary analytical frameworks — domain-specific mechanism lenses, direction-rating playbooks, vendor product catalogs, and internal case libraries — are outside the public repository.
 - **Maintainers**: Before any renderer, script, or skeleton change, read [`MAINTAINING.md`](MAINTAINING.md) and pass both `python -X utf8 renderer/test_renderer.py` and `python -X utf8 renderer/fuzz_renderer.py` (4 seeds × 2,000 cases, zero defects).
 - **Roadmap**: Non-IT manufacturing / consumer-sector listed-group example delivered (Midea Group, see the sample table above); cross-border multi-currency or financial-sector listed-company examples are planned next.
 

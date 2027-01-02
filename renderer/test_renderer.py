@@ -812,7 +812,7 @@ document.body.setAttribute('data-r18',bad.length?('压字 '+bad.length+' 处 '+b
     ok20 = (_no_ms and _skel_sha == _EXP_SKEL_SHA and _toks20 == _exp_toks20
             and all(sk20.count(a) == n for a, n in _anchors20))
     why = "" if ok20 else f"no_ms={_no_ms} sha={_skel_sha[:16]} toks={sorted(_toks20)}"
-    check("R20 冻结骨架完整性锁（LF SHA-256＋6 令牌集合＋4 处精确锚点＋无私有生成脚本）", ok20, why)
+    check("R20 冻结骨架完整性锁（LF SHA-256＋6 令牌集合＋5 处精确锚点＋无私有生成脚本）", ok20, why)
     # R21：点引用 [En] 跳到页尾来源表后能回到原处（手机上一次跳转常达 1.6 万像素，此前浏览器"返回"直接离开页面）。
     # 静态契约：跳转前入栈并 pushState、popstate 只认本次引用条目、来源编号格可点回。实测见 v6 报告（Playwright 375px：
     # 3148→19532→返回 3148）；--dump-dom 的 srcdoc iframe 不执行滚动，故套件内只做静态部分。
@@ -1538,13 +1538,13 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
         fc_p, rp_p = td_p / "fc.json", td_p / "rp.json"
         # BOM + E10 字符串不串 E1 + caliber 重复跳过并命中第二张卡 + URL 匹配优先
         fc_payload = [
-            {"id": "C0", "source_ids": "E10", "url": "https://a.example/1", "excerpt": "A" * 35},
-            {"id": "C1", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": "同口径文本" + "X" * 30},
-            {"id": "C2", "source_ids": ["E1"], "url": "https://other.example/1", "excerpt": "B" * 35},
-            {"id": "C3", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": "C" * 35},
+            {"id": "C0", "source_ids": "E10", "url": "https://a.example/1", "excerpt": "A" * 62},
+            {"id": "C1", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": "同口径文本" + "X" * 55},
+            {"id": "C2", "source_ids": ["E1"], "url": "https://other.example/1", "excerpt": "B" * 62},
+            {"id": "C3", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": "C" * 62},
         ]
         rp_payload = {"sources": {"items": [
-            {"id": "E1", "url": "https://a.example/1", "caliber": "同口径文本" + "X" * 30}
+            {"id": "E1", "url": "https://a.example/1", "caliber": "同口径文本" + "X" * 55}
         ]}}
         fc_p.write_bytes(b"\xef\xbb\xbf" + json.dumps(fc_payload, ensure_ascii=False).encode("utf-8"))
         rp_p.write_text(json.dumps(rp_payload, ensure_ascii=False), encoding="utf-8")
@@ -1564,7 +1564,7 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
         c_short = subprocess.run([sys.executable, str(_SYNC), str(short_fc), str(rp_p)],
                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
     check("R31a sync_excerpts：E10 字符串不串 E1、跳过与 caliber 重复卡并按 URL 优选、LF 无 CR 写盘",
-          c_run.returncode == 0 and synced_ex == "C" * 35 and "C0" in (c_run.stderr or "") and b"\r\n" not in rp_bytes,
+          c_run.returncode == 0 and synced_ex == "C" * 62 and "C0" in (c_run.stderr or "") and b"\r\n" not in rp_bytes,
           f"rc={c_run.returncode} ex={synced_ex[:10]} err={(c_run.stderr or '')[-120:]}")
     check("R31b sync_excerpts：--check 同步前 exit 1、同步后 exit 0；strip 后 <30 字 exit 1；畸形容器 exit 2 无 Traceback",
           c_pre.returncode == 1 and c_post.returncode == 0 and c_short.returncode == 1
@@ -1574,7 +1574,7 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
         td_p = pathlib.Path(td)
         fc2_p, rp2_p = td_p / "fc2.json", td_p / "rp2.json"
         fc2_p.write_text(json.dumps([
-            {"id": "C1", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": "合法摘录" + "Y" * 30}
+            {"id": "C1", "source_ids": ["E1"], "url": "https://a.example/1", "excerpt": "合法摘录" + "Y" * 55}
         ], ensure_ascii=False), encoding="utf-8")
         rp2_p.write_text(json.dumps({"sources": {"items": [
             {"id": "E1", "url": "https://a.example/1", "excerpt": "旧摘录"},
@@ -2075,7 +2075,7 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
         _cands = set()
         for _cm in re.finditer(r"[\u4e00-\u9fff]{2,}", _ftxt):
             _cs = _cm.group(0)
-            for _L in (2, 4):
+            for _L in range(2, 9):
                 for _ci in range(len(_cs) - _L + 1):
                     _cands.add(_cs[_ci:_ci + _L])
         for _am in re.finditer(r"[A-Za-z]{4,24}", _ftxt):
@@ -2090,8 +2090,238 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
             if _hashlib.sha256(_cd.encode("utf-8")).hexdigest()[:24] in _FORBIDDEN_SHA24:
                 _sec_hits.append(f"{_rel}:hash({_hashlib.sha256(_cd.encode('utf-8')).hexdigest()[:8]})")
                 break
-    check("R37g 公开仓安全与脱敏门禁：全仓零密钥泄漏、零本机个人路径、零内部脱敏词残留（哈希嵌入校验）",
+    check("R37g 公开仓安全与脱敏门禁：全仓零密钥泄漏、零本机个人路径、零内部脱敏词残留（2–8 字哈希嵌入校验）",
           not _sec_hits, ", ".join(_sec_hits[:8]))
+
+    # ---- R38（v2.6.0 H1–H7）：离线身份上限、L2/L3 补强与英文 ASSERT-PATCH、H4 英文品牌锚点、H5/H6 软复核 ----
+    _t38_off = _clean_strict_base()
+    _t38_off["meta"]["online_verification"] = {"ok": 0, "degraded": 0, "total": len(_t38_off["sources"]["items"]), "zero_online": True}
+    _, _r38_off_bad = _both(_t38_off)
+    _t38_off_ok = copy.deepcopy(_t38_off)
+    for _sit in _t38_off_ok["sources"]["items"]:
+        _sit["identity"] = "来源说法"
+    for _dit in _t38_off_ok["directions"]["items"]:
+        if _dit.get("state") == "s1":
+            _dit["state"] = "s2"
+    _, _r38_off_ok = _both(_t38_off_ok)
+    check("R38a H1 离线/零在线核验门禁：zero_online=true 时 --strict 阻断已核实事实与 s1，全降为来源说法/s2–s4 放行",
+          _r38_off_bad.returncode != 0 and "离线/零在线核验" in (_r38_off_bad.stderr or "")
+          and _r38_off_ok.returncode == 0,
+          f"bad={_r38_off_bad.returncode} ok={_r38_off_ok.returncode}")
+
+    _t38_b = _clean_strict_base()
+    _t38_b["directions"]["items"][0]["points"][0]["text_html"] = "扩容需求真实存在，接入规模尚未公开。"  # 裸断言无补丁 -> REVIEW
+    _, _r38_b = _both(_t38_b)
+    _t38_d = _clean_strict_base()
+    _t38_d["directions"]["items"][0]["points"][0]["text_html"] = "预计半年内启动扩容采购，尚需核实。"  # 扩词 PATCH -> 阻断
+    _, _r38_d = _both(_t38_d)
+    _t38_en = _clean_strict_base()
+    _t38_en["directions"]["items"][0]["points"][0]["text_html"] = "Expansion demand is real. This does not constitute an actual purchase."
+    _, _r38_en = _both(_t38_en)
+    _t38_xf = _clean_strict_base()
+    _t38_xf["directions"]["items"][0]["points"][0]["text_html"] = "扩容需求真实存在。"
+    _t38_xf["directions"]["items"][0]["points"][1]["text_html"] = "本判断仅供参考，并非采购承诺。"
+    _, _r38_xf = _both(_t38_xf)
+    _t38_v2 = _clean_strict_base()
+    _t38_v2["directions"]["items"][0]["title"] = "D1｜集团统建系统的本地替代机会"
+    _t38_v2["directions"]["items"][0]["points"][0]["text_html"] = "该招标为今年最大体量数智化专项，正值实际搬迁兑现期，周边模块存在参与空间，详见 search_web 快照。"
+    _t38_v2["directions"]["items"][0]["points"][-1]["label"] = "改变条件"
+    _t38_v2["directions"]["items"][0]["points"][-1]["text_html"] = "若出现新公告则升级为 s3 以上。"
+    _, _r38_v2 = _both(_t38_v2)
+    _v2e = _r38_v2.stderr or ""
+    check("R38b H2/H3/H5/H6 文风与泄漏补强：裸断言/跨字段/框架语/最高级/前瞻/含糊改判/工具名均触发 REVIEW，扩词 PATCH 与英文左右互搏 --strict 阻断",
+          _r38_b.returncode == 0 and "未归因采购/扩容裸断言" in (_r38_b.stderr or "")
+          and _r38_d.returncode != 0 and _r38_en.returncode != 0
+          and _r38_xf.returncode == 0 and "跨字段左右互搏" in (_r38_xf.stderr or "")
+          and _r38_v2.returncode == 0
+          and all(k in _v2e for k in ("面向供应方推进框架语", "无归因最高级", "无归因前瞻", "目标档位含糊", "宿主工具名")),
+          f"b={_r38_b.returncode} d={_r38_d.returncode} en={_r38_en.returncode} xf={_r38_xf.returncode} v2={_r38_v2.returncode}")
+
+    _t38_h4 = _clean_strict_base()
+    _t38_h4["meta"]["company_name"] = "Hailo Technologies Ltd."
+    _t38_h4["meta"]["company_short"] = "海洛"
+    for _sit in _t38_h4["sources"]["items"]:
+        _sit["tier"] = "first"; _sit["identity"] = "已核实事实"
+        _sit["entity"] = "Microchip Technology Inc."
+        _sit["caliber"] = "SEC 8-K filing"
+        _sit["excerpt"] = "Microchip Technology completed the acquisition of Hailo to expand its edge AI portfolio in September 2026."
+    _t38_h4["directions"]["items"][0]["state"] = "s1"
+    _, _r38_h4 = _both(_t38_h4)
+    check("R38c H4 英文主体锚点：公司全称拉丁品牌首词（Hailo）命中英文监管原文不再误报 REVIEW",
+          _r38_h4.returncode == 0 and "未出现目标主体名" not in (_r38_h4.stderr or ""),
+          (_r38_h4.stderr or "")[-160:])
+
+    # ---- R39（v2.6.0 M1）：evidence.py 八条不变量 F1–F13 ----
+    _EV = ROOT / "evidence.py"
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        _wd = td_p / "work"
+        _sample_txt = td_p / "snap.txt"
+        _sample_txt.write_text("Official snapshot excerpt for verification testing.", encoding="utf-8")
+        _good_pdf = td_p / "doc.pdf"; _good_pdf.write_bytes(b"%PDF-1.7\nbody bytes\n")
+        _bad_pdf = td_p / "fake.pdf"; _bad_pdf.write_bytes(b"NOTAPDF\nfake\n")
+        _r_f1 = subprocess.run([sys.executable, str(_EV), "save", str(_sample_txt), "--url", "https://example.com/a", "--work-dir", str(_wd), "--method", "direct"], capture_output=True, text=True)
+        _r_f2 = subprocess.run([sys.executable, str(_EV), "save", str(_sample_txt), "--url", "file:///etc/hosts", "--work-dir", str(_wd), "--method", "search-snapshot"], capture_output=True, text=True)
+        _r_f8 = subprocess.run([sys.executable, str(_EV), "save", str(_sample_txt), "--url", "https://example.com/p.pdf", "--work-dir", str(_wd), "--method", "pdf-text-extracted", "--binary", str(_bad_pdf), "--extractor", "pypdf", "--page-hint", "p.1"], capture_output=True, text=True)
+        _r_ok1 = subprocess.run([sys.executable, str(_EV), "save", str(_sample_txt), "--url", "https://con.example/doc", "--work-dir", str(_wd), "--method", "pdf-text-extracted", "--binary", str(_good_pdf), "--extractor", "pypdf", "--page-hint", "p.3 §2", "--json"], capture_output=True, text=True)
+        _r_ok2 = subprocess.run([sys.executable, str(_EV), "save", str(_sample_txt), "--url", "https://con.example/doc", "--work-dir", str(_wd), "--method", "pdf-text-extracted", "--binary", str(_good_pdf), "--extractor", "pypdf", "--page-hint", "p.3 §2", "--json"], capture_output=True, text=True)
+        _r_v0 = subprocess.run([sys.executable, str(_EV), "verify", str(_wd), "--strict"], capture_output=True, text=True)
+        _ent1 = json.loads(_r_ok1.stdout)["entry"] if _r_ok1.returncode == 0 else {}
+        _reused = json.loads(_r_ok2.stdout).get("reused") if _r_ok2.returncode == 0 else False
+        # Tamper raw file -> verify exit 1 (F3)
+        if _ent1.get("raw_path"):
+            (_wd / _ent1["raw_path"]).write_text("tampered!", encoding="utf-8")
+        _r_f3 = subprocess.run([sys.executable, str(_EV), "verify", str(_wd), "--strict"], capture_output=True, text=True)
+        # Missing manifest under --strict -> exit 1 (F5); search-only fetch -> exit 3 (F13)
+        _wd2 = td_p / "work2"; (_wd2 / "raw").mkdir(parents=True)
+        _r_f5_ns = subprocess.run([sys.executable, str(_EV), "verify", str(_wd2)], capture_output=True, text=True)
+        _r_f5_st = subprocess.run([sys.executable, str(_EV), "verify", str(_wd2), "--strict"], capture_output=True, text=True)
+        _r_f13_ft = subprocess.run([sys.executable, str(_EV), "fetch", "https://example.com/", "--work-dir", str(_wd2), "--network-mode", "search-only"], capture_output=True, text=True)
+        _r_f13_sv = subprocess.run([sys.executable, str(_EV), "save", str(_sample_txt), "--url", "https://example.com/", "--work-dir", str(_wd2), "--method", "api-response", "--network-mode", "search-only"], capture_output=True, text=True)
+        # BOM manifest -> exit 2 (F12)
+        (_wd2 / "raw" / "manifest.json").write_bytes(b"\xef\xbb\xbf{\"entries\":[]}\n")
+        _r_f12 = subprocess.run([sys.executable, str(_EV), "verify", str(_wd2)], capture_output=True, text=True)
+    check("R39 evidence.py 八条不变量（F1–F13）：save 拒 direct/file://、PDF 双归档验 %PDF-、Windows 保留名加 _、幂等复用、篡改 exit 1、BOM exit 2、search-only 限方法",
+          _r_f1.returncode == 2 and _r_f2.returncode == 2 and _r_f8.returncode == 1
+          and _r_ok1.returncode == 0 and _ent1.get("raw_path", "").startswith("raw/_con.example__")
+          and _reused is True and _r_v0.returncode == 0 and _r_f3.returncode == 1
+          and _r_f5_ns.returncode == 0 and _r_f5_st.returncode == 1
+          and _r_f13_ft.returncode == 3 and _r_f13_sv.returncode == 2 and _r_f12.returncode == 2,
+          f"f1={_r_f1.returncode} f2={_r_f2.returncode} f8={_r_f8.returncode} ok1={_r_ok1.returncode} v0={_r_v0.returncode} f3={_r_f3.returncode} f5={_r_f5_ns.returncode}/{_r_f5_st.returncode} f12={_r_f12.returncode} f13={_r_f13_ft.returncode}/{_r_f13_sv.returncode}")
+
+    # ---- R40（v2.6.0 M5 + M6）：coverage 修订口径 G1–G11 与真加权摘录长度 ----
+    _gr40 = copy.deepcopy(_gr)
+    _gr40["overview"]["basic_info"] = _gr40["overview"]["basic_info"][:8]
+    _eid_c = _gr40["sources"]["items"][0]["id"]
+    _cov_ok = {
+        "gaps": _ok_gaps,
+        "coverage": {
+            "attempts": [
+                {"platform": "company_site", "status": "hit", "date": "2026-11-04", "evidence_ref": _eid_c},
+                {"platform": "cninfo", "status": "hit", "date": "2026-11-04", "evidence_ref": _eid_c},
+                {"platform": "sse_szse_interactive", "status": "miss", "date": "2026-11-04"},
+                {"platform": "gsxt", "status": "blocked", "date": "2026-11-04", "second_method": "browser-ua"},
+                {"platform": "ccgp", "status": "miss", "date": "2026-11-04"},
+                {"platform": "procurement_local", "status": "miss", "date": "2026-11-04"},
+                {"platform": "jobs_official", "status": "miss", "date": "2026-11-04"},
+                {"platform": "patents", "status": "miss", "date": "2026-11-04"},
+            ],
+            "excluded": [],
+        },
+    }
+    _r40_ok = _run_gap(_cov_ok, _gr40, ("--strict",))
+    _r40_leg_st = _run_gap(_ok_gaps, _gr40, ("--strict",))  # G11: legacy array + strict -> fail
+    _r40_both = _run_gap({"gaps": _ok_gaps, "items": _ok_gaps}, _gr40)  # G5 -> exit 2
+    _cov_g1 = copy.deepcopy(_cov_ok); _cov_g1["coverage"]["excluded"] = [{"platform": "arxiv", "reason": "短理由"}]
+    _r40_g1 = _run_gap(_cov_g1, _gr40)
+    _cov_g2 = copy.deepcopy(_cov_ok); _cov_g2["coverage"]["attempts"] = [a for a in _cov_g2["coverage"]["attempts"] if a["platform"] != "cninfo"]
+    _cov_g2["coverage"]["excluded"] = [{"platform": "cninfo", "reason": "跳过巨潮资讯核查，没有挂任何零结果证据"}]
+    _r40_g2 = _run_gap(_cov_g2, _gr40)
+    _cov_g8 = copy.deepcopy(_cov_ok); _cov_g8["coverage"]["profile_hint"] = "cn_unlisted"
+    _r40_g8 = _run_gap(_cov_g8, _gr40, ("--strict",))
+    _cov_g9 = copy.deepcopy(_cov_ok); _cov_g9["coverage"]["attempts"][0]["date"] = "2026-02-30"
+    _r40_g9 = _run_gap(_cov_g9, _gr40)
+    _cov_g10 = copy.deepcopy(_cov_ok); _cov_g10["coverage"]["attempts"].append(_cov_g10["coverage"]["attempts"][0])
+    _r40_g10 = _run_gap(_cov_g10, _gr40)
+    _mix_short = "该公司发布了年度报告" + "Thecompanyreportedab"  # 10 CJK + 20 Latin = 20.0 < 30
+    _kana_ok = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほま"  # 31 Kana = 31.0 >= 30
+    _kana_bad = "あいうえおかきくけこさしすせそたちつてと"  # 20 Kana = 20.0 < 30
+    check("R40 coverage 账本（G1–G11）与 M6 真加权摘录：--strict 强制 coverage、画像推断不可自选、conflicts exit 2、中英混排/日文假名加权准确",
+          _r40_ok.returncode == 0 and _r40_leg_st.returncode == 1 and _r40_both.returncode == 2
+          and _r40_g1.returncode == 1 and _r40_g2.returncode == 1 and _r40_g8.returncode == 1
+          and _r40_g9.returncode == 1 and _r40_g10.returncode == 2
+          and not _gl.excerpt_length_ok(_mix_short)[0]
+          and _gl.excerpt_length_ok(_kana_ok)[0] and not _gl.excerpt_length_ok(_kana_bad)[0],
+          f"ok={_r40_ok.returncode} leg={_r40_leg_st.returncode} both={_r40_both.returncode} g1={_r40_g1.returncode} g2={_r40_g2.returncode} g8={_r40_g8.returncode} g9={_r40_g9.returncode} g10={_r40_g10.returncode}")
+
+    # ---- R41（v2.6.0 M2/M3）：check_urls --strict --manifest（7 类防误杀＋page-changed 豁免）＋render --manifest ----
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        _r41_man = td_p / "manifest.json"
+        _live_body = ("<html><head><title>Article</title></head><body><p>" + "背景文字" * 40 + "</p></body></html>").encode("utf-8")
+        _live_sha12 = _hashlib.sha256(_live_body).hexdigest()[:12]
+        _old_sha = "a" * 64
+        _r41_man.write_text(json.dumps({
+            "manifest_version": "1", "tool": "evidence.py", "tool_version": "v0.1.0", "network_mode": "direct",
+            "entries": [
+                {"entry_id": "ev_111111111111", "url": "https://ok.example/m1", "final_url": "https://ok.example/m1", "method": "direct", "fetched_at": "2026-10-01T00:00:00Z", "http_status": 200, "content_type": "text/html", "tls_verified": True, "ua_mode": "browser", "raw_path": "raw/ok.example__aaaaaaaaaaaa.html", "sha256": _old_sha, "size_bytes": 100},
+                {"entry_id": "ev_222222222222", "url": "https://ok.example/m2", "final_url": "https://ok.example/m2", "method": "direct", "fetched_at": "2026-10-01T00:00:00Z", "http_status": 200, "content_type": "text/html", "tls_verified": True, "ua_mode": "browser", "raw_path": "raw/ok.example__bbbbbbbbbbbb.html", "sha256": _old_sha, "size_bytes": 100},
+                {"entry_id": "ev_333333333333", "url": "https://ok.example/ujson", "final_url": "https://ok.example/ujson", "method": "direct", "fetched_at": "2026-10-01T00:00:00Z", "http_status": 200, "content_type": "application/json", "tls_verified": True, "ua_mode": "browser", "raw_path": "raw/ok.example__cccccccccccc.json", "sha256": _old_sha, "size_bytes": 100},
+                {"entry_id": "ev_444444444444", "url": "https://ok.example/snap", "method": "search-snapshot", "fetched_at": "2026-10-01T00:00:00Z", "ua_mode": "plain", "raw_path": "raw/ok.example__dddddddddddd.txt", "sha256": _old_sha, "size_bytes": 100},
+            ],
+        }), encoding="utf-8")
+        _r41_rp = td_p / "r41.json"
+        _r41_rp.write_text(json.dumps({"sources": {"items": [
+            {"id": "E1", "url": "https://ok.example/m1", "evidence_ref": "ev_111111111111", "excerpt": "这段摘录在页面正文里完全找不到，用于验证严格模式下可核失配会被阻断。"},
+            {"id": "E2", "url": "https://ok.example/m2", "evidence_ref": "ev_222222222222", "excerpt": "这段摘录也已变更，但附带合法双哈希 page-changed 豁免证据。",
+             "recheck_evidence": {"method": "page-changed", "result": f"{_old_sha[:12]}->{_live_sha12} 页面改版更新", "date": "2026-10-02"}},
+            {"id": "E3", "url": "https://ok.example/ujson", "evidence_ref": "ev_333333333333", "excerpt": "深圳供电局有限公司注册资本一百亿元人民币，为中国南方电网全资子公司。"},
+            {"id": "E4", "url": "https://ok.example/snap", "evidence_ref": "ev_444444444444", "excerpt": "搜索快照摘录不会触发严格回源失配阻断，属于防误杀豁免范围。"},
+        ]}}, ensure_ascii=False), encoding="utf-8")
+        _ujson_bytes = json.dumps({"note": "深圳供电局有限公司注册资本一百亿元人民币，为中国南方电网全资子公司。" + "填充" * 60}, ensure_ascii=True).encode("utf-8")
+        _stub41 = "\n".join([
+            f"import sys, json, io, contextlib; sys.path.insert(0, {str(ROOT)!r}); import check_urls",
+            f"live_b = {_live_body!r}; ujson_b = {_ujson_bytes!r}",
+            "class FakeResp:",
+            "    def __init__(self, u, b, ct='text/html; charset=utf-8'):",
+            "        self.status=200; self._u=u; self._b=b; self.headers={'Content-Type': ct}",
+            "    def geturl(self): return self._u",
+            "    def read(self, n=-1): return self._b[:n] if n>0 else self._b",
+            "    def __enter__(self): return self",
+            "    def __exit__(self, *a): return False",
+            "def fake_open(req, timeout=12, context=None):",
+            "    u = req.full_url",
+            "    if 'ujson' in u: return FakeResp(u, ujson_b, 'application/json')",
+            "    return FakeResp(u, live_b)",
+            "check_urls.urllib.request.urlopen = fake_open",
+            "def run_cu(extra):",
+            f"    sys.argv = ['check_urls.py', {str(_r41_rp)!r}, '--manifest', {str(_r41_man)!r}, '--json'] + extra",
+            "    buf = io.StringIO(); rc = 0",
+            "    try:",
+            "        with contextlib.redirect_stdout(buf): check_urls.main()",
+            "    except SystemExit as e: rc = e.code",
+            "    return rc, json.loads(buf.getvalue())",
+            "rc_ns, o_ns = run_cu([])",
+            "rc_st, o_st = run_cu(['--strict'])",
+            "rm = {x['id']: x for x in o_st['results']}",
+            "assert rc_ns == 0 and rc_st == 1, (rc_ns, rc_st)",
+            "assert rm['E1']['verdict'] == 'FAIL-LIVE-MISMATCH', rm['E1']",
+            "assert rm['E2']['exemption'] == 'page-changed' and rm['E2']['verdict'] == 'OK', rm['E2']",
+            "assert rm['E3']['content_check'] == 'MATCH', rm['E3']",
+            "assert rm['E4']['content_check'] == 'UNCHECKABLE' and rm['E4']['verdict'] == 'OK', rm['E4']",
+        ])
+        _r41_cu = subprocess.run([sys.executable, "-c", _stub41], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        # render --manifest blocks search-snapshot on s1 (M2)
+        _t41_m2 = _clean_strict_base()
+        _e0 = _t41_m2["sources"]["items"][0]
+        _e0["tier"] = "first"; _e0["identity"] = "来源说法"; _e0["evidence_ref"] = "ev_444444444444"
+        for _sit in _t41_m2["sources"]["items"][1:]:
+            _sit["identity"] = "来源说法"; _sit["evidence_ref"] = "ev_444444444444"
+        _t41_m2["directions"]["items"][0]["state"] = "s1"
+        _m2_jp = td_p / "m2.json"; _m2_jp.write_text(json.dumps(_t41_m2, ensure_ascii=False), encoding="utf-8")
+        _r41_m2 = subprocess.run([sys.executable, str(RENDER), "--check-only", "--strict", "--manifest", str(_r41_man), str(_m2_jp)],
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace", env=utf8_child_env())
+    check("R41 check_urls --strict --manifest 与 render --manifest：direct 失配阻断、page-changed 双哈希豁免、JSON \\uXXXX 解码匹配、快照豁免回源且禁撑 s1",
+          _r41_cu.returncode == 0 and _r41_m2.returncode != 0,
+          f"cu={_r41_cu.returncode} {(_r41_cu.stderr or '')[-120:]} m2={_r41_m2.returncode}")
+
+    # ---- R42（v2.6.0 M4）：assemble_report.py 极简纯合并 ----
+    _ASM = ROOT / "assemble_report.py"
+    with tempfile.TemporaryDirectory() as td:
+        td_p = pathlib.Path(td)
+        _p1 = td_p / "p1.json"; _p2 = td_p / "p2.json"; _p3 = td_p / "p3.json"; _out = td_p / "merged.json"
+        _p1.write_text(json.dumps({"meta": base_data["meta"], "overview": base_data["overview"]}, ensure_ascii=False), encoding="utf-8")
+        _p2.write_text(json.dumps({"signals": base_data["signals"], "mechanisms": base_data["mechanisms"]}, ensure_ascii=False), encoding="utf-8")
+        _p3.write_text(json.dumps({"directions": base_data["directions"], "sources": base_data["sources"]}, ensure_ascii=False), encoding="utf-8")
+        _r42_ok = subprocess.run([sys.executable, str(_ASM), str(_p1), str(_p2), str(_p3), "-o", str(_out)], capture_output=True, text=True)
+        _r42_dup = subprocess.run([sys.executable, str(_ASM), str(_p1), str(_p1), "-o", str(_out)], capture_output=True, text=True)
+        _p_dupsrc = td_p / "dupsrc.json"
+        _p_dupsrc.write_text(json.dumps({"sources": {"items": [{"id": "E1"}, {"id": "E1"}]}}), encoding="utf-8")
+        _r42_dsrc = subprocess.run([sys.executable, str(_ASM), str(_p1), str(_p_dupsrc), "-o", str(td_p / "m2.json")], capture_output=True, text=True)
+        _m_valid = _out.is_file() and b"\r\n" not in _out.read_bytes() and json.loads(_out.read_text(encoding="utf-8")).keys() == base_data.keys()
+    check("R42 assemble_report.py 极简纯合并：多片合并 LF 落盘、顶层重键 exit 1、重复来源 id exit 1",
+          _r42_ok.returncode == 0 and _m_valid and _r42_dup.returncode == 1 and _r42_dsrc.returncode == 1,
+          f"ok={_r42_ok.returncode} dup={_r42_dup.returncode} dsrc={_r42_dsrc.returncode}")
 
     print("\n== 结构自检（完整渲染） ==")
     r, html, raw = run_render(base_data, return_raw=True)

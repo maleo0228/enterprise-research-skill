@@ -149,8 +149,22 @@ def main():
                             "missing, or equal to the source's caliber")
             continue
         urls = {u for u in (s.get("url"), s.get("url2")) if isinstance(u, str) and u}
-        usable.sort(key=lambda c: text(c.get("url")) not in urls)  # stable
-        new = usable[0]["excerpt"]
+        url_hits = [c for c in usable if text(c.get("url")) in urls]
+        if url_hits:
+            chosen = url_hits[0]
+        elif len(usable) == 1:
+            chosen = usable[0]
+        else:
+            prim = [c for c in usable if c.get("primary") is True]
+            if len(prim) == 1:
+                chosen = prim[0]
+            else:
+                problems.append(
+                    f"{sid}: {len(usable)} usable cards match without URL match — "
+                    "set '\"primary\": true' on exactly one card to disambiguate"
+                )
+                continue
+        new = chosen["excerpt"]
         if s.get("excerpt") != new:
             s["excerpt"] = new
             changed += 1

@@ -2093,7 +2093,10 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
     check("R37g 公开仓安全与脱敏门禁：全仓零密钥泄漏、零本机个人路径、零内部脱敏词残留（2–8 字哈希嵌入校验）",
           not _sec_hits, ", ".join(_sec_hits[:8]))
 
-    # ---- R38（v2.6.0 H1–H7）：离线身份上限、L2/L3 补强与英文 ASSERT-PATCH、H4 英文品牌锚点、H5/H6 软复核 ----
+    # ---- R38（v2.6.0/v2.6.1 H1–H7）：离线身份上限、必填自报防绕过、L2/L3 补强与英文 ASSERT-PATCH、H4 英文品牌锚点、H5/H6 软复核 ----
+    _t38_miss = _clean_strict_base()
+    _t38_miss["meta"].pop("online_verification", None)
+    _, _r38_miss = _both(_t38_miss)
     _t38_off = _clean_strict_base()
     _t38_off["meta"]["online_verification"] = {"ok": 0, "degraded": 0, "total": len(_t38_off["sources"]["items"]), "zero_online": True}
     _, _r38_off_bad = _both(_t38_off)
@@ -2104,10 +2107,11 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
         if _dit.get("state") == "s1":
             _dit["state"] = "s2"
     _, _r38_off_ok = _both(_t38_off_ok)
-    check("R38a H1 离线/零在线核验门禁：zero_online=true 时 --strict 阻断已核实事实与 s1，全降为来源说法/s2–s4 放行",
-          _r38_off_bad.returncode != 0 and "离线/零在线核验" in (_r38_off_bad.stderr or "")
+    check("R38a H1 离线/零在线核验门禁：--strict 缺 meta.online_verification 阻断；zero_online=true 时阻断已核实事实与 s1，全降为来源说法/s2–s4 放行",
+          _r38_miss.returncode != 0 and "缺 meta.online_verification" in (_r38_miss.stderr or "")
+          and _r38_off_bad.returncode != 0 and "离线/零在线核验" in (_r38_off_bad.stderr or "")
           and _r38_off_ok.returncode == 0,
-          f"bad={_r38_off_bad.returncode} ok={_r38_off_ok.returncode}")
+          f"miss={_r38_miss.returncode} bad={_r38_off_bad.returncode} ok={_r38_off_ok.returncode}")
 
     _t38_b = _clean_strict_base()
     _t38_b["directions"]["items"][0]["points"][0]["text_html"] = "扩容需求真实存在，接入规模尚未公开。"  # 裸断言无补丁 -> REVIEW
@@ -2124,18 +2128,22 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
     _, _r38_xf = _both(_t38_xf)
     _t38_v2 = _clean_strict_base()
     _t38_v2["directions"]["items"][0]["title"] = "D1｜集团统建系统的本地替代机会"
-    _t38_v2["directions"]["items"][0]["points"][0]["text_html"] = "该招标为今年最大体量数智化专项，正值实际搬迁兑现期，周边模块存在参与空间，详见 search_web 快照。"
+    _t38_v2["directions"]["items"][0]["points"][0]["text_html"] = "该招标为今年最大体量数智化专项，正值实际搬迁兑现期，周边模块存在参与空间，详见 read_url 快照。"
     _t38_v2["directions"]["items"][0]["points"][-1]["label"] = "改变条件"
     _t38_v2["directions"]["items"][0]["points"][-1]["text_html"] = "若出现新公告则升级为 s3 以上。"
     _, _r38_v2 = _both(_t38_v2)
     _v2e = _r38_v2.stderr or ""
-    check("R38b H2/H3/H5/H6 文风与泄漏补强：裸断言/跨字段/框架语/最高级/前瞻/含糊改判/工具名均触发 REVIEW，扩词 PATCH 与英文左右互搏 --strict 阻断",
+    _t38_ex = _clean_strict_base()
+    _t38_ex["sources"]["items"][0]["excerpt"] = "该技术文档详细介绍了 WebSearch 与 Bash 命令在离线数据管线中的标准调用参数与返回结构。"
+    _, _r38_ex = _both(_t38_ex)
+    check("R38b H2/H3/H5/H6 文风与泄漏补强：裸断言/跨字段/框架语/最高级/前瞻/含糊改判/工具名(含 read_url)触发 REVIEW，逐字 excerpt 不误报，扩词 PATCH 与英文左右互搏 --strict 阻断",
           _r38_b.returncode == 0 and "未归因采购/扩容裸断言" in (_r38_b.stderr or "")
           and _r38_d.returncode != 0 and _r38_en.returncode != 0
           and _r38_xf.returncode == 0 and "跨字段左右互搏" in (_r38_xf.stderr or "")
           and _r38_v2.returncode == 0
-          and all(k in _v2e for k in ("面向供应方推进框架语", "无归因最高级", "无归因前瞻", "目标档位含糊", "宿主工具名")),
-          f"b={_r38_b.returncode} d={_r38_d.returncode} en={_r38_en.returncode} xf={_r38_xf.returncode} v2={_r38_v2.returncode}")
+          and all(k in _v2e for k in ("面向供应方推进框架语", "无归因最高级", "无归因前瞻", "目标档位含糊", "宿主工具名"))
+          and _r38_ex.returncode == 0 and "宿主工具名" not in (_r38_ex.stderr or ""),
+          f"b={_r38_b.returncode} d={_r38_d.returncode} en={_r38_en.returncode} xf={_r38_xf.returncode} v2={_r38_v2.returncode} ex={_r38_ex.returncode}")
 
     _t38_h4 = _clean_strict_base()
     _t38_h4["meta"]["company_name"] = "Hailo Technologies Ltd."
@@ -2226,13 +2234,40 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
     _mix_short = "该公司发布了年度报告" + "Thecompanyreportedab"  # 10 CJK + 20 Latin = 20.0 < 30
     _kana_ok = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほま"  # 31 Kana = 31.0 >= 30
     _kana_bad = "あいうえおかきくけこさしすせそたちつてと"  # 20 Kana = 20.0 < 30
-    check("R40 coverage 账本（G1–G11）与 M6 真加权摘录：--strict 强制 coverage、画像推断不可自选、conflicts exit 2、中英混排/日文假名加权准确",
+    # P1-2: 境外注册港股 / 英文法定名 A 股均应判 cn_listed（不被 overseas_kw 抑制）
+    _syn_hk = {
+        "meta": {"company_name": "Lenovo Group Limited"},
+        "overview": {"basic_info": [
+            {"label": "公司全称", "value_html": "Lenovo Group Limited"},
+            {"label": "官网", "value_html": "https://www.lenovo.com"},
+            {"label": "成立时间", "value_html": "1984"},
+            {"label": "注册地／经营地", "value_html": "开曼群岛注册，中国香港及北京双总部"},
+            {"label": "所有制／资本状态", "value_html": "港交所主板上市（00992.HK）"},
+        ]},
+        "sources": {"items": [{"url": "https://www.hkexnews.hk/doc"}, {"url": "https://www.lenovo.com/ir"}]},
+    }
+    _syn_en_a = {
+        "meta": {"company_name": "Example Precision Co., Ltd."},
+        "overview": {"basic_info": [
+            {"label": "公司全称", "value_html": "Example Precision Co., Ltd."},
+            {"label": "官网", "value_html": "https://www.example.com.cn"},
+            {"label": "成立时间", "value_html": "2010"},
+            {"label": "注册地／经营地", "value_html": "中国浙江省宁波市"},
+            {"label": "所有制／资本状态", "value_html": "深交所创业板上市（300999.SZ）"},
+        ]},
+        "sources": {"items": [{"url": "https://www.cninfo.com.cn/doc"}]},
+    }
+    _p_hk, _ov_hk, _ = _gl.infer_profile(_syn_hk)
+    _p_ena, _ov_ena, _ = _gl.infer_profile(_syn_en_a)
+    check("R40 coverage 账本（G1–G11）、P1-2 跨境上市画像推断与 M6 真加权摘录：--strict 强制 coverage、开曼港股/英文名 A 股均判 cn_listed、中英混排/日文假名加权准确",
           _r40_ok.returncode == 0 and _r40_leg_st.returncode == 1 and _r40_both.returncode == 2
           and _r40_g1.returncode == 1 and _r40_g2.returncode == 1 and _r40_g8.returncode == 1
           and _r40_g9.returncode == 1 and _r40_g10.returncode == 2
+          and _p_hk == "cn_listed" and "overseas" in _ov_hk
+          and _p_ena == "cn_listed" and "overseas" not in _ov_ena
           and not _gl.excerpt_length_ok(_mix_short)[0]
           and _gl.excerpt_length_ok(_kana_ok)[0] and not _gl.excerpt_length_ok(_kana_bad)[0],
-          f"ok={_r40_ok.returncode} leg={_r40_leg_st.returncode} both={_r40_both.returncode} g1={_r40_g1.returncode} g2={_r40_g2.returncode} g8={_r40_g8.returncode} g9={_r40_g9.returncode} g10={_r40_g10.returncode}")
+          f"ok={_r40_ok.returncode} leg={_r40_leg_st.returncode} both={_r40_both.returncode} hk={_p_hk}/{_ov_hk} ena={_p_ena}/{_ov_ena}")
 
     # ---- R41（v2.6.0 M2/M3）：check_urls --strict --manifest（7 类防误杀＋page-changed 豁免）＋render --manifest ----
     with tempfile.TemporaryDirectory() as td:
@@ -2301,9 +2336,30 @@ document.body.setAttribute('data-r14',bad.length?bad.join(','):'OK');});</script
         _m2_jp = td_p / "m2.json"; _m2_jp.write_text(json.dumps(_t41_m2, ensure_ascii=False), encoding="utf-8")
         _r41_m2 = subprocess.run([sys.executable, str(RENDER), "--check-only", "--strict", "--manifest", str(_r41_man), str(_m2_jp)],
                                  capture_output=True, text=True, encoding="utf-8", errors="replace", env=utf8_child_env())
-    check("R41 check_urls --strict --manifest 与 render --manifest：direct 失配阻断、page-changed 双哈希豁免、JSON \\uXXXX 解码匹配、快照豁免回源且禁撑 s1",
-          _r41_cu.returncode == 0 and _r41_m2.returncode != 0,
-          f"cu={_r41_cu.returncode} {(_r41_cu.stderr or '')[-120:]} m2={_r41_m2.returncode}")
+        # P1-1 & P2-3 & P2-4: check_urls 声明不实 exit 1、file:// 重定向判 SUSPECT-SCHEME exit 1、--strict 无 manifest 发 REVIEW
+        _r41_lie = td_p / "lie.json"
+        _r41_lie.write_text(json.dumps({
+            "meta": {"online_verification": {"ok": 1, "degraded": 0, "total": 1, "zero_online": False}},
+            "sources": {"items": [{"id": "E1", "url": "https://offline.example/a", "excerpt": "这是一段用于测试在线声明不实校验的三十字以上原文摘录内容文本。"}]},
+        }, ensure_ascii=False), encoding="utf-8")
+        _stub41_p1 = "\n".join([
+            f"import sys, json, io, contextlib, urllib.error; sys.path.insert(0, {str(ROOT)!r}); import check_urls",
+            "def fake_fail(req, timeout=12, context=None): raise urllib.error.URLError('DNS fail')",
+            "check_urls.urllib.request.urlopen = fake_fail",
+            f"sys.argv = ['check_urls.py', {str(_r41_lie)!r}, '--strict', '--json']",
+            "buf = io.StringIO(); rc = 0",
+            "try:",
+            "    with contextlib.redirect_stdout(buf): check_urls.main()",
+            "except SystemExit as e: rc = e.code",
+            "o = json.loads(buf.getvalue())",
+            "assert rc == 1 and o.get('declaration_mismatch'), (rc, o)",
+            "assert any('未传 --manifest' in rv for rv in o.get('reviews', [])), o.get('reviews')",
+            "assert check_urls.classify({'status': 'FAIL', 'reason': 'UNSUPPORTED-REDIRECT-SCHEME', 'redirect': False}) == 'SUSPECT-SCHEME'",
+        ])
+        _r41_p1 = subprocess.run([sys.executable, "-c", _stub41_p1], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("R41 check_urls --strict --manifest、P1-1 声明不实 exit 1、P2-3 非法协议 SUSPECT-SCHEME 与 render --manifest 闭环",
+          _r41_cu.returncode == 0 and _r41_m2.returncode != 0 and _r41_p1.returncode == 0,
+          f"cu={_r41_cu.returncode} {(_r41_cu.stderr or '')[-100:]} m2={_r41_m2.returncode} p1={_r41_p1.returncode} {(_r41_p1.stderr or '')[-100:]}")
 
     # ---- R42（v2.6.0 M4）：assemble_report.py 极简纯合并 ----
     _ASM = ROOT / "assemble_report.py"

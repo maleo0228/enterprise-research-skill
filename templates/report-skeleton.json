@@ -4,7 +4,8 @@
     "company_short": "占位",
     "anchor_date": "2026-01-01",
     "contract_version": "v0.1",
-    "search_hint": "输入关键词，如：占位"
+    "search_hint": "输入关键词，如：占位",
+    "online_verification": {"ok": 0, "degraded": 0, "total": 0, "zero_online": false}
   },
   "overview": {
     "lead": "",

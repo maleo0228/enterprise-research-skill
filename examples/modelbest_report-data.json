@@ -5,7 +5,13 @@
     "anchor_date": "2026-12-23",
     "contract_version": "v0.1",
     "sample_version": "v2.5.2",
-    "search_hint": "输入关键词，如：端侧、MiniCPM、融资、估值、智能座舱、缺口……"
+    "search_hint": "输入关键词，如：端侧、MiniCPM、融资、估值、智能座舱、缺口……",
+    "online_verification": {
+      "ok": 24,
+      "degraded": 0,
+      "total": 24,
+      "zero_online": false
+    }
   },
   "overview": {
     "lead": "面壁智能（2026 年 8 月完成股改）是清华大学 NLP 实验室背景孵化的端侧大模型公司，以“密度定律”（模型能力密度约每 3.5 个月翻倍）为技术叙事，2026 年上半年累计融资超 50 亿元、市场估值口径超 200 亿元，并于 8 月启动 A 股上市辅导（中信证券）。其核心看点是从开源模型“小钢炮”向手机 OEM 预装、智能座舱与具身模型变现跃迁；但核心短板同样清晰：至今未公开披露实际营收、毛利率与客户续约情况，“200 亿估值”信源集中于投资方与知情人士，30 万辆装车为年度预期目标而非已交付量。",
@@ -1385,7 +1391,7 @@
         "entity": "北京面壁智能科技股份有限公司",
         "time": "快照检索 2026-12-23（参保口径 2025 年报）",
         "caliber": "企查查工商快照（参保 205 人、曾用名变更截止 2026-08-05、实缴字段）",
-        "source": "企查查（工商聚合平台，WebSearch 快照）",
+        "source": "企查查（工商聚合平台，检索快照）",
         "url": "https://www.qcc.com/firm/aa794a7a33ef63357d7db38adac06d34.html",
         "url_display": "www.qcc.com/firm/aa794a7a33ef63357d7db38adac06d34.html",
         "fetched": "2026-12-23",
@@ -1400,7 +1406,7 @@
         "entity": "北京面壁智能科技股份有限公司",
         "time": "快照检索 2026-12-23（核准日期 2026-09-29）",
         "caliber": "天眼查企业备案信息快照（核准日期 2026-09-29，注册资本 36,000 万元）",
-        "source": "天眼查备案页（WebSearch 快照）",
+        "source": "天眼查备案页（检索快照）",
         "url": "https://beian.tianyancha.com/i83bb1705663605211688",
         "url_display": "beian.tianyancha.com/i83bb1705663605211688",
         "fetched": "2026-12-23",
@@ -1700,7 +1706,7 @@
         "entity": "面壁智能",
         "time": "快照检索 2026-12-23（招聘页历史口径）",
         "caliber": "BOSS 直聘招聘公司简介快照：研发城市布局、论文数量与“3.3 个月减半”招聘页口径",
-        "source": "BOSS 直聘企业招聘页（WebSearch 快照）",
+        "source": "BOSS 直聘企业招聘页（检索快照）",
         "url": "https://www.zhipin.com/job_detail/66ea5f28ec3745461Hx_29y4GFdX.html",
         "url_display": "www.zhipin.com/job_detail/66ea5f28ec3745461Hx_29y4GFdX.html",
         "fetched": "2026-12-23",

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-来源 URL 可达性检查（D-57 交付前检查单配套工具，零第三方依赖，skill v2.6.0）
+来源 URL 可达性检查（D-57 交付前检查单配套工具，零第三方依赖，skill v2.6.1）
 用法: python check_urls.py <report.json> [--timeout 12] [--insecure] [--json] [--recheck]
                           [--fact-cards fact-cards.json] [--manifest raw/manifest.json] [--strict] [--offline]
 退出码:
@@ -217,6 +217,8 @@ def probe(eid, url, timeout, ctx, max_bytes=_MAX_BODY_BYTES):
 
 
 def classify(r):
+    if r.get("reason") in ("UNSUPPORTED-SCHEME", "UNSUPPORTED-REDIRECT-SCHEME"):
+        return "SUSPECT-SCHEME"
     if r.get("soft_404"):
         return "SUSPECT-SOFT404"
     if r["status"] == 200 and not r["redirect"]:
@@ -583,6 +585,14 @@ def main():
             if eref and eref not in m_by_eid:
                 fact_errors.append(f"{it.get('id')} evidence_ref {eref!r} 不存在于 manifest.json")
 
+    # P1-1: compare meta.online_verification against manifest.network_mode (both offline & online)
+    _ov = (d.get("meta") or {}).get("online_verification") if isinstance(d.get("meta"), dict) else None
+    if (manifest and manifest.get("network_mode") in ("offline", "search-only")
+            and isinstance(_ov, dict) and _ov.get("zero_online") is False):
+        fact_errors.append(
+            f"meta.online_verification.zero_online=false 与 manifest.network_mode={manifest.get('network_mode')!r} 冲突（声明不实）"
+        )
+
     if args.offline:
         if args.json:
             print(json.dumps({"offline": True, "fact_check": {"cards_file": args.fact_cards, "errors": fact_errors}},
@@ -601,9 +611,11 @@ def main():
         results = list(ex.map(lambda t: probe(*t, args.timeout, ctx, max_bytes=read_cap), refs))
 
     cnt = {"OK": 0, "OK-DEGRADED": 0, "WARN": 0, "FAIL": 0, "FAIL-LIVE-MISMATCH": 0,
-           "SUSPECT-DEAD": 0, "SUSPECT-REDIRECT": 0, "SUSPECT-SOFT404": 0}
+           "SUSPECT-DEAD": 0, "SUSPECT-REDIRECT": 0, "SUSPECT-SOFT404": 0, "SUSPECT-SCHEME": 0}
     cc_cnt = {"MATCH": 0, "MISMATCH": 0, "UNCHECKABLE": 0}
     reviews = []
+    if args.strict and not args.manifest:
+        reviews.append("check_urls --strict 未传 --manifest，严格回源失配阻断未启用，请补传 --manifest <WORK_DIR>/raw/manifest.json")
     live_hash_used = 0
     _all_hosts = {urllib.parse.urlsplit(r["url"]).netloc for r in results}
     _env_cut = (len(results) >= 5 and len(_all_hosts) >= 3
@@ -637,7 +649,7 @@ def main():
                 r["reason"] = (r["reason"] + "；" if r["reason"] else "") + \
                     "404/410 但已附结构化复核证据（recheck_evidence 三要素齐全），保留原链接，需人工确认"
         elif (args.recheck and not _env_cut and r["status"] != 200
-              and r["verdict"] not in ("SUSPECT-DEAD", "SUSPECT-REDIRECT", "SUSPECT-SOFT404")):
+              and r["verdict"] not in ("SUSPECT-DEAD", "SUSPECT-REDIRECT", "SUSPECT-SOFT404", "SUSPECT-SCHEME")):
             path, detail = recheck(r, args.timeout, ctx)
             r["recheck"] = {"path": path, "detail": detail}
             if path:
@@ -693,14 +705,29 @@ def main():
 
     zero_online = (bool(results) and (cnt["OK"] + cnt["OK-DEGRADED"] == 0)
                    and not any("recheck_evidence 三要素齐全" in (r.get("reason") or "") for r in results))
+    # P1-1: 比对报告声明的 meta.online_verification.zero_online 与本次实测 zero_online_verified
+    _decl_mismatch = None
+    if isinstance(_ov, dict) and isinstance(_ov.get("zero_online"), bool):
+        if _ov["zero_online"] is False and zero_online:
+            _decl_mismatch = (
+                f"meta.online_verification.zero_online=false 声明不实：本次实测 0/{len(results)} 条链接在线核验通过"
+                "（zero_online_verified=true），须改为 zero_online=true 并降级快照来源与 s1"
+            )
+            fact_errors.append(_decl_mismatch)
+        elif _ov["zero_online"] is True and not zero_online:
+            reviews.append(
+                f"meta.online_verification.zero_online=true 但本次在线探测有 {cnt['OK'] + cnt['OK-DEGRADED']} 条可达（属保守封顶，可保持或重跑更新）"
+            )
     if args.json:
         out = {"results": results, "summary": cnt, "content_check_summary": cc_cnt,
                "zero_online_verified": zero_online, "reviews": reviews}
-        if args.fact_cards or manifest:
+        if _decl_mismatch:
+            out["declaration_mismatch"] = _decl_mismatch
+        if args.fact_cards or manifest or fact_errors:
             out["fact_check"] = {"cards_file": args.fact_cards, "errors": fact_errors}
         print(json.dumps(out, ensure_ascii=False, indent=1))
     else:
-        if zero_online and cnt["SUSPECT-DEAD"] + cnt["SUSPECT-REDIRECT"] + cnt["SUSPECT-SOFT404"] == 0:
+        if zero_online and cnt["SUSPECT-DEAD"] + cnt["SUSPECT-REDIRECT"] + cnt["SUSPECT-SOFT404"] + cnt["SUSPECT-SCHEME"] == 0:
             print(f"ENV-ZERO-ONLINE-VERIFIED (exit 3): 0/{len(results)} URLs verified online. "
                   "If running in a restricted/offline sandbox, do NOT retry or swap URLs; "
                   "disclose this on line 1 of handoff and set meta.online_verification.zero_online=true.")
@@ -726,19 +753,20 @@ def main():
         if args.recheck:
             line += f" / {cnt['OK-DEGRADED']} 降级复核可达（路径已记录，需回写来源列）"
         line += f" / {cnt['WARN']} 需人工复核（反爬、JS 页、重定向或网络环境限制）/ {cnt['FAIL']} 失败"
-        sus_total = cnt["SUSPECT-DEAD"] + cnt["SUSPECT-REDIRECT"] + cnt["SUSPECT-SOFT404"]
+        sus_total = cnt["SUSPECT-DEAD"] + cnt["SUSPECT-REDIRECT"] + cnt["SUSPECT-SOFT404"] + cnt["SUSPECT-SCHEME"]
         if sus_total:
-            line += (f" / 编造嫌疑 {sus_total}（404/410 死链 {cnt['SUSPECT-DEAD']}＋"
-                     f"跳首页 {cnt['SUSPECT-REDIRECT']}＋软 404 {cnt['SUSPECT-SOFT404']}）")
+            line += (f" / 编造或安全嫌疑 {sus_total}（404/410 死链 {cnt['SUSPECT-DEAD']}＋"
+                     f"跳首页 {cnt['SUSPECT-REDIRECT']}＋软 404 {cnt['SUSPECT-SOFT404']}＋"
+                     f"非法协议 {cnt['SUSPECT-SCHEME']}）")
         if cnt["FAIL-LIVE-MISMATCH"]:
             line += f" / 严格回源失配阻断 {cnt['FAIL-LIVE-MISMATCH']}"
         if cc_cnt["MATCH"] or cc_cnt["MISMATCH"]:
             line += f" / 回源实页比对：匹配 {cc_cnt['MATCH']}、失配 {cc_cnt['MISMATCH']}、不可核验 {cc_cnt['UNCHECKABLE']}"
-        if args.fact_cards or manifest:
-            line += f" / 底稿校验错误 {len(fact_errors)}"
+        if args.fact_cards or manifest or fact_errors:
+            line += f" / 底稿与声明校验错误 {len(fact_errors)}"
         print(line)
     if (cnt["SUSPECT-DEAD"] > 0 or cnt["SUSPECT-REDIRECT"] > 0 or cnt["SUSPECT-SOFT404"] > 0
-            or cnt["FAIL-LIVE-MISMATCH"] > 0 or fact_errors):
+            or cnt["SUSPECT-SCHEME"] > 0 or cnt["FAIL-LIVE-MISMATCH"] > 0 or fact_errors):
         sys.exit(1)
     if cnt["FAIL"] > 0 or zero_online:
         sys.exit(3)

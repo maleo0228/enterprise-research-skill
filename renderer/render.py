@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-渲染器 v0.17（无第三方依赖，Python 3.8+ 标准库）
+渲染器 v0.18（无第三方依赖，Python 3.8+ 标准库）
 用法: python -X utf8 render.py <report.json> <skeleton.html> <输出.html> [--check-only | --gap-list <file> | --no-gap-list] [--manifest <manifest.json>] [--strict]
       python -X utf8 render.py --smoke <report.html>
 规则依据：data-contract/report-data.schema.json 与 research-discipline-spec.md（v0.13）
+v0.18 变更（2027-01-02，v2.6.1 独立验收 P1 收口）：
+- P1-1（H1 闭环）：--strict 交付强制要求填写 meta.online_verification（{ok, degraded, total, zero_online}），杜绝省略字段绕过离线身份上限；配合 check_urls.py 实测比对声明真伪
+- P1-2：gap_lib.infer_profile 上市判定不再受海外注册/英文名抑制，港交所/港股/联交所/.HK 归入 cn_listed，境外注册作 overseas 叠加层
+- P2-1/P2-2：rules_v26 工具名词表补入 read_url，且排除逐字 excerpt 字段避免正文技术词误报
 v0.17 变更（2027-01-02，v2.6.0 证据链闭环、离线快照上限、文风补强与 coverage 账本）：
 - H1/M2：支持 meta.online_verification.zero_online 与 --manifest <manifest.json>；离线/仅搜索模式及 host-summary/search-snapshot 禁止标「已核实事实」且禁止支撑 s1
 - H2–H6（模块化迁入 rules_v26.py）：裸断言独立 REVIEW、扩充 PATCH 词表与结构标记、同模块跨字段共现 REVIEW、英文 ASSERT/PATCH、增补框架语（替代机会/参与空间/协同空间/可切入/分包）、最高级/前瞻/含糊改判条件 REVIEW、交付物宿主工具名泄漏扫描、s1 拉丁品牌首词与官网二级域主体锚点

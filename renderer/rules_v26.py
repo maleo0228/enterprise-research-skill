@@ -59,7 +59,7 @@ _SUPERLATIVE_RE = re.compile(r"(?:最大体量|最大规模|最高水平|行业�
 _FORWARD_RE = re.compile(r"正值[^。！？；;\n]{0,18}(?:兑现期|搬迁|放量期|窗口期|高峰期)|届时将|即将启动")
 _VAGUE_CHANGE_RE = re.compile(r"升级为\s*s[1-4]\s*以上|调至\s*s[1-4]\s*以上|升至更高档|视情况调整档位", re.I)
 _HOST_TOOL_RE = re.compile(
-    r"\b(?:search_web|WebSearch|WebFetch|Bash|read_file|write_file|edit_file|run_command|TaskCreate|TaskUpdate|AskUserQuestion)\b"
+    r"\b(?:search_web|WebSearch|WebFetch|read_url|Bash|read_file|write_file|edit_file|run_command|TaskCreate|TaskUpdate|AskUserQuestion)\b"
 )
 _CORP_SUFFIXES = frozenset([
     "technologies", "technology", "tech", "ltd", "limited", "inc", "incorporated",
@@ -248,13 +248,13 @@ def run_prose_and_leak_checks(d, dir_items, warns, reviews):
                 if _CONFIRMED_SPEC_RE.search(cf_uq) and not _ATTR_MARKER_RE.search(cf_uq):
                     reviews.append(f"3.0 {mit.get('id')}.confirmed（已确认档）含推测措辞，请确认是否应移入 unconfirmed")
 
-    # H6: Host tool name leak scanner across report.json (excludes access_path & recheck_evidence.method)
+    # H6: Host tool name leak scanner across report.json (excludes access_path, recheck_evidence & verbatim excerpt)
     tool_hits = []
 
     def _walk_tools(obj, path, key_name=None):
         if isinstance(obj, dict):
             for k, v in obj.items():
-                if k in ("access_path", "recheck_evidence"):
+                if k in ("access_path", "recheck_evidence", "excerpt"):
                     continue
                 _walk_tools(v, f"{path}.{k}", k)
         elif isinstance(obj, list):
@@ -277,7 +277,13 @@ def check_offline_and_manifest_gates(d, src_by_id, dir_items, manifest, strict, 
     meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
     ov = meta.get("online_verification")
     zero_online = False
-    if ov is not None:
+    if ov is None:
+        if strict:
+            warns.append(
+                "缺 meta.online_verification（--strict 交付必填：{ok, degraded, total, zero_online}，"
+                "须按 check_urls.py 实测结果如实填写，防省略字段绕过离线身份上限，规范 §1.8/§7.2）"
+            )
+    else:
         if not isinstance(ov, dict):
             warns.append("meta.online_verification 须为对象 {ok, degraded, total, zero_online}")
         else:

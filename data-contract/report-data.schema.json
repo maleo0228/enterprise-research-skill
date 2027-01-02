@@ -33,7 +33,7 @@
         "search_hint": { "type": "string", "description": "边栏搜索框占位词（含“输入关键词，如：…”整句）" },
         "online_verification": {
           "type": "object",
-          "description": "可选（v2.6.0 H1）：在线 URL 核验摘要；check_urls 返 ENV-ZERO-ONLINE-VERIFIED (exit 3) 时须置 zero_online=true，--strict 禁止标已核实事实与 s1",
+          "description": "v2.6.1 H1（--strict 交付必填，非 strict 兼容历史数据）：在线 URL 核验摘要；须按 check_urls.py 实测填写，zero_online=true 时 --strict 禁止标已核实事实与 s1；check_urls 比对声明真伪，不实 exit 1",
           "additionalProperties": false,
           "required": ["zero_online"],
           "properties": {

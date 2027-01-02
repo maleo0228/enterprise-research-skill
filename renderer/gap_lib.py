@@ -150,19 +150,21 @@ def infer_profile(report):
     tech_hits = sum(1 for h in hosts if any(h == th or h.endswith("." + th) for th in TECH_HOSTS))
 
     bi3 = str(bi[3].get("value_html", "")) if len(bi) > 3 and isinstance(bi[3], dict) else ""
-    dom_reg = bool(re.search(r"中国|北京|上海|深圳|广州|杭州|宁波|成都|温岭|浙江|广东|江苏|四川|吉林|云南|省|市", bi3))
+    dom_reg = bool(re.search(r"中国|北京|上海|深圳|广州|杭州|宁波|成都|温岭|浙江|广东|江苏|四川|吉林|云南|香港|澳门|省|市", bi3))
     overseas_name = bool(re.search(r"\b(?:Inc|Ltd|Corp|LLC|GmbH|PLC|Limited)\b\.?", cname))
-    overseas_reg = (not dom_reg) and bool(re.search(
-        r"以色列|美国|日本|加拿大|英国|德国|新加坡|开曼|维尔京|法国|韩国|瑞士|瑞典|荷兰|澳大利亚|特拉维夫|多伦多|Delaware|California|Israel|Japan|USA|UK",
+    overseas_reg = bool(re.search(
+        r"以色列|美国|日本|加拿大|英国|德国|新加坡|开曼|维尔京|法国|韩国|瑞士|瑞典|荷兰|澳大利亚|特拉维夫|多伦多|Delaware|California|Israel|Japan|USA|UK|Cayman|BVI",
         bi3, re.I
     ))
-    overseas_kw = overseas_name or overseas_reg
+    overseas_pure_reg = (not dom_reg) and overseas_reg
+    overseas_kw = overseas_name or overseas_pure_reg
     bi4_pos = re.sub(r"(?:未|非|暂未|尚未|并非|不属|非独立|拟)[^，。；;\n]{0,6}上市|A\s*股\s*(?:IPO\s*)?辅导", "", bi4, flags=re.I)
-    listed_kw = (not overseas_kw) and re.search(
-        r"(?:A\s*股|创业板|科创板|主板|深交所|上交所|北交所|港交所|深市|沪市|已上市|上市公司|股票代码\s*[：:]?\s*\d{5,6}|[036]\d{5}\.(?:SZ|SH|BJ)|\d{4,5}\.HK)",
+    # v2.6.1 P1-2: 上市判定不再受 overseas_kw 抑制；港交所/港股/联交所/.HK 归 cn_listed，境外注册只作叠加层
+    listed_kw = re.search(
+        r"(?:A\s*股|创业板|科创板|主板|深交所|上交所|北交所|港交所|港股|联交所|深市|沪市|已上市|上市公司|股票代码\s*[：:]?\s*\d{4,6}|[036]\d{5}\.(?:SZ|SH|BJ)|\d{4,5}\.HK)",
         bi4_pos, re.I
     )
-    soe_kw = (not overseas_kw) and re.search(r"国有|央企|国企|国资|全民所有制|集团全资|电网", bi4 + " " + cname)
+    soe_kw = (not overseas_pure_reg) and re.search(r"国有|央企|国企|国资|全民所有制|集团全资|电网", bi4 + " " + cname)
 
     if listed_kw:
         prof, basis = "cn_listed", "basic_info[4] 命中上市标识: %s" % listed_kw.group(0)
